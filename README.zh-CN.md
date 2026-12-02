@@ -1,5 +1,9 @@
 # 晚钟 · Moonbell
 
+[![Android CI](https://github.com/watsonagenda/moonbell/actions/workflows/android.yml/badge.svg)](https://github.com/watsonagenda/moonbell/actions/workflows/android.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-8B7CF6.svg)](LICENSE)
+[![minSdk 26](https://img.shields.io/badge/minSdk-26-5EEAD4.svg)](app/build.gradle.kts)
+
 **在睡前几小时就开始带你降速的睡眠提醒 App —— 而且不接受“再看一个视频”。**
 
 晚钟是一款免费、开源的安卓应用。你告诉它想在几点入睡，它就从那一刻倒推出整套有科学依据的睡前流程，逐级提醒；到了熄灯时间，它会变得非常倔，直到你确认自己真的上床了。

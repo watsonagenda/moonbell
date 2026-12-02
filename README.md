@@ -1,5 +1,9 @@
 # 晚钟 · Moonbell
 
+[![Android CI](https://github.com/watsonagenda/moonbell/actions/workflows/android.yml/badge.svg)](https://github.com/watsonagenda/moonbell/actions/workflows/android.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-8B7CF6.svg)](LICENSE)
+[![minSdk 26](https://img.shields.io/badge/minSdk-26-5EEAD4.svg)](app/build.gradle.kts)
+
 **A bedtime companion that starts winding you down hours before bed — and doesn't take "one more video" for an answer.**
 
 Moonbell is a free, open-source Android app. You tell it when you want to be asleep; it computes an evidence-based wind-down routine backwards from that moment, nudges you through it, and then gets stubborn at bedtime until you confirm you're actually in bed.
