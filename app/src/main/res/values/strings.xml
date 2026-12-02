@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Moonbell</string>
+    <string name="app_tagline">Wind down. Lights out. Sleep.</string>
+
+    <!-- Tabs -->
+    <string name="tab_tonight">Tonight</string>
+    <string name="tab_ritual">Ritual</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Greetings -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_late">Still up?</string>
+
+    <!-- Home -->
+    <string name="home_lights_out">Lights out</string>
+    <string name="home_wind_down_in">Wind-down begins in %1$s</string>
+    <string name="home_wind_down_now">Wind-down is underway</string>
+    <string name="home_next_up">Next up</string>
+    <string name="home_in">in %1$s</string>
+    <string name="home_now">now</string>
+    <string name="home_done">done</string>
+    <string name="home_tonight_ritual">Tonight’s ritual</string>
+    <string name="home_streak">%1$d-night streak</string>
+    <string name="home_streak_none">Start your streak tonight</string>
+    <string name="home_im_in_bed">I’m in bed</string>
+    <string name="home_past_lights_out">Past lights-out — are you in bed?</string>
+    <string name="home_sleep_window">Sleep window %1$s</string>
+    <string name="home_goodnight_title">Good night 🌙</string>
+    <string name="home_goodnight_body">You’re in bed. Wake anchor %1$s.</string>
+    <string name="home_lights_out_passed">Lights out passed</string>
+    <string name="home_ack_prompt">Bedtime is close — heading to bed?</string>
+    <string name="home_bedtime">Bedtime</string>
+    <string name="home_wake">Wake</string>
+    <string name="home_duration_hm">%1$d h %2$d m</string>
+    <string name="home_duration_m">%1$d m</string>
+
+    <!-- Ritual -->
+    <string name="ritual_title">Your wind-down ritual</string>
+    <string name="ritual_subtitle">Every step is timed backwards from lights-out.</string>
+    <string name="ritual_starts_before">Starts %1$s before lights-out</string>
+    <string name="ritual_minutes_before">%1$s before lights-out</string>
+    <string name="evidence_strong">Strong evidence</string>
+    <string name="evidence_moderate">Good evidence</string>
+    <string name="evidence_weak">Gentle habit</string>
+    <string name="evidence_ritual">Bedtime ritual</string>
+    <string name="citation_prefix">Based on %1$s</string>
+    <string name="step_locked">Always on</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_schedule">Schedule</string>
+    <string name="settings_bedtime">Bedtime</string>
+    <string name="settings_wake_time">Wake-up time</string>
+    <string name="settings_strict">Strict mode</string>
+    <string name="settings_strict_desc">Full-screen alarm at bedtime. No snooze — only “I’m in bed” stops it.</string>
+    <string name="settings_permissions">Permissions</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_desc">Required for every reminder</string>
+    <string name="settings_exact_alarm">Exact alarms</string>
+    <string name="settings_exact_alarm_desc">Deliver reminders on time</string>
+    <string name="settings_battery">Battery optimization</string>
+    <string name="settings_battery_desc">Exempt Moonbell so alarms survive aggressive battery savers</string>
+    <string name="settings_fullscreen">Full-screen alarm</string>
+    <string name="settings_fullscreen_desc">Show a bedtime alarm over the lock screen (Android 14+)</string>
+    <string name="settings_granted">Granted</string>
+    <string name="settings_not_granted">Not granted</string>
+    <string name="settings_enable">Enable</string>
+    <string name="settings_about">About</string>
+    <string name="settings_science">The science behind Moonbell</string>
+    <string name="settings_science_desc">Citations, evidence grades and the full protocol</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_github">Source code on GitHub</string>
+    <string name="settings_license">MIT licensed</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Continue</string>
+    <string name="onboarding_start">Start tonight</string>
+    <string name="onboarding_title_1">Close the day on time</string>
+    <string name="onboarding_body_1">Moonbell starts winding you down two hours before lights-out — with gentle, science-backed steps.</string>
+    <string name="onboarding_title_2">Pick your bedtime</string>
+    <string name="onboarding_body_2">Tell me when you want to be asleep. The whole evening gets computed backwards from there.</string>
+    <string name="onboarding_title_3">Let it be stubborn</string>
+    <string name="onboarding_body_3">At bedtime, reminders escalate until you confirm you’re in bed. That’s the whole point.</string>
+    <string name="onboarding_bedtime_label">Asleep by</string>
+    <string name="onboarding_wake_label">Wake up at</string>
+
+    <!-- Time picker -->
+    <string name="picker_bedtime_title">Bedtime</string>
+    <string name="picker_wake_title">Wake-up time</string>
+    <string name="action_set">Set</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_open">Open</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_wind_down">Wind-down reminders</string>
+    <string name="notification_channel_wind_down_desc">Gentle steps before bedtime</string>
+    <string name="notification_channel_bedtime">Bedtime alarm</string>
+    <string name="notification_channel_bedtime_desc">Hard-to-ignore reminders to go to bed</string>
+    <string name="notif_bedtime_title">Lights out 🌙</string>
+    <string name="notif_bedtime_text">It’s %1$s — time to sleep.</string>
+    <string name="notif_escalation_0_title">Still up?</string>
+    <string name="notif_escalation_0_text">Every minute past bedtime is borrowed from tomorrow.</string>
+    <string name="notif_escalation_1_title">Put the phone down</string>
+    <string name="notif_escalation_1_text">The screen can wait. Your sleep can’t.</string>
+    <string name="notif_escalation_2_title">Go to bed. Now. 🛑</string>
+    <string name="notif_escalation_2_text">Stop scrolling. Phone down, lights off.</string>
+    <string name="notif_escalation_3_title">Last nudge</string>
+    <string name="notif_escalation_3_text">The night is slipping away. Bed. Now. Good night.</string>
+    <string name="notif_action_im_in_bed">I’m in bed</string>
+    <string name="notif_action_open">Open</string>
+
+    <!-- Protocol steps -->
+    <string name="step_caffeine_cutoff_title">Last caffeine</string>
+    <string name="step_caffeine_cutoff_body">Coffee, tea, cola — after this, caffeine can shave an hour off your sleep.</string>
+    <string name="step_exercise_cutoff_title">Wrap up hard workouts</string>
+    <string name="step_exercise_cutoff_body">Finish intense exercise a few hours before bed so your body can cool down.</string>
+    <string name="step_dinner_drinks_title">Close the kitchen</string>
+    <string name="step_dinner_drinks_body">Finish dinner and drinks — big meals and alcohol both fragment sleep.</string>
+    <string name="step_dim_lights_title">Dim the lights</string>
+    <string name="step_dim_lights_body">Bright evening light suppresses melatonin. Go warm and low.</string>
+    <string name="step_brain_dump_title">Park the day</string>
+    <string name="step_brain_dump_body">Write tomorrow’s to-dos — a 5-minute brain dump helps you fall asleep faster.</string>
+    <string name="step_warm_shower_title">Warm shower</string>
+    <string name="step_warm_shower_body">A warm shower 1–2 hours before bed helps your body drop into sleep.</string>
+    <string name="step_phone_away_title">Phone to its charger</string>
+    <string name="step_phone_away_body">Charge it outside the bedroom. The single biggest anti-scroll move.</string>
+    <string name="step_bed_prep_title">Wind down in bed</string>
+    <string name="step_bed_prep_body">Cool room, dim light, slow breathing. Let the day go.</string>
+    <string name="step_lights_out_title">Lights out</string>
+    <string name="step_lights_out_body">It’s bedtime. The app will keep nudging until you’re actually in bed.</string>
+
+    <!-- Full-screen bedtime screen -->
+    <string name="bedtime_screen_title">Time for bed</string>
+    <string name="bedtime_screen_subtitle">Lights out was set for %1$s.</string>
+    <string name="bedtime_screen_hold">Hold to say good night</string>
+    <string name="bedtime_screen_hold_hint">Press and hold the moon</string>
+    <string name="bedtime_screen_done">Good night</string>
+</resources>

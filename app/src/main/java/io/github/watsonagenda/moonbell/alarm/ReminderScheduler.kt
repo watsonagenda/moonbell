@@ -1,0 +1,151 @@
+package io.github.watsonagenda.moonbell.alarm
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import io.github.watsonagenda.moonbell.MainActivity
+import io.github.watsonagenda.moonbell.data.SettingsRepository
+import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.domain.Escalation
+import io.github.watsonagenda.moonbell.domain.PlannedStep
+import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import java.time.LocalDate
+import java.time.ZonedDateTime
+
+/**
+ * Keeps a rolling window of exact alarms armed for the nightly ritual. Nothing here
+ * needs a foreground service: AlarmManager wakes the process, a receiver posts the
+ * notification, and the chain reseeds itself on boot, timezone changes and app opens.
+ */
+class ReminderScheduler(
+    context: Context,
+    @Suppress("unused") private val settingsRepository: SettingsRepository,
+) {
+    private val appContext = context.applicationContext
+    private val alarmManager = appContext.getSystemService(AlarmManager::class.java)
+
+    suspend fun rescheduleAll(settings: MoonbellSettings) {
+        val now = ZonedDateTime.now()
+        cancelWindow(now)
+        val enabled = WindDownProtocol.enabledKeys(settings.disabledStepKeys)
+        val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
+        for (nightOffset in 0 until NIGHTS_AHEAD) {
+            val nightOf = firstNight.plusDays(nightOffset.toLong())
+            val plan = SleepPlanEngine.planFor(
+                nightOf = nightOf,
+                bedtime = settings.bedtime,
+                zone = now.zone,
+                specs = WindDownProtocol.steps,
+                enabledKeys = enabled,
+            )
+            plan.steps.forEachIndexed { index, step ->
+                if (step.at.isAfter(now)) scheduleStep(nightOf, index, step)
+            }
+        }
+    }
+
+    private fun scheduleStep(nightOf: LocalDate, stepIndex: Int, step: PlannedStep) {
+        val intent = Intent(appContext, ReminderReceiver::class.java).apply {
+            action = ReminderReceiver.ACTION_STEP
+            putExtra(ReminderReceiver.EXTRA_STEP_KEY, step.spec.key)
+            putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+        }
+        val pi = PendingIntent.getBroadcast(
+            appContext,
+            stepRequestCode(nightOf, stepIndex),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val triggerAt = step.at.toInstant().toEpochMilli()
+        if (step.spec.offsetMinutes == 0) {
+            setAlarmClock(triggerAt, pi)
+        } else {
+            setExact(triggerAt, pi)
+        }
+    }
+
+    fun scheduleEscalation(nightOf: LocalDate, index: Int, triggerAtMillis: Long) {
+        val intent = Intent(appContext, ReminderReceiver::class.java).apply {
+            action = ReminderReceiver.ACTION_ESCALATION
+            putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+            putExtra(ReminderReceiver.EXTRA_ESCALATION_INDEX, index)
+        }
+        val pi = PendingIntent.getBroadcast(
+            appContext,
+            escalationRequestCode(nightOf, index),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        setAlarmClock(triggerAtMillis, pi)
+    }
+
+    fun cancelEscalations(nightOf: LocalDate) {
+        for (index in Escalation.offsetsMinutes.indices) {
+            val pi = PendingIntent.getBroadcast(
+                appContext,
+                escalationRequestCode(nightOf, index),
+                Intent(appContext, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_ESCALATION),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            ) ?: continue
+            alarmManager.cancel(pi)
+            pi.cancel()
+        }
+    }
+
+    private fun setAlarmClock(triggerAtMillis: Long, pi: PendingIntent) {
+        try {
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAtMillis, showIntent()), pi)
+        } catch (_: SecurityException) {
+            setExact(triggerAtMillis, pi)
+        }
+    }
+
+    private fun setExact(triggerAtMillis: Long, pi: PendingIntent) {
+        val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+        if (canExact) {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+        } else {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+        }
+    }
+
+    private fun showIntent(): PendingIntent = PendingIntent.getActivity(
+        appContext,
+        1000,
+        Intent(appContext, MainActivity::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /** Cancels every alarm a previous schedule could have set anywhere near now. */
+    private fun cancelWindow(now: ZonedDateTime) {
+        val today = now.toLocalDate()
+        for (dayOffset in -2L..(NIGHTS_AHEAD + 1).toLong()) {
+            val nightOf = today.plusDays(dayOffset)
+            for (stepIndex in 0 until MAX_STEPS) {
+                val pi = PendingIntent.getBroadcast(
+                    appContext,
+                    stepRequestCode(nightOf, stepIndex),
+                    Intent(appContext, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_STEP),
+                    PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+                ) ?: continue
+                alarmManager.cancel(pi)
+                pi.cancel()
+            }
+            cancelEscalations(nightOf)
+        }
+    }
+
+    private fun stepRequestCode(nightOf: LocalDate, stepIndex: Int): Int =
+        (nightOf.toEpochDay() % 10_000).toInt() * 100 + stepIndex
+
+    private fun escalationRequestCode(nightOf: LocalDate, index: Int): Int =
+        1_000_000 + (nightOf.toEpochDay() % 10_000).toInt() * 10 + index
+
+    private companion object {
+        const val NIGHTS_AHEAD = 7
+        const val MAX_STEPS = 24
+    }
+}

@@ -1,0 +1,92 @@
+package io.github.watsonagenda.moonbell.ui
+
+import android.content.Context
+import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.domain.NightPlan
+import io.github.watsonagenda.moonbell.domain.PlannedStep
+import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+
+data class MainUiState(
+    val settings: MoonbellSettings,
+    val now: ZonedDateTime,
+    val nightOf: LocalDate,
+    val plan: NightPlan,
+    val bedtime: ZonedDateTime,
+    val wake: ZonedDateTime,
+    val acked: Boolean,
+    val nextStep: PlannedStep?,
+    val minutesToBedtime: Long,
+    val sleepWindowMinutes: Long,
+) {
+    val greetingRes: Int
+        get() = when (now.hour) {
+            in 5..10 -> io.github.watsonagenda.moonbell.R.string.greeting_morning
+            in 11..16 -> io.github.watsonagenda.moonbell.R.string.greeting_afternoon
+            in 17..22 -> io.github.watsonagenda.moonbell.R.string.greeting_evening
+            else -> io.github.watsonagenda.moonbell.R.string.greeting_late
+        }
+
+    val pastBedtime: Boolean get() = now.isAfter(bedtime)
+    val nearBedtime: Boolean get() = now.isAfter(bedtime.minusMinutes(15))
+}
+
+fun buildMainUiState(settings: MoonbellSettings, now: ZonedDateTime): MainUiState {
+    val zone = now.zone
+    val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
+    val plan = SleepPlanEngine.planFor(
+        nightOf = nightOf,
+        bedtime = settings.bedtime,
+        zone = zone,
+        specs = WindDownProtocol.steps,
+        enabledKeys = WindDownProtocol.enabledKeys(settings.disabledStepKeys),
+    )
+    val bedtime = plan.bedtime
+    var wake = SleepPlanEngine.bedtimeInstant(nightOf, settings.wakeTime, zone)
+    if (!wake.isAfter(bedtime)) wake = wake.plusDays(1)
+    val windowMinutes = TimeUnit.MINUTES.convert(
+        java.time.Duration.between(bedtime, wake),
+        java.util.concurrent.TimeUnit.MINUTES,
+    )
+    return MainUiState(
+        settings = settings,
+        now = now,
+        nightOf = nightOf,
+        plan = plan,
+        bedtime = bedtime,
+        wake = wake,
+        acked = settings.isAckedFor(nightOf),
+        nextStep = plan.nextStep(now),
+        minutesToBedtime = java.time.temporal.ChronoUnit.MINUTES.between(now, bedtime).coerceAtLeast(0),
+        sleepWindowMinutes = windowMinutes,
+    )
+}
+
+object MoonbellFormat {
+
+    fun time(context: Context, time: LocalTime): String {
+        val date = LocalDate.now().atTime(time).atZone(ZoneId.systemDefault()).toInstant()
+        return android.text.format.DateFormat.getTimeFormat(context).format(Date.from(date))
+    }
+
+    fun minutesText(context: Context, minutes: Long): String {
+        val h = minutes / 60
+        val m = minutes % 60
+        return if (h > 0) {
+            context.getString(io.github.watsonagenda.moonbell.R.string.home_duration_hm, h.toInt(), m.toInt())
+        } else {
+            context.getString(io.github.watsonagenda.moonbell.R.string.home_duration_m, m.toInt())
+        }
+    }
+
+    fun dateLabel(now: ZonedDateTime): String =
+        DateTimeFormatter.ofPattern("EEEE · MMM d", Locale.getDefault()).format(now)
+}

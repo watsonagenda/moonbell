@@ -1,0 +1,109 @@
+package io.github.watsonagenda.moonbell.alarm
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import io.github.watsonagenda.moonbell.MoonbellApp
+import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.domain.Escalation
+import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import kotlinx.coroutines.launch
+
+class ReminderReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext as? MoonbellApp ?: return
+        val pending = goAsync()
+        app.appScope.launch {
+            try {
+                val settings = app.container.settingsRepository.settingsSnapshot()
+                val now = ZonedDateTime.now()
+                when (intent.action) {
+                    ACTION_STEP -> handleStep(context, app, settings, intent, now)
+                    ACTION_ESCALATION -> handleEscalation(context, app, settings, intent, now)
+                }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    private fun handleStep(
+        context: Context,
+        app: MoonbellApp,
+        settings: MoonbellSettings,
+        intent: Intent,
+        now: ZonedDateTime,
+    ) {
+        val nightOf = intent.nightOf() ?: return
+        if (settings.isAckedFor(nightOf)) return
+        val spec = WindDownProtocol.spec(intent.getStringExtra(EXTRA_STEP_KEY) ?: return) ?: return
+        if (spec.key in settings.disabledStepKeys) return
+
+        val bedtime = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
+        // A reboot can deliver long-stale alarms; never nag about a moment that's gone.
+        if (now.isAfter(bedtime.plusMinutes(STALE_MINUTES))) return
+        if (spec.offsetMinutes != 0 && now.isAfter(bedtime.plusMinutes(spec.offsetMinutes.toLong() + STALE_MINUTES))) return
+
+        if (spec.offsetMinutes == 0) {
+            MoonbellNotifications.showBedtime(context, settings, nightOf)
+            val firstEscalation = now.plusMinutes(Escalation.offsetsMinutes.first().toLong())
+            app.container.reminderScheduler.scheduleEscalation(
+                nightOf,
+                index = 0,
+                triggerAtMillis = firstEscalation.toInstant().toEpochMilli(),
+            )
+        } else {
+            MoonbellNotifications.showStep(context, spec)
+        }
+    }
+
+    private fun handleEscalation(
+        context: Context,
+        app: MoonbellApp,
+        settings: MoonbellSettings,
+        intent: Intent,
+        now: ZonedDateTime,
+    ) {
+        val nightOf = intent.nightOf() ?: return
+        if (settings.isAckedFor(nightOf)) return
+        val index = intent.getIntExtra(EXTRA_ESCALATION_INDEX, -1)
+        if (index !in Escalation.offsetsMinutes.indices) return
+
+        val bedtime = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
+        if (now.isAfter(bedtime.plusMinutes(STALE_MINUTES))) return
+
+        MoonbellNotifications.showEscalation(context, settings, nightOf, index)
+
+        val nextIndex = index + 1
+        if (nextIndex < Escalation.offsetsMinutes.size) {
+            val scheduled = bedtime.plusMinutes(Escalation.offsetsMinutes[nextIndex].toLong())
+            val minimum = now.plusMinutes(2)
+            val fireAt = if (scheduled.isAfter(minimum)) scheduled else minimum
+            app.container.reminderScheduler.scheduleEscalation(
+                nightOf,
+                nextIndex,
+                fireAt.toInstant().toEpochMilli(),
+            )
+        }
+    }
+
+    private fun Intent.nightOf(): LocalDate? {
+        if (!hasExtra(EXTRA_NIGHT_EPOCH_DAY)) return null
+        return LocalDate.ofEpochDay(getLongExtra(EXTRA_NIGHT_EPOCH_DAY, 0L))
+    }
+
+    companion object {
+        const val ACTION_STEP = "io.github.watsonagenda.moonbell.action.STEP"
+        const val ACTION_ESCALATION = "io.github.watsonagenda.moonbell.action.ESCALATION"
+        const val EXTRA_STEP_KEY = "step_key"
+        const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
+        const val EXTRA_ESCALATION_INDEX = "escalation_index"
+
+        private const val STALE_MINUTES = 45L
+    }
+}

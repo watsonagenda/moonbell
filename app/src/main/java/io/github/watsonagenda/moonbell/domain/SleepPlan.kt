@@ -1,0 +1,116 @@
+package io.github.watsonagenda.moonbell.domain
+
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
+
+/** Which glyph the UI should show for a ritual step. */
+enum class StepIcon { COFFEE, DUMBBELL, DINNER, LIGHT, BRAIN, BATH, PHONE, BED, MOON, SUN }
+
+/** How solid the evidence behind a step is. Surfaced honestly in the UI. */
+enum class EvidenceStrength { STRONG, MODERATE, WEAK, RITUAL }
+
+/**
+ * One step of the wind-down protocol. Offsets are minutes relative to lights-out
+ * (negative = before bedtime, 0 = bedtime itself).
+ */
+data class RitualStepSpec(
+    val key: String,
+    val offsetMinutes: Int,
+    val titleRes: Int,
+    val bodyRes: Int,
+    val icon: StepIcon,
+    val strength: EvidenceStrength,
+    val citationLabel: String? = null,
+    val defaultEnabled: Boolean = true,
+)
+
+data class PlannedStep(val spec: RitualStepSpec, val at: ZonedDateTime)
+
+enum class StepState { PAST, NEXT, UPCOMING, BEDTIME }
+
+data class NightPlan(
+    val nightOf: LocalDate,
+    val bedtime: ZonedDateTime,
+    val steps: List<PlannedStep>,
+) {
+    /** The first ritual step (excluding lights-out) that has not started yet. */
+    fun nextStep(now: ZonedDateTime): PlannedStep? =
+        steps.firstOrNull { it.spec.offsetMinutes != 0 && it.at.isAfter(now) }
+
+    fun stateOf(step: PlannedStep, now: ZonedDateTime): StepState = when {
+        step.spec.offsetMinutes == 0 -> StepState.BEDTIME
+        step.at.isAfter(now) -> if (step == nextStep(now)) StepState.NEXT else StepState.UPCOMING
+        else -> StepState.PAST
+    }
+}
+
+object SleepPlanEngine {
+    /** How long after lights-out a night still counts as "the night in progress". */
+    const val NIGHT_WINDOW_HOURS = 8L
+
+    /**
+     * The instant of lights-out for a given "night of" evening. A bedtime before noon
+     * (e.g. 00:30) is treated as the small hours after that evening, so it lands on the
+     * next calendar day.
+     */
+    fun bedtimeInstant(nightOf: LocalDate, bedtime: LocalTime, zone: ZoneId): ZonedDateTime {
+        val date = if (bedtime.isBefore(LocalTime.NOON)) nightOf.plusDays(1) else nightOf
+        return ZonedDateTime.of(date, bedtime, zone)
+    }
+
+    private fun nightOfFor(bedtimeInstant: ZonedDateTime): LocalDate =
+        if (bedtimeInstant.toLocalTime().isBefore(LocalTime.NOON)) {
+            bedtimeInstant.toLocalDate().minusDays(1)
+        } else {
+            bedtimeInstant.toLocalDate()
+        }
+
+    /**
+     * Which night the app should show right now: the night still in progress (within
+     * [NIGHT_WINDOW_HOURS] of lights-out), otherwise the upcoming night.
+     */
+    fun currentNight(now: ZonedDateTime, bedtime: LocalTime): LocalDate {
+        val today = now.toLocalDate()
+        val candidates = (-1L..1L).map { bedtimeInstant(today.plusDays(it), bedtime, now.zone) }
+        val last = candidates.filter { !it.isAfter(now) }.maxOrNull()
+            ?: return nightOfFor(candidates.first())
+        if (ChronoUnit.MINUTES.between(last, now) < NIGHT_WINDOW_HOURS * 60) {
+            return nightOfFor(last)
+        }
+        return nightOfFor(candidates.first { it.isAfter(now) })
+    }
+
+    fun planFor(
+        nightOf: LocalDate,
+        bedtime: LocalTime,
+        zone: ZoneId,
+        specs: List<RitualStepSpec>,
+        enabledKeys: Set<String>,
+    ): NightPlan {
+        val bed = bedtimeInstant(nightOf, bedtime, zone)
+        val steps = specs
+            .filter { it.key in enabledKeys }
+            .sortedBy { it.offsetMinutes }
+            .map { PlannedStep(it, bed.plusMinutes(it.offsetMinutes.toLong())) }
+        return NightPlan(nightOf, bed, steps)
+    }
+}
+
+/**
+ * The stubborn part: once lights-out arrives, keep nudging until the user confirms
+ * they are in bed. Offsets are minutes after lights-out.
+ */
+object Escalation {
+    val offsetsMinutes: List<Int> = listOf(3, 6, 9, 12, 16, 20, 25, 30)
+
+    /** 0 = gentle, 1 = firm, 2 = strict, 3 = final. Maps escalation index to message tone. */
+    fun toneTier(index: Int): Int = when {
+        index <= 1 -> 0
+        index <= 3 -> 1
+        index <= 5 -> 2
+        else -> 3
+    }
+}

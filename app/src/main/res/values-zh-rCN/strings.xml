@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">晚钟</string>
+    <string name="app_tagline">收好今天，安心入睡。</string>
+
+    <!-- Tabs -->
+    <string name="tab_tonight">今晚</string>
+    <string name="tab_ritual">仪式</string>
+    <string name="tab_settings">设置</string>
+
+    <!-- Greetings -->
+    <string name="greeting_morning">早上好</string>
+    <string name="greeting_afternoon">下午好</string>
+    <string name="greeting_evening">晚上好</string>
+    <string name="greeting_late">还没睡？</string>
+
+    <!-- Home -->
+    <string name="home_lights_out">熄灯</string>
+    <string name="home_wind_down_in">距睡前仪式开始还有 %1$s</string>
+    <string name="home_wind_down_now">睡前仪式进行中</string>
+    <string name="home_next_up">下一项</string>
+    <string name="home_in">%1$s 后</string>
+    <string name="home_now">现在</string>
+    <string name="home_done">已完成</string>
+    <string name="home_tonight_ritual">今晚的仪式</string>
+    <string name="home_streak">已连续 %1$d 晚</string>
+    <string name="home_streak_none">从今晚开始你的连续记录</string>
+    <string name="home_im_in_bed">我上床了</string>
+    <string name="home_past_lights_out">已过熄灯时间 — 上床了吗？</string>
+    <string name="home_sleep_window">睡眠窗口 %1$s</string>
+    <string name="home_goodnight_title">晚安 🌙</string>
+    <string name="home_goodnight_body">已确认上床。明早 %1$s 见。</string>
+    <string name="home_lights_out_passed">已过熄灯时间</string>
+    <string name="home_ack_prompt">就寝时间快到了 — 准备上床了吗？</string>
+    <string name="home_bedtime">就寝</string>
+    <string name="home_wake">起床</string>
+    <string name="home_duration_hm">%1$d 小时 %2$d 分</string>
+    <string name="home_duration_m">%1$d 分钟</string>
+
+    <!-- Ritual -->
+    <string name="ritual_title">你的睡前仪式</string>
+    <string name="ritual_subtitle">每一步都从熄灯时间倒推而来。</string>
+    <string name="ritual_starts_before">提前 %1$s 开始</string>
+    <string name="ritual_minutes_before">熄灯前 %1$s</string>
+    <string name="evidence_strong">强证据</string>
+    <string name="evidence_moderate">良好证据</string>
+    <string name="evidence_weak">温和习惯</string>
+    <string name="evidence_ritual">睡前仪式</string>
+    <string name="citation_prefix">依据：%1$s</string>
+    <string name="step_locked">始终开启</string>
+
+    <!-- Settings -->
+    <string name="settings_title">设置</string>
+    <string name="settings_schedule">作息</string>
+    <string name="settings_bedtime">就寝时间</string>
+    <string name="settings_wake_time">起床时间</string>
+    <string name="settings_strict">严格模式</string>
+    <string name="settings_strict_desc">到点弹出全屏闹钟；不能稍后提醒，只有“我上床了”能让它停下。</string>
+    <string name="settings_permissions">权限</string>
+    <string name="settings_notifications">通知</string>
+    <string name="settings_notifications_desc">所有提醒的基础</string>
+    <string name="settings_exact_alarm">精确闹钟</string>
+    <string name="settings_exact_alarm_desc">让提醒准点送达</string>
+    <string name="settings_battery">电池优化</string>
+    <string name="settings_battery_desc">允许晚钟后台运行，避免被省电策略杀掉</string>
+    <string name="settings_fullscreen">全屏闹钟</string>
+    <string name="settings_fullscreen_desc">在锁屏上弹出就寝闹钟（Android 14+）</string>
+    <string name="settings_granted">已授予</string>
+    <string name="settings_not_granted">未授予</string>
+    <string name="settings_enable">去开启</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_science">晚钟背后的科学</string>
+    <string name="settings_science_desc">完整流程、证据等级与文献引用</string>
+    <string name="settings_version">版本 %1$s</string>
+    <string name="settings_github">GitHub 开源地址</string>
+    <string name="settings_license">MIT 许可协议</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_next">继续</string>
+    <string name="onboarding_start">今晚开始</string>
+    <string name="onboarding_title_1">按时为今天收尾</string>
+    <string name="onboarding_body_1">睡前两小时，晚钟会用一系列有科学依据的小步骤，带你慢慢降速。</string>
+    <string name="onboarding_title_2">选好就寝时间</string>
+    <string name="onboarding_body_2">告诉我你希望在几点入睡，整个夜晚会从这里倒推出来。</string>
+    <string name="onboarding_title_3">让它倔一点</string>
+    <string name="onboarding_body_3">熄灯后，提醒会不断升级，直到你确认已经上床。没错，这就是重点。</string>
+    <string name="onboarding_bedtime_label">希望几点入睡</string>
+    <string name="onboarding_wake_label">几点起床</string>
+
+    <!-- Time picker -->
+    <string name="picker_bedtime_title">就寝时间</string>
+    <string name="picker_wake_title">起床时间</string>
+    <string name="action_set">确定</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_open">打开</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_wind_down">睡前提醒</string>
+    <string name="notification_channel_wind_down_desc">熄灯前的温柔步骤</string>
+    <string name="notification_channel_bedtime">就寝闹钟</string>
+    <string name="notification_channel_bedtime_desc">到点后不依不饶的提醒</string>
+    <string name="notif_bedtime_title">熄灯时间到 🌙</string>
+    <string name="notif_bedtime_text">现在是 %1$s — 该睡了。</string>
+    <string name="notif_escalation_0_title">还没睡？</string>
+    <string name="notif_escalation_0_text">过了熄灯时间，每一分钟都是从明天借的。</string>
+    <string name="notif_escalation_1_title">放下手机</string>
+    <string name="notif_escalation_1_text">屏幕可以等，睡眠不能。</string>
+    <string name="notif_escalation_2_title">立刻去睡 🛑</string>
+    <string name="notif_escalation_2_text">别再刷了。手机放下，人上床。</string>
+    <string name="notif_escalation_3_title">最后一次提醒</string>
+    <string name="notif_escalation_3_text">夜正在溜走。现在，去睡。晚安。</string>
+    <string name="notif_action_im_in_bed">我上床了</string>
+    <string name="notif_action_open">打开</string>
+
+    <!-- Protocol steps -->
+    <string name="step_caffeine_cutoff_title">最后一杯咖啡</string>
+    <string name="step_caffeine_cutoff_body">从现在起别再摄入咖啡因——它能把你的睡眠砍掉近一小时。</string>
+    <string name="step_exercise_cutoff_title">结束高强度运动</string>
+    <string name="step_exercise_cutoff_body">剧烈运动尽量在睡前几小时结束，给身体留出降温的时间。</string>
+    <string name="step_dinner_drinks_title">厨房打烊</string>
+    <string name="step_dinner_drinks_body">结束晚餐和酒——大餐与酒精都会让睡眠变碎。</string>
+    <string name="step_dim_lights_title">调暗灯光</string>
+    <string name="step_dim_lights_body">夜晚的强光会抑制褪黑素。把灯换成暖色，调低亮度。</string>
+    <string name="step_brain_dump_title">把今天放下</string>
+    <string name="step_brain_dump_body">写下明天的待办清单。5 分钟的“脑内清空”能让你更快入睡。</string>
+    <string name="step_warm_shower_title">洗个热水澡</string>
+    <string name="step_warm_shower_body">睡前 1–2 小时洗个热水澡，有助于身体进入睡眠。</string>
+    <string name="step_phone_away_title">手机去充电</string>
+    <string name="step_phone_away_body">把手机放到卧室外充电——这是对抗熬夜刷手机最有效的一步。</string>
+    <string name="step_bed_prep_title">上床，慢下来</string>
+    <string name="step_bed_prep_body">房间调凉、灯光调暗、呼吸放慢，让一天慢慢退场。</string>
+    <string name="step_lights_out_title">熄灯</string>
+    <string name="step_lights_out_body">到睡点了。在你确认上床之前，提醒不会停。</string>
+
+    <!-- Full-screen bedtime screen -->
+    <string name="bedtime_screen_title">睡觉时间到</string>
+    <string name="bedtime_screen_subtitle">熄灯时间设定为 %1$s。</string>
+    <string name="bedtime_screen_hold">按住，说晚安</string>
+    <string name="bedtime_screen_hold_hint">长按月亮，确认你已上床</string>
+    <string name="bedtime_screen_done">晚安</string>
+</resources>

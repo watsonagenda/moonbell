@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Crescent = outer disc minus offset disc, even-odd -->
+    <path
+        android:fillType="evenOdd"
+        android:pathData="M24,50a30,30 0 1,0 60,0a30,30 0 1,0 -60,0z M40,42a27,27 0 1,0 54,0a27,27 0 1,0 -54,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="30"
+                android:startY="30"
+                android:endX="74"
+                android:endY="76"
+                android:startColor="#FFF9EDCF"
+                android:endColor="#FFE3C892" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFF7E8C2"
+        android:pathData="M80,26l1.6,3.8 3.8,1.6 -3.8,1.6 -1.6,3.8 -1.6,-3.8 -3.8,-1.6 3.8,-1.6z" />
+    <path
+        android:fillColor="#B3F7E8C2"
+        android:pathData="M32,80l1,2.4 2.4,1 -2.4,1 -1,2.4 -1,-2.4 -2.4,-1 2.4,-1z" />
+</vector>

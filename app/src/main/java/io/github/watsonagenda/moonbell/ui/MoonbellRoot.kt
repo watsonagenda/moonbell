@@ -1,0 +1,225 @@
+package io.github.watsonagenda.moonbell.ui
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.watsonagenda.moonbell.R
+import io.github.watsonagenda.moonbell.MoonbellApp
+import io.github.watsonagenda.moonbell.data.SettingsRepository
+import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
+import io.github.watsonagenda.moonbell.ui.components.AuroraBackground
+import io.github.watsonagenda.moonbell.ui.components.GlassPanel
+import io.github.watsonagenda.moonbell.ui.screens.OnboardingScreen
+import io.github.watsonagenda.moonbell.ui.screens.RitualScreen
+import io.github.watsonagenda.moonbell.ui.screens.SettingsScreen
+import io.github.watsonagenda.moonbell.ui.screens.TonightScreen
+import io.github.watsonagenda.moonbell.ui.theme.MoonCream
+import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
+import java.time.ZonedDateTime
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+@Composable
+fun MoonbellRoot() {
+    val context = LocalContext.current
+    val app = context.applicationContext as MoonbellApp
+    val repo: SettingsRepository = app.container.settingsRepository
+
+    val settingsOrNull by repo.settings.collectAsState(initial = null)
+    var now by remember { mutableStateOf(ZonedDateTime.now()) }
+    var resumeTick by remember { mutableIntStateOf(0) }
+    var permissionTick by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(20_000)
+            now = ZonedDateTime.now()
+        }
+    }
+
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                now = ZonedDateTime.now()
+                resumeTick++
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+
+    val settings = settingsOrNull ?: return
+    val ui = remember(settings, now) { buildMainUiState(settings, now) }
+    val scope = rememberCoroutineScope()
+
+    val notificationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { permissionTick++ }
+    val requestNotifications: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= 33) {
+            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            Permissions.openNotificationSettings(context)
+        }
+    }
+
+    val onAck: () -> Unit = {
+        scope.launch {
+            repo.acknowledgeBedtime(ui.nightOf)
+            MoonbellNotifications.cancelAll(context)
+            app.container.reminderScheduler.cancelEscalations(ui.nightOf)
+        }
+    }
+
+    AuroraBackground(Modifier.fillMaxSize().testTag("moonbell-root")) {
+        if (!settings.onboardingDone) {
+            OnboardingScreen(
+                initialBedtime = settings.bedtime,
+                initialWake = settings.wakeTime,
+                notificationsGranted = remember(resumeTick, permissionTick) {
+                    Permissions.notificationsGranted(context)
+                },
+                exactAlarmsOk = remember(resumeTick) { Permissions.canScheduleExactAlarms(context) },
+                onRequestNotifications = requestNotifications,
+                onDone = { bedtime, wake ->
+                    scope.launch {
+                        repo.setBedtime(bedtime)
+                        repo.setWakeTime(wake)
+                        repo.setOnboardingDone(true)
+                    }
+                    requestNotifications()
+                },
+            )
+        } else {
+            var tab by rememberSaveable { mutableStateOf(0) }
+            Box(Modifier.fillMaxSize()) {
+                when (tab) {
+                    0 -> TonightScreen(ui = ui, onAck = onAck)
+                    1 -> RitualScreen(
+                        ui = ui,
+                        onToggleStep = { key, enabled -> scope.launch { repo.setStepEnabled(key, enabled) } },
+                        onEditBedtime = { scope.launch { repo.setBedtime(it) } },
+                        onEditWake = { scope.launch { repo.setWakeTime(it) } },
+                    )
+                    else -> SettingsScreen(
+                        ui = ui,
+                        onEditBedtime = { scope.launch { repo.setBedtime(it) } },
+                        onEditWake = { scope.launch { repo.setWakeTime(it) } },
+                        onStrictChange = { scope.launch { repo.setStrictMode(it) } },
+                        onRequestNotifications = requestNotifications,
+                    )
+                }
+                BottomNav(
+                    selectedTab = tab,
+                    onSelect = { tab = it },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomNav(
+    selectedTab: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val items: List<Pair<ImageVector, Int>> = listOf(
+        Icons.Outlined.DarkMode to R.string.tab_tonight,
+        Icons.Outlined.Spa to R.string.tab_ritual,
+        Icons.Outlined.Settings to R.string.tab_settings,
+    )
+    GlassPanel(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 28.dp, vertical = 14.dp),
+        shape = RoundedCornerShape(30.dp),
+        fill = Color(0xE60B0E1E),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(6.dp)) {
+            items.forEachIndexed { index, item ->
+                val selected = index == selectedTab
+                val tint by animateColorAsState(if (selected) MoonCream else TextTertiary, label = "tab-tint")
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(24.dp))
+                        .then(
+                            if (selected) {
+                                Modifier.background(
+                                    Brush.horizontalGradient(
+                                        listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.04f)),
+                                    ),
+                                )
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .clickable { onSelect(index) }
+                        .padding(vertical = 11.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(item.first, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        text = stringResource(item.second),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = tint,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    )
+                }
+            }
+        }
+    }
+}
