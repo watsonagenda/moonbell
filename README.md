@@ -99,7 +99,7 @@ Requirements: JDK 17+ and an Android SDK with API 36. The first Gradle run downl
 
 ## Tech
 
-Kotlin 2.4 · Jetpack Compose (BOM 2026.11) · Material 3 · [Haze](https://github.com/chrisbanes/haze) liquid glass · DataStore · AlarmManager · minSdk 26 · targetSdk 36.
+Kotlin 2.4 · Jetpack Compose (BOM 2026.11) · Material 3 · custom liquid-glass finish (Haze refraction available behind a debug flag) · DataStore · AlarmManager · minSdk 26 · targetSdk 36.
 
 ## Roadmap
 

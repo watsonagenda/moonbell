@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         }
         val forceHome = debuggable &&
             (debugScreen != null || intent.getBooleanExtra("skip_onboarding", false))
-        val heroHaze = !(debuggable && intent.getStringExtra("hero") == "plain")
+        val heroHaze = debuggable && intent.getStringExtra("hero") == "haze"
 
         setContent {
             MoonbellTheme {

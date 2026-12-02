@@ -34,8 +34,9 @@ If you do build locally: `./gradlew :app:assembleDebug` (JDK 21 + Android SDK 37
   `org.jetbrains.kotlin.android` — only `org.jetbrains.kotlin.plugin.compose`.
 - `compileSdk` is 37.1 via `compileSdk { version = release(37) { minorApiLevel = 1 } }`;
   targetSdk stays 36 until the Android 17 alarm/audio changes are device-tested.
-- Haze 2.1 is used only for the hero card and bottom navigation. Long lists must use
-  the cheap glass fallback; never put a Haze surface inside a lazy list.
+- Haze 2.1 refraction glass is wired behind the debug extra `--es hero haze`; the
+  default surfaces use the hand-tuned dark glass because Haze's daylight material
+  fights the night palette. Long lists must always use the cheap glass fallback.
 
 ## Commit style
 

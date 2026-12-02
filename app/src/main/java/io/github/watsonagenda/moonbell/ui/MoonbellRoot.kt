@@ -69,7 +69,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false, heroHaze: Boolean = true) {
+fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false, heroHaze: Boolean = false) {
     val context = LocalContext.current
     val app = context.applicationContext as MoonbellApp
     val repo: SettingsRepository = app.container.settingsRepository
@@ -101,7 +101,9 @@ fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false, heroHaze: Bool
     val settings = settingsOrNull ?: return
     val ui = remember(settings, now) { buildMainUiState(settings, now) }
     val scope = rememberCoroutineScope()
-    val hazeState = rememberHazeState()
+    // Haze refraction is opt-in (debug `--es hero haze`): its daylight material
+    // fights the night palette, so the default is the hand-tuned dark glass.
+    val hazeState: HazeState? = if (heroHaze) rememberHazeState() else null
 
     val notificationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -145,8 +147,7 @@ fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false, heroHaze: Bool
             var tab by rememberSaveable { mutableIntStateOf(initialTab) }
             Box(Modifier.fillMaxSize()) {
                 when (tab) {
-                    0 -> TonightScreen(ui = ui, onAck = onAck, hazeState = hazeState, heroHaze = heroHaze)
-                    1 -> RitualScreen(
+                    0 -> TonightScreen(ui = ui, onAck = onAck, hazeState = hazeState, heroHaze = heroHaze)                    1 -> RitualScreen(
                         ui = ui,
                         onToggleStep = { key, enabled -> scope.launch { repo.setStepEnabled(key, enabled) } },
                         onEditBedtime = { scope.launch { repo.setBedtime(it) } },
@@ -189,7 +190,7 @@ private fun BottomNav(
             .navigationBarsPadding()
             .padding(horizontal = 28.dp, vertical = 14.dp),
         shape = RoundedCornerShape(30.dp),
-        fill = Color.White.copy(alpha = 0.06f),
+        fill = Color(0xE60B0E1E),
         hazeState = hazeState,
     ) {
         Row(Modifier.fillMaxWidth().padding(6.dp)) {

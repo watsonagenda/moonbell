@@ -99,7 +99,7 @@
 
 ## 技术栈
 
-Kotlin 2.4 · Jetpack Compose（BOM 2026.11）· Material 3 · [Haze](https://github.com/chrisbanes/haze) 液态玻璃 · DataStore · AlarmManager · minSdk 26 · targetSdk 36。
+Kotlin 2.4 · Jetpack Compose（BOM 2026.11）· Material 3 · 自绘液态玻璃（Haze 折射玻璃藏在调试开关后）· DataStore · AlarmManager · minSdk 26 · targetSdk 36。
 
 ## 路线图
 

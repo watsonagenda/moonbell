@@ -52,15 +52,10 @@ jobs:
             sleep 1
             adb exec-out screencap -p > screenshots/00-onboarding.png
             adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen tonight
-            sleep 20
+            sleep 14
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
             adb exec-out screencap -p > screenshots/01-tonight.png
-            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen tonight --es hero plain
-            sleep 10
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
-            sleep 1
-            adb exec-out screencap -p > screenshots/01b-tonight-plain.png
             adb shell input tap 540 2280
             sleep 3
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
@@ -77,8 +72,8 @@ jobs:
             sleep 1
             adb exec-out screencap -p > screenshots/04-bedtime.png
             adb shell cmd locale set-app-locales io.github.watsonagenda.moonbell --locales zh-CN || true
-            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --es screen tonight --es hero plain
-            sleep 8
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --es screen tonight
+            sleep 12
             adb exec-out screencap -p > screenshots/05-tonight-zh.png
             adb logcat -d -t 3000 > screenshots/logcat.txt
             ./gradlew connectedDebugAndroidTest

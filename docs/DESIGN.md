@@ -38,11 +38,12 @@ screen reads as "night" rather than "OLED demo".
 
 ## Glass recipe
 
-The signature surface is a real refraction glass (Haze 2.1, `hazeGlass`) over the
-aurora, finished by hand:
+The signature surface is a hand-tuned dark glass slab; a Haze 2.1 refraction variant
+sits behind a debug flag (`--es hero haze`) for Android 12+, but the default is tuned
+because Haze's daylight material fights the night palette.
 
-1. **Glass material** — `GlassStyle.regular`, tint `white @ 6%`, continuous 24–32dp
-   rounded corners.
+1. **Base** — translucent white (`white @ 7%`) over the night sky, or `#0B0E1E @ 90%`
+   for chrome like the bottom navigation.
 2. **Specular sweep** — a vertical white gradient at 5.5% fading out by 32% of the
    surface height; this is what makes the top edge "catch the light".
 3. **Gradient rim** — 1dp border from `white @ 25%` to `white @ 4%`.
@@ -50,13 +51,13 @@ aurora, finished by hand:
 
 Constraints, learned the hard way:
 
-- At most **2–3 glass surfaces** on screen at once. The hero card and bottom nav are
-  the only Haze surfaces; long lists use the cheap translucent fallback.
+- At most **2–3 glass surfaces** on screen at once; long lists use the cheap
+  translucent fallback (which is also the default everywhere).
 - Never put a Haze surface inside `LazyColumn`/`LazyRow`; lists scroll the surface
   out of its cached layer. The Tonight screen therefore uses a plain scrolling
   `Column`.
-- Below Android 12 (API 31) the same geometry renders as translucent fill + border +
-  sheen — no blur. Design must look intentional on both paths.
+- Below Android 12 (API 31) the same geometry renders without any blur — the design
+  must look intentional on both paths.
 
 ## Motion
 
