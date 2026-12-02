@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.rememberHazeState
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.SettingsRepository
@@ -99,6 +101,7 @@ fun MoonbellRoot() {
     val settings = settingsOrNull ?: return
     val ui = remember(settings, now) { buildMainUiState(settings, now) }
     val scope = rememberCoroutineScope()
+    val hazeState = rememberHazeState()
 
     val notificationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -119,7 +122,7 @@ fun MoonbellRoot() {
         }
     }
 
-    AuroraBackground(Modifier.fillMaxSize().testTag("moonbell-root")) {
+    AuroraBackground(Modifier.fillMaxSize().testTag("moonbell-root"), hazeState = hazeState) {
         if (!settings.onboardingDone) {
             OnboardingScreen(
                 initialBedtime = settings.bedtime,
@@ -142,7 +145,7 @@ fun MoonbellRoot() {
             var tab by rememberSaveable { mutableStateOf(0) }
             Box(Modifier.fillMaxSize()) {
                 when (tab) {
-                    0 -> TonightScreen(ui = ui, onAck = onAck)
+                    0 -> TonightScreen(ui = ui, onAck = onAck, hazeState = hazeState)
                     1 -> RitualScreen(
                         ui = ui,
                         onToggleStep = { key, enabled -> scope.launch { repo.setStepEnabled(key, enabled) } },
@@ -160,6 +163,7 @@ fun MoonbellRoot() {
                 BottomNav(
                     selectedTab = tab,
                     onSelect = { tab = it },
+                    hazeState = hazeState,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
@@ -171,6 +175,7 @@ fun MoonbellRoot() {
 private fun BottomNav(
     selectedTab: Int,
     onSelect: (Int) -> Unit,
+    hazeState: HazeState? = null,
     modifier: Modifier = Modifier,
 ) {
     val items: List<Pair<ImageVector, Int>> = listOf(
@@ -184,7 +189,8 @@ private fun BottomNav(
             .navigationBarsPadding()
             .padding(horizontal = 28.dp, vertical = 14.dp),
         shape = RoundedCornerShape(30.dp),
-        fill = Color(0xE60B0E1E),
+        fill = Color.White.copy(alpha = 0.06f),
+        hazeState = hazeState,
     ) {
         Row(Modifier.fillMaxWidth().padding(6.dp)) {
             items.forEachIndexed { index, item ->

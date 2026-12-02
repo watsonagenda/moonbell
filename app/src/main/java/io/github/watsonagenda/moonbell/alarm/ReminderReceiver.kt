@@ -17,6 +17,7 @@ class ReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as? MoonbellApp ?: return
+        MoonbellNotifications.ensureChannels(context)
         val pending = goAsync()
         app.appScope.launch {
             try {

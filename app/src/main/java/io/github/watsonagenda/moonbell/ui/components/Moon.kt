@@ -139,7 +139,7 @@ fun MoonOrbit(
             center = center,
             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
         )
-        val angle = rotation * (PI / 180f) + phase
+        val angle = rotation * (PI.toFloat() / 180f) + phase
         val dot = Offset(
             center.x + radius * kotlin.math.cos(angle),
             center.y + radius * sin(angle),

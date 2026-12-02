@@ -1,0 +1,69 @@
+name: Instrumented tests & screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    name: Emulator smoke & screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble app and test APKs
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Run smoke test and capture screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            set -e
+            mkdir -p screenshots
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n io.github.watsonagenda.moonbell/.MainActivity
+            sleep 8
+            adb exec-out screencap -p > screenshots/01-onboarding.png
+            # Skip onboarding (top-right text button), then tour the three tabs.
+            adb shell input tap 972 132
+            sleep 3
+            adb exec-out screencap -p > screenshots/02-tonight.png
+            adb shell input tap 540 2280
+            sleep 2
+            adb exec-out screencap -p > screenshots/03-ritual.png
+            adb shell input tap 844 2280
+            sleep 2
+            adb exec-out screencap -p > screenshots/04-settings.png
+            ./gradlew connectedDebugAndroidTest
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moonbell-screenshots
+          path: screenshots/*
+          if-no-files-found: warn
