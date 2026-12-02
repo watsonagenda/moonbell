@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import io.github.watsonagenda.moonbell.BedtimeActivity
 import io.github.watsonagenda.moonbell.MainActivity
 import io.github.watsonagenda.moonbell.R
+import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.RitualStepSpec
@@ -28,18 +29,21 @@ object MoonbellNotifications {
 
     const val CHANNEL_WIND_DOWN = "wind_down"
     const val CHANNEL_BEDTIME = "bedtime"
+    const val CHANNEL_USAGE = "usage_nudge"
     const val ID_STEP = 400
+    const val ID_USAGE = 450
     const val ID_BEDTIME = 500
 
     fun ensureChannels(context: Context) {
-        val manager = context.getSystemService(NotificationManager::class.java)
+        val strings = AppLanguage.wrap(context)
+        val manager = strings.getSystemService(NotificationManager::class.java)
 
         val windDown = NotificationChannel(
             CHANNEL_WIND_DOWN,
-            context.getString(R.string.notification_channel_wind_down),
+            strings.getString(R.string.notification_channel_wind_down),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = context.getString(R.string.notification_channel_wind_down_desc)
+            description = strings.getString(R.string.notification_channel_wind_down_desc)
             setSound(
                 RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                 AudioAttributes.Builder()
@@ -51,10 +55,10 @@ object MoonbellNotifications {
 
         val bedtime = NotificationChannel(
             CHANNEL_BEDTIME,
-            context.getString(R.string.notification_channel_bedtime),
+            strings.getString(R.string.notification_channel_bedtime),
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = context.getString(R.string.notification_channel_bedtime_desc)
+            description = strings.getString(R.string.notification_channel_bedtime_desc)
             // USAGE_ALARM lets the bedtime channel sound through Do Not Disturb when
             // the system's "allow alarms" switch is on — no notification policy access needed.
             setSound(
@@ -69,13 +73,29 @@ object MoonbellNotifications {
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         }
 
-        manager.createNotificationChannels(listOf(windDown, bedtime))
+        val usage = NotificationChannel(
+            CHANNEL_USAGE,
+            strings.getString(R.string.notification_channel_usage),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = strings.getString(R.string.notification_channel_usage_desc)
+            setSound(
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                    .build(),
+            )
+            enableVibration(true)
+        }
+
+        manager.createNotificationChannels(listOf(windDown, bedtime, usage))
     }
 
     fun showStep(context: Context, spec: RitualStepSpec) {
         if (!canPost(context)) return
-        val title = context.getString(spec.titleRes)
-        val body = context.getString(spec.bodyRes)
+        val strings = AppLanguage.wrap(context)
+        val title = strings.getString(spec.titleRes)
+        val body = strings.getString(spec.bodyRes)
         val builder = base(context, CHANNEL_WIND_DOWN)
             .setContentTitle(title)
             .setContentText(body)
@@ -85,20 +105,31 @@ object MoonbellNotifications {
 
     fun showBedtime(context: Context, settings: MoonbellSettings, nightOf: LocalDate) {
         if (!canPost(context)) return
+        val strings = AppLanguage.wrap(context)
         val bedtime = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, ZoneId.systemDefault())
         val timeText = DateTimeFormatter.ofPattern("HH:mm").format(bedtime)
         val builder = base(context, CHANNEL_BEDTIME)
-            .setContentTitle(context.getString(R.string.notif_bedtime_title))
-            .setContentText(context.getString(R.string.notif_bedtime_text, timeText))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notif_bedtime_text, timeText)))
+            .setContentTitle(strings.getString(R.string.notif_bedtime_title))
+            .setContentText(strings.getString(R.string.notif_bedtime_text, timeText))
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText(strings.getString(R.string.notif_bedtime_text, timeText)),
+            )
             .setOngoing(settings.strictMode)
         applyFullScreen(context, builder, settings, nightOf)
-        addAckAction(context, builder, nightOf)
+        addAckAction(strings, builder, nightOf)
         notifyCompat(context, ID_BEDTIME, builder.build())
     }
 
-    fun showEscalation(context: Context, settings: MoonbellSettings, nightOf: LocalDate, index: Int) {
+    fun showEscalation(
+        context: Context,
+        settings: MoonbellSettings,
+        nightOf: LocalDate,
+        index: Int,
+        foregroundAppLabel: String? = null,
+    ) {
         if (!canPost(context)) return
+        val strings = AppLanguage.wrap(context)
         val tier = Escalation.toneTier(index)
         val titleRes = when (tier) {
             0 -> R.string.notif_escalation_0_title
@@ -112,21 +143,81 @@ object MoonbellNotifications {
             2 -> R.string.notif_escalation_2_text
             else -> R.string.notif_escalation_3_text
         }
+        val text = strings.getString(textRes) +
+            if (foregroundAppLabel != null) {
+                strings.getString(R.string.notif_app_suffix, foregroundAppLabel)
+            } else {
+                ""
+            }
         val builder = base(context, CHANNEL_BEDTIME)
-            .setContentTitle(context.getString(titleRes))
-            .setContentText(context.getString(textRes))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(textRes)))
+            .setContentTitle(strings.getString(titleRes))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setOngoing(settings.strictMode)
-        if (settings.strictMode && index == 3) {
+        if (settings.strictMode && index == 2) {
             applyFullScreen(context, builder, settings, nightOf)
         }
-        addAckAction(context, builder, nightOf)
+        addAckAction(strings, builder, nightOf)
         notifyCompat(context, ID_BEDTIME, builder.build())
+    }
+
+    /**
+     * The "wrap it up" check-in: shows the app we noticed plus four one-tap
+     * replies, so the user's state is captured without typing anything.
+     */
+    fun showUsageNudge(
+        context: Context,
+        appLabel: String,
+        usageTodayText: String,
+    ) {
+        if (!canPost(context)) return
+        val strings = AppLanguage.wrap(context)
+        val body = strings.getString(R.string.usage_nudge_text, appLabel, usageTodayText)
+        val builder = base(context, CHANNEL_USAGE)
+            .setContentTitle(strings.getString(R.string.usage_nudge_title))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+        builder.addAction(
+            NotificationCompat.Action(
+                0,
+                strings.getString(R.string.usage_action_video),
+                usageReplyIntent(context, "video", 1),
+            ),
+        )
+        builder.addAction(
+            NotificationCompat.Action(
+                0,
+                strings.getString(R.string.usage_action_chat),
+                usageReplyIntent(context, "chat", 2),
+            ),
+        )
+        builder.addAction(
+            NotificationCompat.Action(
+                0,
+                strings.getString(R.string.usage_action_work),
+                usageReplyIntent(context, "work", 3),
+            ),
+        )
+        builder.addAction(
+            NotificationCompat.Action(
+                0,
+                strings.getString(R.string.usage_action_stop),
+                usageReplyIntent(context, "stop", 4),
+            ),
+        )
+        notifyCompat(context, ID_USAGE, builder.build())
+    }
+
+    fun cancelUsage(context: Context) {
+        NotificationManagerCompat.from(context).cancel(ID_USAGE)
     }
 
     fun cancelAll(context: Context) {
         val manager = NotificationManagerCompat.from(context)
         manager.cancel(ID_STEP)
+        manager.cancel(ID_USAGE)
         manager.cancel(ID_BEDTIME)
     }
 
@@ -164,22 +255,22 @@ object MoonbellNotifications {
     }
 
     private fun addAckAction(
-        context: Context,
+        strings: Context,
         builder: NotificationCompat.Builder,
         nightOf: LocalDate,
     ) {
         builder.addAction(
             NotificationCompat.Action(
                 0,
-                context.getString(R.string.notif_action_im_in_bed),
-                ackIntent(context, nightOf),
+                strings.getString(R.string.notif_action_im_in_bed),
+                ackIntent(strings, nightOf),
             ),
         )
         builder.addAction(
             NotificationCompat.Action(
                 0,
-                context.getString(R.string.notif_action_open),
-                openAppIntent(context),
+                strings.getString(R.string.notif_action_open),
+                openAppIntent(strings),
             ),
         )
     }
@@ -192,6 +283,19 @@ object MoonbellNotifications {
         return PendingIntent.getBroadcast(
             context,
             700_000 + (nightOf.toEpochDay() % 10_000).toInt(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun usageReplyIntent(context: Context, reply: String, index: Int): PendingIntent {
+        val intent = Intent(context, NotificationActionReceiver::class.java).apply {
+            action = NotificationActionReceiver.ACTION_USAGE_REPLY
+            putExtra(NotificationActionReceiver.EXTRA_USAGE_REPLY, reply)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            750_000 + index,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

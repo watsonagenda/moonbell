@@ -1,0 +1,105 @@
+package io.github.watsonagenda.moonbell.data
+
+import android.app.AppOpsManager
+import android.app.KeyguardManager
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.Drawable
+import android.os.Build
+import android.os.PowerManager
+import android.os.Process
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+data class InstalledApp(
+    val packageName: String,
+    val label: String,
+    val icon: Drawable,
+    val usageTodayMs: Long,
+)
+
+/**
+ * All usage-awareness reads stay on-device. The app asks for Android's
+ * "usage access" (AppOps) and only reads the foreground package + daily totals.
+ */
+object UsageMonitor {
+
+    fun hasUsageAccess(context: Context): Boolean {
+        val ops = context.getSystemService(AppOpsManager::class.java) ?: return false
+        @Suppress("DEPRECATION")
+        val mode = ops.checkOpNoThrow(
+            AppOpsManager.OPSTR_GET_USAGE_STATS,
+            Process.myUid(),
+            context.packageName,
+        )
+        return mode == AppOpsManager.MODE_ALLOWED
+    }
+
+    fun isScreenUnlocked(context: Context): Boolean {
+        val power = context.getSystemService(PowerManager::class.java)
+        if (power == null || !power.isInteractive) return false
+        val keyguard = context.getSystemService(KeyguardManager::class.java)
+        return keyguard?.isKeyguardLocked != true
+    }
+
+    fun foregroundPackage(context: Context, lookbackMinutes: Long): String? {
+        val usageStats = context.getSystemService(UsageStatsManager::class.java) ?: return null
+        val end = System.currentTimeMillis()
+        val begin = end - lookbackMinutes.coerceAtLeast(1) * 60_000L
+        val events = usageStats.queryEvents(begin, end) ?: return null
+        var last: String? = null
+        val event = UsageEvents.Event()
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            val resumed = event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
+                (Build.VERSION.SDK_INT >= 29 && event.eventType == UsageEvents.Event.ACTIVITY_RESUMED)
+            if (resumed) last = event.packageName
+        }
+        return last
+    }
+
+    fun todayUsageByPackage(context: Context): Map<String, Long> {
+        val usageStats = context.getSystemService(UsageStatsManager::class.java) ?: return emptyMap()
+        val zone = ZoneId.systemDefault()
+        val start = ZonedDateTime.now().toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = System.currentTimeMillis()
+        val stats = usageStats.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, end)
+            ?: return emptyMap()
+        return stats.associate { it.packageName to it.totalTimeInForeground }
+    }
+
+    fun appLabel(context: Context, packageName: String): String = try {
+        val pm = context.packageManager
+        val info = pm.getApplicationInfo(packageName, 0)
+        pm.getApplicationLabel(info).toString()
+    } catch (_: Exception) {
+        packageName
+    }
+
+    fun launchableApps(context: Context): List<InstalledApp> {
+        val pm = context.packageManager
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val resolved = pm.queryIntentActivities(intent, 0)
+        val usage = todayUsageByPackage(context)
+        return resolved.asSequence()
+            .mapNotNull { it.activityInfo?.applicationInfo }
+            .distinctBy { it.packageName }
+            .filter { it.packageName != context.packageName }
+            .mapNotNull { info ->
+                try {
+                    InstalledApp(
+                        packageName = info.packageName,
+                        label = pm.getApplicationLabel(info).toString(),
+                        icon = pm.getApplicationIcon(info),
+                        usageTodayMs = usage[info.packageName] ?: 0L,
+                    )
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            .sortedWith(compareByDescending<InstalledApp> { it.usageTodayMs }.thenBy { it.label.lowercase() })
+            .toList()
+    }
+}

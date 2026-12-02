@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
@@ -78,7 +79,8 @@ class ReminderReceiver : BroadcastReceiver() {
         val bedtime = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
         if (now.isAfter(bedtime.plusMinutes(STALE_MINUTES))) return
 
-        MoonbellNotifications.showEscalation(context, settings, nightOf, index)
+        val foregroundLabel = foregroundWatchedAppLabel(context, settings)
+        MoonbellNotifications.showEscalation(context, settings, nightOf, index, foregroundLabel)
 
         val nextIndex = index + 1
         if (nextIndex < Escalation.offsetsMinutes.size) {
@@ -90,6 +92,16 @@ class ReminderReceiver : BroadcastReceiver() {
                 nextIndex,
                 fireAt.toInstant().toEpochMilli(),
             )
+        }
+    }
+
+    private fun foregroundWatchedAppLabel(context: Context, settings: MoonbellSettings): String? {
+        if (settings.watchedPackages.isEmpty() || !UsageMonitor.hasUsageAccess(context)) return null
+        val foreground = UsageMonitor.foregroundPackage(context, 12) ?: return null
+        return if (foreground in settings.watchedPackages) {
+            UsageMonitor.appLabel(context, foreground)
+        } else {
+            null
         }
     }
 

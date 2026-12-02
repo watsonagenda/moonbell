@@ -145,4 +145,39 @@
     <string name="bedtime_screen_hold">Hold to say good night</string>
     <string name="bedtime_screen_hold_hint">Press and hold the moon</string>
     <string name="bedtime_screen_done">Good night</string>
+
+    <!-- v0.2: usage awareness -->
+    <string name="action_back">Back</string>
+    <string name="settings_usage_title">Usage awareness</string>
+    <string name="settings_usage_desc">See the apps you’re actually using and get nudged out of them</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Follow system</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="language_english">English</string>
+    <string name="usage_title">Usage awareness</string>
+    <string name="usage_intro">With usage access, Moonbell can see which app is in front and check in during your evening window. It can’t — and won’t — force-close other apps: no accessibility tricks, no cloud.</string>
+    <string name="usage_permission_title">Usage access</string>
+    <string name="usage_permission_desc">Required to detect the foreground app</string>
+    <string name="usage_enable">Evening nudges</string>
+    <string name="usage_enable_desc">Nudge me while a watched app is open</string>
+    <string name="usage_window">Nudges start at</string>
+    <string name="usage_interval">Check-in interval</string>
+    <string name="usage_interval_minutes">%1$d min</string>
+    <string name="usage_minutes_short">%1$d min</string>
+    <string name="usage_apps_title">Apps to watch</string>
+    <string name="usage_apps_hint">Sorted by today’s usage</string>
+    <string name="usage_app_search">Search apps</string>
+    <string name="usage_apps_empty">No matching apps</string>
+    <string name="usage_today">%1$s today</string>
+    <string name="usage_not_used_today">Not used today</string>
+    <string name="usage_note">Everything stays on this device. Moonbell never uploads usage data.</string>
+    <string name="notification_channel_usage">Usage nudges</string>
+    <string name="notification_channel_usage_desc">A gentle “wrap it up” while you’re on a watched app</string>
+    <string name="usage_nudge_title">Wrap this up</string>
+    <string name="usage_nudge_text">%1$s · %2$s today</string>
+    <string name="usage_action_video">Watching video</string>
+    <string name="usage_action_chat">Chatting</string>
+    <string name="usage_action_work">Working</string>
+    <string name="usage_action_stop">Putting it down</string>
+    <string name="notif_app_suffix"> (still on %1$s)</string>
 </resources>

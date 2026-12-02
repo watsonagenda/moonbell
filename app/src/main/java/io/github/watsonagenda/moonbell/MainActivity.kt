@@ -1,16 +1,23 @@
 package io.github.watsonagenda.moonbell
 
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.ui.MoonbellRoot
 import io.github.watsonagenda.moonbell.ui.screens.BedtimePreviewScreen
 import io.github.watsonagenda.moonbell.ui.theme.MoonbellTheme
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguage.wrap(base))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -36,7 +43,12 @@ class MainActivity : ComponentActivity() {
                 if (debugScreen == "bedtime") {
                     BedtimePreviewScreen()
                 } else {
-                    MoonbellRoot(initialTab = initialTab, forceHome = forceHome, heroHaze = heroHaze)
+                    MoonbellRoot(
+                        initialTab = initialTab,
+                        forceHome = forceHome,
+                        heroHaze = heroHaze,
+                        initialUsage = debugScreen == "usage",
+                    )
                 }
             }
         }

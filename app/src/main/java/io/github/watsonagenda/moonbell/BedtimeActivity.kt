@@ -1,5 +1,6 @@
 package io.github.watsonagenda.moonbell
 
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -17,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.lifecycleScope
+import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.ui.components.AuroraBackground
@@ -27,6 +29,10 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.launch
 
 class BedtimeActivity : ComponentActivity() {
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguage.wrap(base))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

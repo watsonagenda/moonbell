@@ -45,6 +45,9 @@ object Permissions {
             true
         }
 
+    fun usageAccessGranted(context: Context): Boolean =
+        io.github.watsonagenda.moonbell.data.UsageMonitor.hasUsageAccess(context)
+
     fun openNotificationSettings(context: Context) {
         start(context, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
             putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -84,6 +87,10 @@ object Permissions {
         } else {
             openNotificationSettings(context)
         }
+    }
+
+    fun openUsageAccessSettings(context: Context) {
+        start(context, Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
     }
 
     fun openUrl(context: Context, url: String) {

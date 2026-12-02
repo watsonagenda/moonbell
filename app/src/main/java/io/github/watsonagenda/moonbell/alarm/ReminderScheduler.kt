@@ -8,9 +8,11 @@ import android.os.Build
 import io.github.watsonagenda.moonbell.MainActivity
 import io.github.watsonagenda.moonbell.data.SettingsRepository
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -30,6 +32,7 @@ class ReminderScheduler(
     suspend fun rescheduleAll(settings: MoonbellSettings) {
         val now = ZonedDateTime.now()
         cancelWindow(now)
+        scheduleNextUsageCheck(settings, now)
         val enabled = WindDownProtocol.enabledKeys(settings.disabledStepKeys)
         val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
         for (nightOffset in 0 until NIGHTS_AHEAD) {
@@ -65,6 +68,43 @@ class ReminderScheduler(
         } else {
             setExact(triggerAt, pi)
         }
+    }
+
+    /**
+     * The behavioral loop: one alarm at a time, chained by [UsageCheckReceiver]
+     * every N minutes inside the evening window. No foreground service needed.
+     */
+    fun scheduleNextUsageCheck(settings: MoonbellSettings, now: ZonedDateTime = ZonedDateTime.now()) {
+        cancelUsageCheck()
+        if (!settings.usageNudgesEnabled || settings.watchedPackages.isEmpty()) return
+        if (!UsageMonitor.hasUsageAccess(appContext)) return
+        val next = UsageSchedule.nextCheck(
+            now = now,
+            bedtime = settings.bedtime,
+            usageStart = settings.usageStart,
+            intervalMinutes = settings.usageIntervalMinutes,
+        ) ?: return
+        val intent = Intent(appContext, UsageCheckReceiver::class.java)
+            .setAction(UsageCheckReceiver.ACTION_USAGE_CHECK)
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            USAGE_CHECK_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        setExact(next.toInstant().toEpochMilli(), pending)
+    }
+
+    private fun cancelUsageCheck() {
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            USAGE_CHECK_REQUEST_CODE,
+            Intent(appContext, UsageCheckReceiver::class.java)
+                .setAction(UsageCheckReceiver.ACTION_USAGE_CHECK),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        alarmManager.cancel(pending)
+        pending.cancel()
     }
 
     fun scheduleEscalation(nightOf: LocalDate, index: Int, triggerAtMillis: Long) {
@@ -147,5 +187,6 @@ class ReminderScheduler(
     private companion object {
         const val NIGHTS_AHEAD = 7
         const val MAX_STEPS = 24
+        const val USAGE_CHECK_REQUEST_CODE = 2_000_001
     }
 }

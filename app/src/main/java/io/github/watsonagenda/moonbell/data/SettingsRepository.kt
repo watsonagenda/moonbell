@@ -1,10 +1,11 @@
 package io.github.watsonagenda.moonbell.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.time.LocalDate
@@ -28,6 +29,14 @@ data class MoonbellSettings(
     val ackedNightEpochDay: Long? = null,
     val lastAckNightEpochDay: Long? = null,
     val streak: Int = 0,
+    // Usage awareness (v0.2)
+    val usageNudgesEnabled: Boolean = false,
+    val usageStart: LocalTime = LocalTime.of(19, 0),
+    val usageIntervalMinutes: Int = 20,
+    val watchedPackages: Set<String> = emptySet(),
+    val usageSnoozeUntilEpochMs: Long = 0L,
+    val lastUsageReply: String? = null,
+    val lastUsageReplyAtEpochMs: Long = 0L,
 ) {
     fun isAckedFor(nightOf: LocalDate): Boolean = ackedNightEpochDay == nightOf.toEpochDay()
 }
@@ -45,6 +54,13 @@ class SettingsRepository(private val context: Context) {
             ackedNightEpochDay = prefs[KEY_ACKED_NIGHT],
             lastAckNightEpochDay = prefs[KEY_LAST_ACK_NIGHT],
             streak = prefs[KEY_STREAK] ?: 0,
+            usageNudgesEnabled = prefs[KEY_USAGE_ENABLED] ?: false,
+            usageStart = LocalTime.ofSecondOfDay(((prefs[KEY_USAGE_START_MINUTES] ?: DEFAULT_USAGE_START_MINUTES) * 60).toLong()),
+            usageIntervalMinutes = prefs[KEY_USAGE_INTERVAL] ?: DEFAULT_USAGE_INTERVAL,
+            watchedPackages = prefs[KEY_WATCHED_PACKAGES] ?: emptySet(),
+            usageSnoozeUntilEpochMs = prefs[KEY_USAGE_SNOOZE_UNTIL] ?: 0L,
+            lastUsageReply = prefs[KEY_LAST_USAGE_REPLY],
+            lastUsageReplyAtEpochMs = prefs[KEY_LAST_USAGE_REPLY_AT] ?: 0L,
         )
     }
 
@@ -75,6 +91,40 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    // --- Usage awareness -------------------------------------------------
+
+    suspend fun setUsageNudgesEnabled(enabled: Boolean) {
+        context.moonbellDataStore.edit { it[KEY_USAGE_ENABLED] = enabled }
+    }
+
+    suspend fun setUsageStart(value: LocalTime) {
+        context.moonbellDataStore.edit { it[KEY_USAGE_START_MINUTES] = value.toSecondOfDay() / 60 }
+    }
+
+    suspend fun setUsageIntervalMinutes(minutes: Int) {
+        val clamped = minutes.coerceIn(10, 60)
+        context.moonbellDataStore.edit { it[KEY_USAGE_INTERVAL] = clamped }
+    }
+
+    suspend fun setWatchedPackage(packageName: String, watched: Boolean) {
+        context.moonbellDataStore.edit { prefs ->
+            val current = prefs[KEY_WATCHED_PACKAGES] ?: emptySet()
+            prefs[KEY_WATCHED_PACKAGES] =
+                if (watched) current + packageName else current - packageName
+        }
+    }
+
+    suspend fun snoozeUsageNudges(untilEpochMs: Long) {
+        context.moonbellDataStore.edit { it[KEY_USAGE_SNOOZE_UNTIL] = untilEpochMs }
+    }
+
+    suspend fun recordUsageReply(reply: String) {
+        context.moonbellDataStore.edit {
+            it[KEY_LAST_USAGE_REPLY] = reply
+            it[KEY_LAST_USAGE_REPLY_AT] = System.currentTimeMillis()
+        }
+    }
+
     /** Synchronous-ish snapshot for broadcast receivers and schedulers. */
     suspend fun settingsSnapshot(): MoonbellSettings = settings.first()
 
@@ -96,12 +146,21 @@ class SettingsRepository(private val context: Context) {
         val KEY_WAKE_MINUTES = intPreferencesKey("wake_minutes")
         val KEY_DISABLED_STEPS = stringSetPreferencesKey("disabled_steps")
         val KEY_STRICT_MODE = booleanPreferencesKey("strict_mode")
-        val KEY_THEME = androidx.datastore.preferences.core.stringPreferencesKey("theme")
+        val KEY_THEME = stringPreferencesKey("theme")
         val KEY_ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val KEY_ACKED_NIGHT = longPreferencesKey("acked_night")
         val KEY_LAST_ACK_NIGHT = longPreferencesKey("last_ack_night")
         val KEY_STREAK = intPreferencesKey("streak")
+        val KEY_USAGE_ENABLED = booleanPreferencesKey("usage_nudges_enabled")
+        val KEY_USAGE_START_MINUTES = intPreferencesKey("usage_start_minutes")
+        val KEY_USAGE_INTERVAL = intPreferencesKey("usage_interval_minutes")
+        val KEY_WATCHED_PACKAGES = stringSetPreferencesKey("watched_packages")
+        val KEY_USAGE_SNOOZE_UNTIL = longPreferencesKey("usage_snooze_until")
+        val KEY_LAST_USAGE_REPLY = stringPreferencesKey("last_usage_reply")
+        val KEY_LAST_USAGE_REPLY_AT = longPreferencesKey("last_usage_reply_at")
         const val DEFAULT_BEDTIME_MINUTES = 21 * 60 + 30
         const val DEFAULT_WAKE_MINUTES = 6 * 60 + 30
+        const val DEFAULT_USAGE_START_MINUTES = 19 * 60
+        const val DEFAULT_USAGE_INTERVAL = 20
     }
 }

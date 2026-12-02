@@ -145,4 +145,39 @@
     <string name="bedtime_screen_hold">按住，说晚安</string>
     <string name="bedtime_screen_hold_hint">长按月亮，确认你已上床</string>
     <string name="bedtime_screen_done">晚安</string>
+
+    <!-- v0.2: 使用感知 -->
+    <string name="action_back">返回</string>
+    <string name="settings_usage_title">使用感知</string>
+    <string name="settings_usage_desc">识别你正在使用的 App，并在晚间按间隔提醒</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_language_system">跟随系统</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="language_english">English</string>
+    <string name="usage_title">使用感知</string>
+    <string name="usage_intro">授予“使用情况访问”后，晚钟能知道你正在用哪个 App，并在晚间窗口按设定间隔提醒你休息。它不会、也无法强制关闭其他 App——没有无障碍注入，也没有云端。</string>
+    <string name="usage_permission_title">使用情况访问</string>
+    <string name="usage_permission_desc">检测前台 App 所必需的权限</string>
+    <string name="usage_enable">晚间使用提醒</string>
+    <string name="usage_enable_desc">监视的 App 打开时，按间隔提醒你</string>
+    <string name="usage_window">提醒开始时间</string>
+    <string name="usage_interval">提醒间隔</string>
+    <string name="usage_interval_minutes">%1$d 分钟</string>
+    <string name="usage_minutes_short">%1$d 分钟</string>
+    <string name="usage_apps_title">要监视的 App</string>
+    <string name="usage_apps_hint">按今天的使用时长排序</string>
+    <string name="usage_app_search">搜索 App</string>
+    <string name="usage_apps_empty">没有匹配的 App</string>
+    <string name="usage_today">今天 %1$s</string>
+    <string name="usage_not_used_today">今天未使用</string>
+    <string name="usage_note">所有数据只留在本机；晚钟不上传任何使用记录。</string>
+    <string name="notification_channel_usage">使用提醒</string>
+    <string name="notification_channel_usage_desc">在你刷监视 App 时轻轻戳一下</string>
+    <string name="usage_nudge_title">结束这个，不要玩了</string>
+    <string name="usage_nudge_text">%1$s · 今天已用 %2$s</string>
+    <string name="usage_action_video">看视频</string>
+    <string name="usage_action_chat">在聊天</string>
+    <string name="usage_action_work">在工作</string>
+    <string name="usage_action_stop">马上放下</string>
+    <string name="notif_app_suffix">（仍在用 %1$s）</string>
 </resources>

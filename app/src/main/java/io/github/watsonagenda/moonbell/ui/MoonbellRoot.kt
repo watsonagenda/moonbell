@@ -2,6 +2,7 @@ package io.github.watsonagenda.moonbell.ui
 
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
@@ -62,6 +63,7 @@ import io.github.watsonagenda.moonbell.ui.screens.OnboardingScreen
 import io.github.watsonagenda.moonbell.ui.screens.RitualScreen
 import io.github.watsonagenda.moonbell.ui.screens.SettingsScreen
 import io.github.watsonagenda.moonbell.ui.screens.TonightScreen
+import io.github.watsonagenda.moonbell.ui.screens.UsageScreen
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 import java.time.ZonedDateTime
@@ -69,7 +71,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false, heroHaze: Boolean = false) {
+fun MoonbellRoot(
+    initialTab: Int = 0,
+    forceHome: Boolean = false,
+    heroHaze: Boolean = false,
+    initialUsage: Boolean = false,
+) {
     val context = LocalContext.current
     val app = context.applicationContext as MoonbellApp
     val repo: SettingsRepository = app.container.settingsRepository
@@ -104,6 +111,8 @@ fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false, heroHaze: Bool
     // Haze refraction is opt-in (debug `--es hero haze`): its daylight material
     // fights the night palette, so the default is the hand-tuned dark glass.
     val hazeState: HazeState? = if (heroHaze) rememberHazeState() else null
+    var showUsage by rememberSaveable { mutableStateOf(initialUsage) }
+    BackHandler(enabled = showUsage) { showUsage = false }
 
     val notificationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -125,48 +134,69 @@ fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false, heroHaze: Bool
     }
 
     AuroraBackground(Modifier.fillMaxSize().testTag("moonbell-root"), hazeState = hazeState) {
-        if (!settings.onboardingDone && !forceHome) {
-            OnboardingScreen(
-                initialBedtime = settings.bedtime,
-                initialWake = settings.wakeTime,
-                notificationsGranted = remember(resumeTick, permissionTick) {
-                    Permissions.notificationsGranted(context)
-                },
-                exactAlarmsOk = remember(resumeTick) { Permissions.canScheduleExactAlarms(context) },
-                onRequestNotifications = requestNotifications,
-                onDone = { bedtime, wake ->
-                    scope.launch {
-                        repo.setBedtime(bedtime)
-                        repo.setWakeTime(wake)
-                        repo.setOnboardingDone(true)
+        when {
+            !settings.onboardingDone && !forceHome -> {
+                OnboardingScreen(
+                    initialBedtime = settings.bedtime,
+                    initialWake = settings.wakeTime,
+                    notificationsGranted = remember(resumeTick, permissionTick) {
+                        Permissions.notificationsGranted(context)
+                    },
+                    exactAlarmsOk = remember(resumeTick) { Permissions.canScheduleExactAlarms(context) },
+                    onRequestNotifications = requestNotifications,
+                    onDone = { bedtime, wake ->
+                        scope.launch {
+                            repo.setBedtime(bedtime)
+                            repo.setWakeTime(wake)
+                            repo.setOnboardingDone(true)
+                        }
+                        requestNotifications()
+                    },
+                )
+            }
+
+            showUsage -> {
+                UsageScreen(
+                    ui = ui,
+                    onBack = { showUsage = false },
+                    onEnabledChange = { scope.launch { repo.setUsageNudgesEnabled(it) } },
+                    onStartChange = { scope.launch { repo.setUsageStart(it) } },
+                    onIntervalChange = { scope.launch { repo.setUsageIntervalMinutes(it) } },
+                    onToggleWatched = { pkg, watched ->
+                        scope.launch { repo.setWatchedPackage(pkg, watched) }
+                    },
+                )
+            }
+
+            else -> {
+                var tab by rememberSaveable { mutableIntStateOf(initialTab) }
+                Box(Modifier.fillMaxSize()) {
+                    when (tab) {
+                        0 -> TonightScreen(ui = ui, onAck = onAck, hazeState = hazeState, heroHaze = heroHaze)
+                        1 -> RitualScreen(
+                            ui = ui,
+                            onToggleStep = { key, enabled ->
+                                scope.launch { repo.setStepEnabled(key, enabled) }
+                            },
+                            onEditBedtime = { scope.launch { repo.setBedtime(it) } },
+                            onEditWake = { scope.launch { repo.setWakeTime(it) } },
+                        )
+                        else -> SettingsScreen(
+                            ui = ui,
+                            onEditBedtime = { scope.launch { repo.setBedtime(it) } },
+                            onEditWake = { scope.launch { repo.setWakeTime(it) } },
+                            onStrictChange = { scope.launch { repo.setStrictMode(it) } },
+                            onRequestNotifications = requestNotifications,
+                            onOpenUsage = { showUsage = true },
+                        )
                     }
-                    requestNotifications()
-                },
-            )
-        } else {
-            var tab by rememberSaveable { mutableIntStateOf(initialTab) }
-            Box(Modifier.fillMaxSize()) {
-                when (tab) {
-                    0 -> TonightScreen(ui = ui, onAck = onAck, hazeState = hazeState, heroHaze = heroHaze)                    1 -> RitualScreen(
-                        ui = ui,
-                        onToggleStep = { key, enabled -> scope.launch { repo.setStepEnabled(key, enabled) } },
-                        onEditBedtime = { scope.launch { repo.setBedtime(it) } },
-                        onEditWake = { scope.launch { repo.setWakeTime(it) } },
-                    )
-                    else -> SettingsScreen(
-                        ui = ui,
-                        onEditBedtime = { scope.launch { repo.setBedtime(it) } },
-                        onEditWake = { scope.launch { repo.setWakeTime(it) } },
-                        onStrictChange = { scope.launch { repo.setStrictMode(it) } },
-                        onRequestNotifications = requestNotifications,
+                    BottomNav(
+                        selectedTab = tab,
+                        onSelect = { tab = it },
+                        hazeState = hazeState,
+                        modifier = Modifier.align(Alignment.BottomCenter),
                     )
                 }
-                BottomNav(
-                    selectedTab = tab,
-                    onSelect = { tab = it },
-                    hazeState = hazeState,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
             }
         }
     }
