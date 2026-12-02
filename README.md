@@ -12,6 +12,12 @@ English | [简体中文](README.zh-CN.md)
 
 ---
 
+## Screenshots
+
+| Tonight | Ritual | Settings |
+|---|---|---|
+| ![Tonight](docs/screenshots/tonight.png) | ![Ritual](docs/screenshots/ritual.png) | ![Settings](docs/screenshots/settings.png) |
+
 ## Why Moonbell exists
 
 Scrolling past bedtime isn't a willpower problem — it's a design problem. By the time a bedtime alarm fires, the decision was already lost: you're in bed, phone in hand, one more video away from 1 a.m.

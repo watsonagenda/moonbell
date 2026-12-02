@@ -44,6 +44,7 @@ jobs:
           script: |
             mkdir -p screenshots
             adb logcat -c
+            adb shell settings put global hide_error_dialogs 1
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -W -n io.github.watsonagenda.moonbell/.MainActivity
             sleep 8
@@ -58,6 +59,14 @@ jobs:
             adb shell input tap 844 2280
             sleep 3
             adb exec-out screencap -p > screenshots/03-settings.png
+            adb shell am start -n io.github.watsonagenda.moonbell/.BedtimeActivity
+            sleep 4
+            adb exec-out screencap -p > screenshots/04-bedtime.png
+            adb shell input keyevent 4
+            adb shell cmd locale set-app-locales io.github.watsonagenda.moonbell --locales zh-CN || true
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --es screen tonight
+            sleep 8
+            adb exec-out screencap -p > screenshots/05-tonight-zh.png
             adb logcat -d -t 3000 > screenshots/logcat.txt
             ./gradlew connectedDebugAndroidTest
 

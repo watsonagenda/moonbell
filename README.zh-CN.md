@@ -12,6 +12,12 @@
 
 ---
 
+## 截图
+
+| 今晚 | 仪式 | 设置 |
+|---|---|---|
+| ![今晚](docs/screenshots/tonight.png) | ![仪式](docs/screenshots/ritual.png) | ![设置](docs/screenshots/settings.png) |
+
 ## 为什么会有晚钟
 
 熬夜刷手机不是意志力问题，而是设计问题。等到“该睡觉了”的闹钟响起时，败局早已注定：你已经在床上，手机在手，下一个视频就是凌晨一点。

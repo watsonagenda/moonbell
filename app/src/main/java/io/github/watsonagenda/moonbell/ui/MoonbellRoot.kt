@@ -69,7 +69,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun MoonbellRoot(initialTab: Int = 0) {
+fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false) {
     val context = LocalContext.current
     val app = context.applicationContext as MoonbellApp
     val repo: SettingsRepository = app.container.settingsRepository
@@ -123,7 +123,7 @@ fun MoonbellRoot(initialTab: Int = 0) {
     }
 
     AuroraBackground(Modifier.fillMaxSize().testTag("moonbell-root"), hazeState = hazeState) {
-        if (!settings.onboardingDone) {
+        if (!settings.onboardingDone && !forceHome) {
             OnboardingScreen(
                 initialBedtime = settings.bedtime,
                 initialWake = settings.wakeTime,
