@@ -43,22 +43,22 @@ jobs:
           disable-animations: true
           script: |
             mkdir -p screenshots
+            adb logcat -c
             adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -n io.github.watsonagenda.moonbell/.MainActivity
+            adb shell am start -W -n io.github.watsonagenda.moonbell/.MainActivity
             sleep 8
-            adb exec-out screencap -p > screenshots/01-onboarding.png
-            adb shell am force-stop io.github.watsonagenda.moonbell
-            adb shell am start -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen tonight
-            sleep 6
-            adb exec-out screencap -p > screenshots/02-tonight.png
-            adb shell am force-stop io.github.watsonagenda.moonbell
-            adb shell am start -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen ritual
-            sleep 5
-            adb exec-out screencap -p > screenshots/03-ritual.png
-            adb shell am force-stop io.github.watsonagenda.moonbell
-            adb shell am start -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen settings
-            sleep 5
-            adb exec-out screencap -p > screenshots/04-settings.png
+            adb exec-out screencap -p > screenshots/00-onboarding.png
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen tonight
+            sleep 12
+            adb exec-out screencap -p > screenshots/01-tonight.png
+            adb shell dumpsys activity activities > screenshots/dumpsys-1.txt
+            adb shell input tap 540 2280
+            sleep 3
+            adb exec-out screencap -p > screenshots/02-ritual.png
+            adb shell input tap 844 2280
+            sleep 3
+            adb exec-out screencap -p > screenshots/03-settings.png
+            adb logcat -d -t 3000 > screenshots/logcat.txt
             ./gradlew connectedDebugAndroidTest
 
       - name: Upload screenshots
