@@ -1,0 +1,54 @@
+# Contributing to Moonbell
+
+Thanks for helping people get to bed on time. This project is small on purpose — a
+single Android module, no backend, no accounts — so contributions stay reviewable.
+
+## Ground rules
+
+- **Calm design.** Moonbell is a bedtime app: no neon overload, no attention-hacking
+  motion, no 60fps ambient animation. Read [docs/DESIGN.md](docs/DESIGN.md) before
+  touching UI.
+- **Honest science.** If you add or change a ritual step, bring a citation and grade
+  the evidence honestly (strong / good / gentle habit). Update
+  [docs/SCIENCE.md](docs/SCIENCE.md).
+- **No network.** The app has no internet permission and should keep it that way.
+- **No dark patterns.** Strict mode may be stubborn, but it never shames the user.
+
+## Development workflow
+
+All builds and tests run on GitHub Actions (the repo is public, so this is free).
+You do **not** need an Android SDK locally to contribute:
+
+1. Fork the repo and create a branch.
+2. Make your change.
+3. Push and let the `Android CI` workflow compile it and run unit tests.
+4. Open a pull request. Screenshots or a screen recording are appreciated for UI
+   changes — you can trigger the `Instrumented tests & screenshots` workflow on your
+   branch and attach the artifact.
+
+If you do build locally: `./gradlew :app:assembleDebug` (JDK 21 + Android SDK 37.1).
+
+## Toolchain notes (December 2026)
+
+- Kotlin 2.4.21 runs through **AGP 9's built-in Kotlin**; do not apply
+  `org.jetbrains.kotlin.android` — only `org.jetbrains.kotlin.plugin.compose`.
+- `compileSdk` is 37.1 via `compileSdk { version = release(37) { minorApiLevel = 1 } }`;
+  targetSdk stays 36 until the Android 17 alarm/audio changes are device-tested.
+- Haze 2.1 is used only for the hero card and bottom navigation. Long lists must use
+  the cheap glass fallback; never put a Haze surface inside a lazy list.
+
+## Commit style
+
+Short imperative subject, a body that explains the *why* when it isn't obvious, and
+the Co-Authored-By trailer used by the project. Squash noise before opening a PR.
+
+## Reporting bugs
+
+Please include: device + Android version, ROM (if not stock), whether strict mode was
+on, and the output of `adb logcat -s Moonbell` around the missed reminder. Alarm
+reliability on aggressive OEM ROMs (MIUI/EMUI/One UI) is the hardest part of this
+app — repro details matter.
+
+## License
+
+By contributing you agree your work is licensed under the project's [MIT license](LICENSE).
