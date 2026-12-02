@@ -14,13 +14,13 @@ English | [简体中文](README.zh-CN.md)
 
 ## Screenshots
 
-| Tonight | 今晚 (zh-CN) | Ritual |
+| Tonight (中文) | Tonight (English) | Usage awareness |
 |---|---|---|
-| ![Tonight](docs/screenshots/tonight.jpg) | ![今晚](docs/screenshots/tonight-zh.jpg) | ![Ritual](docs/screenshots/ritual.jpg) |
+| ![今晚](docs/screenshots/tonight-zh.jpg) | ![Tonight](docs/screenshots/tonight-en.jpg) | ![Usage awareness](docs/screenshots/usage-zh.jpg) |
 
-| Settings | Bedtime screen | Onboarding |
+| Ritual | Settings | Bedtime screen |
 |---|---|---|
-| ![Settings](docs/screenshots/settings.jpg) | ![Bedtime](docs/screenshots/bedtime.jpg) | ![Onboarding](docs/screenshots/onboarding.jpg) |
+| ![Ritual](docs/screenshots/ritual-zh.jpg) | ![Settings](docs/screenshots/settings-zh.jpg) | ![Bedtime](docs/screenshots/bedtime-zh.jpg) |
 
 ## Why Moonbell exists
 
