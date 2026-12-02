@@ -29,13 +29,14 @@ class MainActivity : ComponentActivity() {
         }
         val forceHome = debuggable &&
             (debugScreen != null || intent.getBooleanExtra("skip_onboarding", false))
+        val heroHaze = !(debuggable && intent.getStringExtra("hero") == "plain")
 
         setContent {
             MoonbellTheme {
                 if (debugScreen == "bedtime") {
                     BedtimePreviewScreen()
                 } else {
-                    MoonbellRoot(initialTab = initialTab, forceHome = forceHome)
+                    MoonbellRoot(initialTab = initialTab, forceHome = forceHome, heroHaze = heroHaze)
                 }
             }
         }

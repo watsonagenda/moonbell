@@ -55,6 +55,7 @@ fun TonightScreen(
     ui: MainUiState,
     onAck: () -> Unit,
     hazeState: HazeState? = null,
+    heroHaze: Boolean = true,
 ) {
     val context = LocalContext.current
     Column(
@@ -67,7 +68,7 @@ fun TonightScreen(
     ) {
         Spacer(Modifier.height(0.dp))
         HeaderRow(ui)
-        HeroCard(ui, hazeState)
+        HeroCard(ui, if (heroHaze) hazeState else null)
         ui.nextStep?.let { NextUpCard(ui, it) }
         SectionLabel(
             text = stringResource(R.string.home_tonight_ritual),

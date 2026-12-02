@@ -69,7 +69,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false) {
+fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false, heroHaze: Boolean = true) {
     val context = LocalContext.current
     val app = context.applicationContext as MoonbellApp
     val repo: SettingsRepository = app.container.settingsRepository
@@ -145,7 +145,7 @@ fun MoonbellRoot(initialTab: Int = 0, forceHome: Boolean = false) {
             var tab by rememberSaveable { mutableIntStateOf(initialTab) }
             Box(Modifier.fillMaxSize()) {
                 when (tab) {
-                    0 -> TonightScreen(ui = ui, onAck = onAck, hazeState = hazeState)
+                    0 -> TonightScreen(ui = ui, onAck = onAck, hazeState = hazeState, heroHaze = heroHaze)
                     1 -> RitualScreen(
                         ui = ui,
                         onToggleStep = { key, enabled -> scope.launch { repo.setStepEnabled(key, enabled) } },
