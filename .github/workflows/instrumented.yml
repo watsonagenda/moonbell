@@ -45,6 +45,9 @@ jobs:
             mkdir -p screenshots
             adb logcat -c
             adb shell settings put global hide_error_dialogs 1
+            adb shell settings put secure navigation_mode 2 || true
+            adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural || true
+            adb shell cmd overlay disable com.android.internal.systemui.navbar.threebutton || true
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -W -n io.github.watsonagenda.moonbell/.MainActivity
             sleep 8
@@ -56,13 +59,13 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
             adb exec-out screencap -p > screenshots/01-tonight-zh.png
-            adb shell input tap 540 2280
-            sleep 3
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen ritual
+            sleep 10
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
             adb exec-out screencap -p > screenshots/02-ritual-zh.png
-            adb shell input tap 844 2280
-            sleep 3
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen settings
+            sleep 10
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
             adb exec-out screencap -p > screenshots/03-settings-zh.png
