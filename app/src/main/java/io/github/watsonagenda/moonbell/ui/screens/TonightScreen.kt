@@ -150,7 +150,7 @@ private fun HeroCard(ui: MainUiState, hazeState: HazeState?) {
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(156.dp)) {
                 MoonOrbit(size = 156.dp)
-                CrescentMoon(size = 86.dp)
+                CrescentMoon(size = 94.dp)
             }
             Text(
                 text = MoonbellFormat.time(context, ui.settings.bedtime),

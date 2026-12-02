@@ -7,6 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import io.github.watsonagenda.moonbell.ui.MoonbellRoot
+import io.github.watsonagenda.moonbell.ui.screens.BedtimePreviewScreen
 import io.github.watsonagenda.moonbell.ui.theme.MoonbellTheme
 
 class MainActivity : ComponentActivity() {
@@ -31,7 +32,11 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MoonbellTheme {
-                MoonbellRoot(initialTab = initialTab, forceHome = forceHome)
+                if (debugScreen == "bedtime") {
+                    BedtimePreviewScreen()
+                } else {
+                    MoonbellRoot(initialTab = initialTab, forceHome = forceHome)
+                }
             }
         }
     }

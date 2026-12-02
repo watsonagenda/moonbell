@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -38,12 +39,23 @@ fun GlassPanel(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val surface = if (hazeState != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        // A dark "smoked night glass" rather than Haze's daylight default: the aurora
+        // stays visible through the blur, but the slab stays in the night palette.
+        val style = remember(shape) {
+            GlassStyle.clear.then {
+                tint(Color.White.copy(alpha = 0.035f))
+                backgroundColor(Color(0xFF0A0C18).copy(alpha = 0.82f))
+                shape(shape)
+                alpha(0.92f)
+                whitePoint(0.32f)
+                ambientResponse(0.10f)
+                specularIntensity(0.30f)
+                contrast(0.05f)
+            }
+        }
         Modifier.hazeGlass(
             input = HazeInput.Sources(hazeState),
-            style = GlassStyle.regular.then {
-                tint(fill)
-                shape(shape)
-            },
+            style = style,
         )
     } else {
         Modifier.background(fill)

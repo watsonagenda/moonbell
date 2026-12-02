@@ -59,10 +59,9 @@ jobs:
             adb shell input tap 844 2280
             sleep 3
             adb exec-out screencap -p > screenshots/03-settings.png
-            adb shell am start -n io.github.watsonagenda.moonbell/.BedtimeActivity
-            sleep 4
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --es screen bedtime
+            sleep 6
             adb exec-out screencap -p > screenshots/04-bedtime.png
-            adb shell input keyevent 4
             adb shell cmd locale set-app-locales io.github.watsonagenda.moonbell --locales zh-CN || true
             adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --es screen tonight
             sleep 8
