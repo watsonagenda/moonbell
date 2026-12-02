@@ -7,7 +7,11 @@ plugins {
 
 android {
     namespace = "io.github.watsonagenda.moonbell"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.watsonagenda.moonbell"

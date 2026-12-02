@@ -13,7 +13,6 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 data class MainUiState(
     val settings: MoonbellSettings,
@@ -52,10 +51,7 @@ fun buildMainUiState(settings: MoonbellSettings, now: ZonedDateTime): MainUiStat
     val bedtime = plan.bedtime
     var wake = SleepPlanEngine.bedtimeInstant(nightOf, settings.wakeTime, zone)
     if (!wake.isAfter(bedtime)) wake = wake.plusDays(1)
-    val windowMinutes = TimeUnit.MINUTES.convert(
-        java.time.Duration.between(bedtime, wake),
-        java.util.concurrent.TimeUnit.MINUTES,
-    )
+    val windowMinutes = java.time.Duration.between(bedtime, wake).toMinutes()
     return MainUiState(
         settings = settings,
         now = now,
