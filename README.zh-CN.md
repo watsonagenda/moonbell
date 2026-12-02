@@ -14,9 +14,13 @@
 
 ## 截图
 
-| 今晚 | 仪式 | 设置 |
+| 今晚 | 今晚（中文） | 仪式 |
 |---|---|---|
-| ![今晚](docs/screenshots/tonight.png) | ![仪式](docs/screenshots/ritual.png) | ![设置](docs/screenshots/settings.png) |
+| ![今晚](docs/screenshots/tonight.jpg) | ![今晚](docs/screenshots/tonight-zh.jpg) | ![仪式](docs/screenshots/ritual.jpg) |
+
+| 设置 | 睡前全屏页 | 引导页 |
+|---|---|---|
+| ![设置](docs/screenshots/settings.jpg) | ![睡前](docs/screenshots/bedtime.jpg) | ![引导](docs/screenshots/onboarding.jpg) |
 
 ## 为什么会有晚钟
 
