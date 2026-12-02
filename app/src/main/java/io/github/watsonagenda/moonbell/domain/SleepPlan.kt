@@ -7,7 +7,7 @@ import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
 /** Which glyph the UI should show for a ritual step. */
-enum class StepIcon { COFFEE, DUMBBELL, DINNER, LIGHT, BRAIN, BATH, PHONE, BED, MOON, SUN }
+enum class StepIcon { COFFEE, WINE, DINNER, DUMBBELL, LIGHT, LAPTOP, BATH, PHONE, BED, BRAIN, BOOK, MOON, SUN }
 
 /** How solid the evidence behind a step is. Surfaced honestly in the UI. */
 enum class EvidenceStrength { STRONG, MODERATE, WEAK, RITUAL }
@@ -101,16 +101,17 @@ object SleepPlanEngine {
 
 /**
  * The stubborn part: once lights-out arrives, keep nudging until the user confirms
- * they are in bed. Offsets are minutes after lights-out.
+ * they are in bed. Four waves — firm at +10, firmer at +20, final alarm at +30,
+ * repeating every five minutes — then stop at +45 so the morning alarm and future
+ * bedtime cues stay salient. Minutes are relative to lights-out.
  */
 object Escalation {
-    val offsetsMinutes: List<Int> = listOf(3, 6, 9, 12, 16, 20, 25, 30)
+    val offsetsMinutes: List<Int> = listOf(10, 20, 30, 35, 40, 45)
 
-    /** 0 = gentle, 1 = firm, 2 = strict, 3 = final. Maps escalation index to message tone. */
+    /** 0 = gentle, 1 = firm, 2 = strict, 3 = final. The +10 wave is the first firm one. */
     fun toneTier(index: Int): Int = when {
-        index <= 1 -> 0
-        index <= 3 -> 1
-        index <= 5 -> 2
+        index <= 0 -> 1
+        index == 1 -> 2
         else -> 3
     }
 }

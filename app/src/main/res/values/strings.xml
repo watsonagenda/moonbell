@@ -84,7 +84,7 @@
     <string name="onboarding_title_2">Pick your bedtime</string>
     <string name="onboarding_body_2">Tell me when you want to be asleep. The whole evening gets computed backwards from there.</string>
     <string name="onboarding_title_3">Let it be stubborn</string>
-    <string name="onboarding_body_3">At bedtime, reminders escalate until you confirm you’re in bed. That’s the whole point.</string>
+    <string name="onboarding_body_3">At bedtime, reminders escalate for up to 45 minutes until you confirm you’re in bed. That’s the whole point.</string>
     <string name="onboarding_bedtime_label">Asleep by</string>
     <string name="onboarding_wake_label">Wake up at</string>
 
@@ -104,34 +104,40 @@
     <string name="notif_bedtime_text">It’s %1$s — time to sleep.</string>
     <string name="notif_escalation_0_title">Still up?</string>
     <string name="notif_escalation_0_text">Every minute past bedtime is borrowed from tomorrow.</string>
-    <string name="notif_escalation_1_title">Put the phone down</string>
-    <string name="notif_escalation_1_text">The screen can wait. Your sleep can’t.</string>
-    <string name="notif_escalation_2_title">Go to bed. Now. 🛑</string>
-    <string name="notif_escalation_2_text">Stop scrolling. Phone down, lights off.</string>
-    <string name="notif_escalation_3_title">Last nudge</string>
-    <string name="notif_escalation_3_text">The night is slipping away. Bed. Now. Good night.</string>
+    <string name="notif_escalation_1_title">Still scrolling?</string>
+    <string name="notif_escalation_1_text">Tomorrow-you pays for this. Phone down, bed.</string>
+    <string name="notif_escalation_2_title">Third reminder</string>
+    <string name="notif_escalation_2_text">You’re still up. Phone down, eyes closed.</string>
+    <string name="notif_escalation_3_title">Last call</string>
+    <string name="notif_escalation_3_text">Bed. Now. Good night.</string>
     <string name="notif_action_im_in_bed">I’m in bed</string>
     <string name="notif_action_open">Open</string>
 
     <!-- Protocol steps -->
     <string name="step_caffeine_cutoff_title">Last caffeine</string>
-    <string name="step_caffeine_cutoff_body">Coffee, tea, cola — after this, caffeine can shave an hour off your sleep.</string>
-    <string name="step_exercise_cutoff_title">Wrap up hard workouts</string>
-    <string name="step_exercise_cutoff_body">Finish intense exercise a few hours before bed so your body can cool down.</string>
-    <string name="step_dinner_drinks_title">Close the kitchen</string>
-    <string name="step_dinner_drinks_body">Finish dinner and drinks — big meals and alcohol both fragment sleep.</string>
-    <string name="step_dim_lights_title">Dim the lights</string>
-    <string name="step_dim_lights_body">Bright evening light suppresses melatonin. Go warm and low.</string>
-    <string name="step_brain_dump_title">Park the day</string>
-    <string name="step_brain_dump_body">Write tomorrow’s to-dos — a 5-minute brain dump helps you fall asleep faster.</string>
-    <string name="step_warm_shower_title">Warm shower</string>
-    <string name="step_warm_shower_body">A warm shower 1–2 hours before bed helps your body drop into sleep.</string>
-    <string name="step_phone_away_title">Phone to its charger</string>
-    <string name="step_phone_away_body">Charge it outside the bedroom. The single biggest anti-scroll move.</string>
-    <string name="step_bed_prep_title">Wind down in bed</string>
-    <string name="step_bed_prep_body">Cool room, dim light, slow breathing. Let the day go.</string>
+    <string name="step_caffeine_cutoff_body">Stop coffee, strong tea, cola and energy drinks by 13:00 so most caffeine clears before 21:00.</string>
+    <string name="step_alcohol_cutoff_title">Last alcoholic drink</string>
+    <string name="step_alcohol_cutoff_body">A nightcap shortens sleep onset but fragments the second half of the night. Stop by 17:00.</string>
+    <string name="step_dinner_title">Finish dinner</string>
+    <string name="step_dinner_body">Finish a moderate main meal by 18:00 — going to bed overly full can worsen reflux and sleep.</string>
+    <string name="step_exercise_cutoff_title">End hard workouts</string>
+    <string name="step_exercise_cutoff_body">Finish vigorous training by about 18:30. A comfort rule, not a prohibition — evening exercise doesn’t hurt most sleep.</string>
+    <string name="step_dim_lights_title">Dim the lights, warm the screens</string>
+    <string name="step_dim_lights_body">Lamps instead of overhead lights, screens on the warmest night mode. The light drop tells your clock that night is coming.</string>
+    <string name="step_work_shutdown_title">Work offline</string>
+    <string name="step_work_shutdown_body">Close the laptop and work chat by 19:30 — give the brain a clear boundary between work and wind-down.</string>
+    <string name="step_warm_shower_title">Warm shower or bath</string>
+    <string name="step_warm_shower_body">40–42.5 °C for at least 10 minutes, finishing 1–1.5 h before lights-out. The later core-temperature drop brings sleep.</string>
+    <string name="step_phone_away_title">Phone to the hallway</string>
+    <string name="step_phone_away_body">Charger outside the bedroom by 20:00. The alarm still rings; the temptation cue is gone.</string>
+    <string name="step_bedroom_mode_title">Bedroom to sleep mode</string>
+    <string name="step_bedroom_mode_body">Pajamas, teeth, wash — then a cool, dark, quiet room. The same short sequence every night is the cue.</string>
+    <string name="step_brain_dump_title">Dump tomorrow’s list</string>
+    <string name="step_brain_dump_body">Five minutes writing tomorrow’s specific tasks, then close the notebook. Offload the open loops.</string>
+    <string name="step_paper_book_title">In bed with a paper book</string>
+    <string name="step_paper_book_body">Only if drowsy: print book under a dim lamp, or slow breathing. No feeds, no short videos.</string>
     <string name="step_lights_out_title">Lights out</string>
-    <string name="step_lights_out_body">It’s bedtime. The app will keep nudging until you’re actually in bed.</string>
+    <string name="step_lights_out_body">Lights out. Reminders escalate for up to 45 minutes — and stop the moment you confirm you’re in bed.</string>
 
     <!-- Full-screen bedtime screen -->
     <string name="bedtime_screen_title">Time for bed</string>

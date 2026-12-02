@@ -84,7 +84,7 @@
     <string name="onboarding_title_2">选好就寝时间</string>
     <string name="onboarding_body_2">告诉我你希望在几点入睡，整个夜晚会从这里倒推出来。</string>
     <string name="onboarding_title_3">让它倔一点</string>
-    <string name="onboarding_body_3">熄灯后，提醒会不断升级，直到你确认已经上床。没错，这就是重点。</string>
+    <string name="onboarding_body_3">熄灯后，提醒会持续升级最多 45 分钟，直到你确认已经上床。没错，这就是重点。</string>
     <string name="onboarding_bedtime_label">希望几点入睡</string>
     <string name="onboarding_wake_label">几点起床</string>
 
@@ -104,34 +104,40 @@
     <string name="notif_bedtime_text">现在是 %1$s — 该睡了。</string>
     <string name="notif_escalation_0_title">还没睡？</string>
     <string name="notif_escalation_0_text">过了熄灯时间，每一分钟都是从明天借的。</string>
-    <string name="notif_escalation_1_title">放下手机</string>
-    <string name="notif_escalation_1_text">屏幕可以等，睡眠不能。</string>
-    <string name="notif_escalation_2_title">立刻去睡 🛑</string>
-    <string name="notif_escalation_2_text">别再刷了。手机放下，人上床。</string>
-    <string name="notif_escalation_3_title">最后一次提醒</string>
-    <string name="notif_escalation_3_text">夜正在溜走。现在，去睡。晚安。</string>
+    <string name="notif_escalation_1_title">还在刷？</string>
+    <string name="notif_escalation_1_text">明天会替今晚买单。手机放下，上床。</string>
+    <string name="notif_escalation_2_title">第三次提醒</string>
+    <string name="notif_escalation_2_text">你还没睡。手机放下，闭上眼睛。</string>
+    <string name="notif_escalation_3_title">最后一次</string>
+    <string name="notif_escalation_3_text">现在，去睡。晚安。</string>
     <string name="notif_action_im_in_bed">我上床了</string>
     <string name="notif_action_open">打开</string>
 
     <!-- Protocol steps -->
     <string name="step_caffeine_cutoff_title">最后一杯咖啡</string>
-    <string name="step_caffeine_cutoff_body">从现在起别再摄入咖啡因——它能把你的睡眠砍掉近一小时。</string>
-    <string name="step_exercise_cutoff_title">结束高强度运动</string>
-    <string name="step_exercise_cutoff_body">剧烈运动尽量在睡前几小时结束，给身体留出降温的时间。</string>
-    <string name="step_dinner_drinks_title">厨房打烊</string>
-    <string name="step_dinner_drinks_body">结束晚餐和酒——大餐与酒精都会让睡眠变碎。</string>
-    <string name="step_dim_lights_title">调暗灯光</string>
-    <string name="step_dim_lights_body">夜晚的强光会抑制褪黑素。把灯换成暖色，调低亮度。</string>
-    <string name="step_brain_dump_title">把今天放下</string>
-    <string name="step_brain_dump_body">写下明天的待办清单。5 分钟的“脑内清空”能让你更快入睡。</string>
-    <string name="step_warm_shower_title">洗个热水澡</string>
-    <string name="step_warm_shower_body">睡前 1–2 小时洗个热水澡，有助于身体进入睡眠。</string>
-    <string name="step_phone_away_title">手机去充电</string>
-    <string name="step_phone_away_body">把手机放到卧室外充电——这是对抗熬夜刷手机最有效的一步。</string>
-    <string name="step_bed_prep_title">上床，慢下来</string>
-    <string name="step_bed_prep_body">房间调凉、灯光调暗、呼吸放慢，让一天慢慢退场。</string>
+    <string name="step_caffeine_cutoff_body">13:00 前停掉咖啡、浓茶、可乐和能量饮料，让大部分咖啡因在 21:00 前代谢掉。</string>
+    <string name="step_alcohol_cutoff_title">今晚的最后一杯酒</string>
+    <string name="step_alcohol_cutoff_body">酒精能让你更快入睡，却会把后半夜撕成碎片。17:00 前结束。</string>
+    <string name="step_dinner_title">晚餐收尾</string>
+    <string name="step_dinner_body">18:00 前吃完一顿适量的晚饭；带着太饱的胃上床，反酸和不适会拖累睡眠。</string>
+    <string name="step_exercise_cutoff_title">高强度运动收工</string>
+    <string name="step_exercise_cutoff_body">剧烈训练在 18:30 前结束。这是舒适规则而非禁令——对大多数人，傍晚运动并不伤害睡眠。</string>
+    <string name="step_dim_lights_title">灯光调暗，屏幕转暖</string>
+    <string name="step_dim_lights_body">用台灯代替顶灯，手机电脑切到最暖的夜间模式。这场“光线的日落”会告诉生物钟：夜晚来了。</string>
+    <string name="step_work_shutdown_title">工作下线，明早再说</string>
+    <string name="step_work_shutdown_body">19:30 前合上电脑、退出工作消息，给大脑一条清晰的分界线。</string>
+    <string name="step_warm_shower_title">泡个热水澡</string>
+    <string name="step_warm_shower_body">40–42.5 °C、至少 10 分钟，在熄灯前 1–1.5 小时结束；随后核心体温的下降会带来睡意。</string>
+    <string name="step_phone_away_title">手机去客厅充电</string>
+    <string name="step_phone_away_body">20:00 前把手机放到卧室外充电——闹钟照样会响，但诱惑的引线被拔掉了。</string>
+    <string name="step_bedroom_mode_title">卧室进入睡眠模式</string>
+    <string name="step_bedroom_mode_body">睡衣、刷牙、洗漱，然后是凉爽、黑暗、安静的房间。每晚同样的短序列，就是入睡的开关。</string>
+    <string name="step_brain_dump_title">写下明天的事</string>
+    <string name="step_brain_dump_body">花 5 分钟写下明天具体的待办，然后合上本子。把未完成的循环交给纸面。</string>
+    <string name="step_paper_book_title">上床读纸质书</string>
+    <string name="step_paper_book_body">只在困了的时候上床：昏暗台灯下的纸质书，或缓慢呼吸。不刷信息流，不看短视频。</string>
     <string name="step_lights_out_title">熄灯</string>
-    <string name="step_lights_out_body">到睡点了。在你确认上床之前，提醒不会停。</string>
+    <string name="step_lights_out_body">熄灯。提醒最多升级 45 分钟——你确认上床的那一刻，一切立刻停止。</string>
 
     <!-- Full-screen bedtime screen -->
     <string name="bedtime_screen_title">睡觉时间到</string>

@@ -19,7 +19,7 @@ enum class ThemeChoice { NIGHT, DAWN }
 
 data class MoonbellSettings(
     val bedtime: LocalTime = LocalTime.of(21, 30),
-    val wakeTime: LocalTime = LocalTime.of(7, 0),
+    val wakeTime: LocalTime = LocalTime.of(6, 30),
     /** Protocol step keys the user has switched off. Everything else is on. */
     val disabledStepKeys: Set<String> = emptySet(),
     val strictMode: Boolean = true,
@@ -102,6 +102,6 @@ class SettingsRepository(private val context: Context) {
         val KEY_LAST_ACK_NIGHT = longPreferencesKey("last_ack_night")
         val KEY_STREAK = intPreferencesKey("streak")
         const val DEFAULT_BEDTIME_MINUTES = 21 * 60 + 30
-        const val DEFAULT_WAKE_MINUTES = 7 * 60
+        const val DEFAULT_WAKE_MINUTES = 6 * 60 + 30
     }
 }

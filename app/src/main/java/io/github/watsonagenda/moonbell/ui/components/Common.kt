@@ -26,10 +26,13 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Hotel
+import androidx.compose.material.icons.outlined.LaptopMac
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material.icons.outlined.WineBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,13 +70,16 @@ import io.github.watsonagenda.moonbell.ui.theme.Warning
 
 fun StepIcon.imageVector(): ImageVector = when (this) {
     StepIcon.COFFEE -> Icons.Outlined.Coffee
-    StepIcon.DUMBBELL -> Icons.Outlined.FitnessCenter
+    StepIcon.WINE -> Icons.Outlined.WineBar
     StepIcon.DINNER -> Icons.Outlined.Restaurant
+    StepIcon.DUMBBELL -> Icons.Outlined.FitnessCenter
     StepIcon.LIGHT -> Icons.Outlined.Lightbulb
-    StepIcon.BRAIN -> Icons.Outlined.EditNote
+    StepIcon.LAPTOP -> Icons.Outlined.LaptopMac
     StepIcon.BATH -> Icons.Outlined.Bathtub
     StepIcon.PHONE -> Icons.Outlined.Smartphone
     StepIcon.BED -> Icons.Outlined.Hotel
+    StepIcon.BRAIN -> Icons.Outlined.EditNote
+    StepIcon.BOOK -> Icons.Outlined.MenuBook
     StepIcon.MOON -> Icons.Outlined.DarkMode
     StepIcon.SUN -> Icons.Outlined.LightMode
 }

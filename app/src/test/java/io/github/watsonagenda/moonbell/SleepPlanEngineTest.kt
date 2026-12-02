@@ -92,12 +92,12 @@ class SleepPlanEngineTest {
     }
 
     @Test
-    fun `escalation offsets are increasing and start after lights-out`() {
+    fun `escalation offsets are increasing and stop at 45 minutes`() {
         val offsets = Escalation.offsetsMinutes
         assertEquals(offsets.sorted(), offsets)
-        assertEquals(true, offsets.first() > 0)
-        assertEquals(0, Escalation.toneTier(0))
-        assertEquals(1, Escalation.toneTier(3))
-        assertEquals(3, Escalation.toneTier(7))
+        assertEquals(listOf(10, 20, 30, 35, 40, 45), offsets)
+        assertEquals(1, Escalation.toneTier(0))
+        assertEquals(2, Escalation.toneTier(1))
+        assertEquals(3, Escalation.toneTier(5))
     }
 }

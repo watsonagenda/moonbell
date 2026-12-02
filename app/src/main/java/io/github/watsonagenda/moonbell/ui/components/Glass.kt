@@ -1,40 +1,57 @@
 package io.github.watsonagenda.moonbell.ui.components
 
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 import io.github.watsonagenda.moonbell.ui.theme.GlassBorderBottom
 import io.github.watsonagenda.moonbell.ui.theme.GlassBorderTop
 import io.github.watsonagenda.moonbell.ui.theme.GlassFill
 
 /**
  * The house style: a quiet translucent slab with a specular sheen and a gradient rim.
- * Deliberately dependency-free so it renders identically on every API level; the
- * backdrop-blur upgrade slots in behind this same signature.
+ *
+ * When a [hazeState] is passed (and the device runs Android 12+), the panel switches to
+ * Haze's real refraction glass over the aurora. Everything else keeps the cheap,
+ * dependency-free fallback so long lists stay smooth and old devices still look designed.
  */
 @Composable
 fun GlassPanel(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(28.dp),
+    shape: RoundedCornerShape = RoundedCornerShape(28.dp),
     fill: Color = GlassFill,
     borderColors: List<Color> = listOf(GlassBorderTop, GlassBorderBottom),
+    hazeState: HazeState? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val surface = if (hazeState != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        Modifier.hazeGlass(
+            input = HazeInput.Sources(hazeState),
+            style = GlassStyle.regular.then {
+                tint(fill)
+                shape(shape)
+            },
+        )
+    } else {
+        Modifier.background(fill)
+    }
     Box(
         modifier
             .clip(shape)
-            .background(fill)
+            .then(surface)
             .border(BorderStroke(1.dp, Brush.linearGradient(borderColors)), shape),
     ) {
         Box(

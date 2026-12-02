@@ -3,9 +3,9 @@ package io.github.watsonagenda.moonbell.domain
 import io.github.watsonagenda.moonbell.R
 
 /**
- * The default wind-down protocol. Offsets are minutes relative to lights-out.
- * Every step carries a citation label so the UI can show the evidence honestly.
- * The full reference list lives in docs/SCIENCE.md.
+ * The default wind-down protocol: 12 steps timed backwards from lights-out,
+ * built from sleep-medicine evidence and graded honestly by strength.
+ * Every step carries a citation label; the full reference list is in docs/SCIENCE.md.
  */
 object WindDownProtocol {
 
@@ -20,22 +20,31 @@ object WindDownProtocol {
             citationLabel = "Drake et al., 2013",
         ),
         RitualStepSpec(
-            key = "exercise_cutoff",
+            key = "alcohol_cutoff",
             offsetMinutes = -240,
+            titleRes = R.string.step_alcohol_cutoff_title,
+            bodyRes = R.string.step_alcohol_cutoff_body,
+            icon = StepIcon.WINE,
+            strength = EvidenceStrength.MODERATE,
+            citationLabel = "Ebrahim et al., 2013",
+        ),
+        RitualStepSpec(
+            key = "dinner",
+            offsetMinutes = -180,
+            titleRes = R.string.step_dinner_title,
+            bodyRes = R.string.step_dinner_body,
+            icon = StepIcon.DINNER,
+            strength = EvidenceStrength.WEAK,
+            citationLabel = "Crispim et al., 2011",
+        ),
+        RitualStepSpec(
+            key = "exercise_cutoff",
+            offsetMinutes = -150,
             titleRes = R.string.step_exercise_cutoff_title,
             bodyRes = R.string.step_exercise_cutoff_body,
             icon = StepIcon.DUMBBELL,
             strength = EvidenceStrength.WEAK,
-            citationLabel = "Kline et al., 2012",
-        ),
-        RitualStepSpec(
-            key = "dinner_drinks",
-            offsetMinutes = -180,
-            titleRes = R.string.step_dinner_drinks_title,
-            bodyRes = R.string.step_dinner_drinks_body,
-            icon = StepIcon.DINNER,
-            strength = EvidenceStrength.MODERATE,
-            citationLabel = "Ebrahim et al., 2013",
+            citationLabel = "Stutz et al., 2019",
         ),
         RitualStepSpec(
             key = "dim_lights",
@@ -43,17 +52,17 @@ object WindDownProtocol {
             titleRes = R.string.step_dim_lights_title,
             bodyRes = R.string.step_dim_lights_body,
             icon = StepIcon.LIGHT,
-            strength = EvidenceStrength.STRONG,
+            strength = EvidenceStrength.MODERATE,
             citationLabel = "Chang et al., 2015",
         ),
         RitualStepSpec(
-            key = "brain_dump",
+            key = "work_shutdown",
             offsetMinutes = -90,
-            titleRes = R.string.step_brain_dump_title,
-            bodyRes = R.string.step_brain_dump_body,
-            icon = StepIcon.BRAIN,
-            strength = EvidenceStrength.STRONG,
-            citationLabel = "Scullin et al., 2018",
+            titleRes = R.string.step_work_shutdown_title,
+            bodyRes = R.string.step_work_shutdown_body,
+            icon = StepIcon.LAPTOP,
+            strength = EvidenceStrength.WEAK,
+            citationLabel = "Irish et al., 2015",
         ),
         RitualStepSpec(
             key = "warm_shower",
@@ -66,21 +75,39 @@ object WindDownProtocol {
         ),
         RitualStepSpec(
             key = "phone_away",
-            offsetMinutes = -30,
+            offsetMinutes = -60,
             titleRes = R.string.step_phone_away_title,
             bodyRes = R.string.step_phone_away_body,
             icon = StepIcon.PHONE,
             strength = EvidenceStrength.MODERATE,
-            citationLabel = "Walker, 2017",
+            citationLabel = "Exelmans & Van den Bulck, 2016",
         ),
         RitualStepSpec(
-            key = "bed_prep",
-            offsetMinutes = -15,
-            titleRes = R.string.step_bed_prep_title,
-            bodyRes = R.string.step_bed_prep_body,
+            key = "bedroom_mode",
+            offsetMinutes = -45,
+            titleRes = R.string.step_bedroom_mode_title,
+            bodyRes = R.string.step_bedroom_mode_body,
             icon = StepIcon.BED,
-            strength = EvidenceStrength.RITUAL,
+            strength = EvidenceStrength.WEAK,
             citationLabel = "Irish et al., 2015",
+        ),
+        RitualStepSpec(
+            key = "brain_dump",
+            offsetMinutes = -30,
+            titleRes = R.string.step_brain_dump_title,
+            bodyRes = R.string.step_brain_dump_body,
+            icon = StepIcon.BRAIN,
+            strength = EvidenceStrength.MODERATE,
+            citationLabel = "Scullin et al., 2018",
+        ),
+        RitualStepSpec(
+            key = "paper_book",
+            offsetMinutes = -15,
+            titleRes = R.string.step_paper_book_title,
+            bodyRes = R.string.step_paper_book_body,
+            icon = StepIcon.BOOK,
+            strength = EvidenceStrength.MODERATE,
+            citationLabel = "Chang et al., 2015",
         ),
         RitualStepSpec(
             key = "lights_out",
@@ -88,8 +115,8 @@ object WindDownProtocol {
             titleRes = R.string.step_lights_out_title,
             bodyRes = R.string.step_lights_out_body,
             icon = StepIcon.MOON,
-            strength = EvidenceStrength.RITUAL,
-            citationLabel = "Borbély, 1982",
+            strength = EvidenceStrength.STRONG,
+            citationLabel = "Watson et al., 2015",
             defaultEnabled = true,
         ),
     )

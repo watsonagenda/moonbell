@@ -104,6 +104,6 @@ class ReminderReceiver : BroadcastReceiver() {
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_ESCALATION_INDEX = "escalation_index"
 
-        private const val STALE_MINUTES = 45L
+        private const val STALE_MINUTES = 60L
     }
 }

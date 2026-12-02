@@ -16,8 +16,9 @@ The research points the same way:
 
 - Caffeine **6 hours** before bed still costs about an hour of sleep ([Drake et al., 2013](https://doi.org/10.5664/jcsm.3170)).
 - Evening light suppresses melatonin and delays the circadian clock ([Chang et al., 2015](https://doi.org/10.1073/pnas.1418490112)).
-- A 5-minute **to-do list dump** before bed helps you fall asleep faster ([Scullin et al., 2018](https://doi.org/10.1037/xge0000465)).
-- A warm shower **1–2 hours** before bed shortens sleep onset ([Haghayegh et al., 2019](https://doi.org/10.1016/j.smrv.2019.06.005)).
+- A 5-minute **to-do list dump** before bed helps you fall asleep faster ([Scullin et al., 2018](https://doi.org/10.1037/xge0000374)).
+- A warm shower **1–2 hours** before bed shortens sleep onset ([Haghayegh et al., 2019](https://doi.org/10.1016/j.smrv.2019.04.008)).
+- Alcohol shortens sleep onset but **fragments the second half** of the night ([Ebrahim et al., 2013](https://doi.org/10.1111/acer.12006)).
 
 So Moonbell doesn't just ring once. It stages the whole evening: a quiet, science-backed cue cascade starting two hours before lights-out, then an escalating, full-screen bedtime alarm that keeps going until you're in bed.
 
@@ -25,8 +26,8 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 
 ## Features
 
-- **Staged wind-down protocol** — 9 science-backed steps from an afternoon caffeine cutoff to lights-out, timed backwards from *your* bedtime.
-- **Escalating bedtime alarm** — at lights-out, reminders repeat on a tightening schedule (3 → 6 → 9 … minutes) with a tone that hardens from gentle to *actually go to bed*.
+- **Staged wind-down protocol** — 12 science-backed steps from an afternoon caffeine cutoff to lights-out, timed backwards from *your* bedtime.
+- **Escalating bedtime alarm** — at lights-out, reminders fire at +10, +20 and +30 minutes, then repeat every five minutes until +45 — with a tone that hardens from gentle to *actually go to bed*. The moment you're in bed, everything stops.
 - **Strict mode** — a full-screen, lock-screen-penetrating bedtime screen. One deliberate press-and-hold of the moon confirms you're in bed; nothing else stops the chain.
 - **Exact, self-healing scheduling** — `AlarmManager` alarm-clock alarms rescheduled on boot, timezone changes and app updates. No foreground service, no battery drain.
 - **Survives Do Not Disturb** — the bedtime channel uses the alarm audio stream, so it sounds when the system's "allow alarms" switch is on.
@@ -41,13 +42,16 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 | Time | Step | Why |
 |---|---|---|
 | 13:00 | Last caffeine | Caffeine 6 h before bed costs ~1 h of sleep |
-| 17:00 | Wrap up hard workouts | Let the body cool down and wind down |
-| 18:00 | Close the kitchen | Big meals and alcohol fragment sleep |
-| 19:00 | Dim the lights | Bright light suppresses melatonin |
-| 19:30 | Park the day | A 5-minute to-do list dump speeds sleep onset |
-| 19:45 | Warm shower | Passive body heating 1–2 h before bed helps |
-| 20:30 | Phone to its charger | The single biggest anti-scroll move |
-| 20:45 | Wind down in bed | Cool, dark, slow breathing |
+| 17:00 | Last alcoholic drink | A nightcap fragments the second half of the night |
+| 18:00 | Finish dinner | Going to bed overly full can worsen reflux and sleep |
+| 18:30 | End hard workouts | Comfort rule — evening exercise doesn't hurt most sleep |
+| 19:00 | Dim lights, warm screens | Evening light suppresses melatonin |
+| 19:30 | Work offline | A clear boundary between work and wind-down |
+| 19:45 | Warm shower or bath | Passive body heating 1–1.5 h before bed helps |
+| 20:00 | Phone to the hallway | The single biggest anti-scroll move |
+| 20:15 | Bedroom to sleep mode | Cool, dark, quiet — same short sequence every night |
+| 20:30 | Dump tomorrow's list | A 5-minute to-do list dump speeds sleep onset |
+| 20:45 | In bed with a paper book | Only if drowsy — no feeds, no short videos |
 | 21:00 | Lights out | Escalation begins until you're in bed |
 
 ## Install
