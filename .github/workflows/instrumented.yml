@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Enable KVM
         run: |
@@ -22,13 +22,13 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Assemble app and test APKs
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
@@ -42,27 +42,28 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            set -e
             mkdir -p screenshots
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n io.github.watsonagenda.moonbell/.MainActivity
             sleep 8
             adb exec-out screencap -p > screenshots/01-onboarding.png
-            # Skip onboarding (top-right text button), then tour the three tabs.
-            adb shell input tap 972 132
-            sleep 3
+            adb shell am force-stop io.github.watsonagenda.moonbell
+            adb shell am start -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen tonight
+            sleep 6
             adb exec-out screencap -p > screenshots/02-tonight.png
-            adb shell input tap 540 2280
-            sleep 2
+            adb shell am force-stop io.github.watsonagenda.moonbell
+            adb shell am start -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen ritual
+            sleep 5
             adb exec-out screencap -p > screenshots/03-ritual.png
-            adb shell input tap 844 2280
-            sleep 2
+            adb shell am force-stop io.github.watsonagenda.moonbell
+            adb shell am start -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen settings
+            sleep 5
             adb exec-out screencap -p > screenshots/04-settings.png
             ./gradlew connectedDebugAndroidTest
 
       - name: Upload screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: moonbell-screenshots
           path: screenshots/*
