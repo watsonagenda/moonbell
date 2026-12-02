@@ -67,7 +67,22 @@ Settings.
 > behind vendor settings and cannot be deep-linked reliably; the
 > [dontkillmyapp.com](https://dontkillmyapp.com) project tracks them per vendor.
 
-## 3. Why there is no foreground service
+## 3. Usage awareness (v0.2)
+
+Usage checks are a second, behavior-driven loop: an exact alarm fires every N minutes
+inside your evening window, the receiver reads the foreground app through Android's
+usage access, and it posts a nudge only when a watched app is actually in front.
+
+- **Usage access** is a manual AppOps grant (Settings → Special app access → Usage
+  access). If it is revoked, usage nudges stop silently; the time-based wind-down and
+  bedtime alarms are unaffected.
+- No foreground service is used; each check schedules the next one. When the screen is
+  off or locked, checks are skipped — there is nobody to nudge.
+- Moonbell cannot close other apps. Android gives no non-invasive way to do that, and
+  accessibility-based blockers are fragile and privacy-hostile. v0.3 adds voluntary
+  friction (a snooze ledger), not force-closing.
+
+## 4. Why there is no foreground service
 
 A foreground service would add a permanent notification and drain battery without
 improving exactness: alarm-clock alarms already wake the process and fire the

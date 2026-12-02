@@ -28,6 +28,14 @@ class MainActivity : ComponentActivity() {
         // Debug-only deep links so CI can screenshot each screen deterministically.
         // Release builds ignore these extras entirely.
         val debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (debuggable) {
+            val forcedLanguage = intent.getStringExtra("language")
+            if (forcedLanguage != null && forcedLanguage != AppLanguage.stored(this)) {
+                AppLanguage.set(this, forcedLanguage)
+                recreate()
+                return
+            }
+        }
         val debugScreen = if (debuggable) intent.getStringExtra("screen") else null
         val initialTab = when (debugScreen) {
             "ritual" -> 1

@@ -42,11 +42,13 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 
 - **Staged wind-down protocol** — 12 science-backed steps from an afternoon caffeine cutoff to lights-out, timed backwards from *your* bedtime.
 - **Escalating bedtime alarm** — at lights-out, reminders fire at +10, +20 and +30 minutes, then repeat every five minutes until +45 — with a tone that hardens from gentle to *actually go to bed*. The moment you're in bed, everything stops.
+- **Usage awareness (v0.2)** — with usage access, Moonbell sees which app is actually in front, checks in every 10–60 minutes during your evening window, and offers four one-tap replies: watching video / chatting / working / putting it down.
+- **App-aware escalation** — at lights-out, the nudge names the watched app you're still on.
 - **Strict mode** — a full-screen, lock-screen-penetrating bedtime screen. One deliberate press-and-hold of the moon confirms you're in bed; nothing else stops the chain.
 - **Exact, self-healing scheduling** — `AlarmManager` alarm-clock alarms rescheduled on boot, timezone changes and app updates. No foreground service, no battery drain.
 - **Survives Do Not Disturb** — the bedtime channel uses the alarm audio stream, so it sounds when the system's "allow alarms" switch is on.
 - **Honest evidence** — every step shows its evidence grade and citation; the full reference list lives in [docs/SCIENCE.md](docs/SCIENCE.md).
-- **Bilingual** — English and 简体中文 out of the box.
+- **Bilingual** — Simplified Chinese by default, English switchable in Settings.
 - **Private by design** — no accounts, no analytics, no ads, no network permission.
 
 ## The default protocol
@@ -86,8 +88,22 @@ The APK is debug-signed for now (normal for pre-1.0 open-source sideloading); F-
 | Battery optimization exemption | OEM battery savers kill alarms otherwise |
 | Boot completed | Reschedule the alarm window after a reboot |
 | Vibration | Gentle haptics |
+| Usage access (optional, v0.2) | Detect the app in front and check in on an interval — used only on-device |
 
-No internet, no location, no usage access, no accounts.
+No internet, no location, no accounts.
+
+## Roadmap
+
+The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+| Version | Theme | Headline |
+|---|---|---|
+| v0.1 ✅ | Foundation | Staged ritual, exact alarms, night-sky glass UI |
+| v0.2 ✅ | Awareness | Usage access, interval nudges with one-tap states, 简体中文 default + language switch |
+| v0.3 | Friction | Snooze ledger (“borrow 5 minutes”), weekly local recap, editable ritual |
+| v0.4 | Ritual | Morning light anchor, widgets, local wind-down audio |
+| v1.0 | Stable | F-Droid, reproducible builds, OEM onboarding |
+| v1.x / v2.0 | Ambient / Insights | Wear OS, local habit reports |
 
 ## Build from source
 
@@ -104,14 +120,6 @@ Requirements: JDK 17+ and an Android SDK with API 36. The first Gradle run downl
 ## Tech
 
 Kotlin 2.4 · Jetpack Compose (BOM 2026.11) · Material 3 · custom liquid-glass finish (Haze refraction available behind a debug flag) · DataStore · AlarmManager · minSdk 26 · targetSdk 36.
-
-## Roadmap
-
-- [ ] Play/F-Droid metadata and reproducible release signing
-- [ ] Last-snooze ledger ("borrow 5 minutes from tomorrow" budget)
-- [ ] Optional phone-use awareness at bedtime (usage access)
-- [ ] Morning light anchor notification
-- [ ] Widgets and Wear OS companion
 
 ## Contributing
 
