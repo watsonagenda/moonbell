@@ -24,7 +24,7 @@ class UsageScheduleTest {
         val window = UsageSchedule.windowsAround(now(12, 2, 12, 0), bedtime, start)
             .first { it.start.toLocalDate() == LocalDate.of(2026, 12, 2) }
         assertEquals(LocalTime.of(19, 0), window.start.toLocalTime())
-        assertEquals(LocalDate.of(2026, 12, 3), window.end.toLocalDate())
+        assertEquals(LocalDate.of(2026, 12, 2), window.end.toLocalDate())
         assertEquals(LocalTime.of(22, 15), window.end.toLocalTime())
     }
 
@@ -62,8 +62,8 @@ class UsageScheduleTest {
         val from05 = UsageSchedule.nextCheck(now(12, 2, 19, 5), bedtime, start, 5)
         assertEquals(ZonedDateTime.of(2026, 12, 2, 19, 15, 0, 0, zone), from05)
         val from120 = UsageSchedule.nextCheck(now(12, 2, 19, 5), bedtime, start, 120)
-        // 60 minutes would pass the window end (22:15), so it moves to tomorrow.
-        assertEquals(ZonedDateTime.of(2026, 12, 3, 19, 0, 0, 0, zone), from120)
+        // Clamped to 60 minutes: 19:05 + 60 = 20:05, still inside the window.
+        assertEquals(ZonedDateTime.of(2026, 12, 2, 20, 5, 0, 0, zone), from120)
     }
 
     @Test
