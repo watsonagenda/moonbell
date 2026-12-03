@@ -72,6 +72,7 @@ fun SettingsScreen(
     onStrictChange: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
     onOpenUsage: () -> Unit,
+    onOpenReliability: () -> Unit,
 ) {
     val context = LocalContext.current
     var picker by remember { mutableStateOf<String?>(null) }
@@ -196,6 +197,15 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_usage_title),
                     subtitle = stringResource(R.string.settings_usage_desc),
                     onClick = onOpenUsage,
+                )
+            }
+        }
+        item {
+            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                SettingRow(
+                    title = stringResource(R.string.settings_reliability_title),
+                    subtitle = stringResource(R.string.settings_reliability_desc),
+                    onClick = onOpenReliability,
                 )
             }
         }

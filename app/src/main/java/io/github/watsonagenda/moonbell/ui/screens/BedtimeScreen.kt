@@ -27,6 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -65,6 +70,7 @@ fun BedtimeScreen(
     onConfirm: () -> Unit,
 ) {
     val context = LocalContext.current
+    val holdLabel = stringResource(R.string.bedtime_screen_hold)
     var pressing by remember { mutableStateOf(false) }
     var fired by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
@@ -94,6 +100,14 @@ fun BedtimeScreen(
             Box(
                 modifier = Modifier
                     .size(244.dp)
+                    .semantics {
+                        contentDescription = holdLabel
+                        role = Role.Button
+                        onClick(label = holdLabel) {
+                            onConfirm()
+                            true
+                        }
+                    }
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onPress = {

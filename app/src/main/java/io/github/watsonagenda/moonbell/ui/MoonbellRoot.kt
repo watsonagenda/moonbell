@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -46,6 +47,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -61,6 +63,7 @@ import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.ui.components.AuroraBackground
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.screens.OnboardingScreen
+import io.github.watsonagenda.moonbell.ui.screens.ReliabilityScreen
 import io.github.watsonagenda.moonbell.ui.screens.RitualScreen
 import io.github.watsonagenda.moonbell.ui.screens.SettingsScreen
 import io.github.watsonagenda.moonbell.ui.screens.TonightScreen
@@ -77,6 +80,7 @@ fun MoonbellRoot(
     forceHome: Boolean = false,
     heroHaze: Boolean = false,
     initialUsage: Boolean = false,
+    initialReliability: Boolean = false,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MoonbellApp
@@ -114,7 +118,10 @@ fun MoonbellRoot(
     // fights the night palette, so the default is the hand-tuned dark glass.
     val hazeState: HazeState? = if (heroHaze) rememberHazeState() else null
     var showUsage by rememberSaveable { mutableStateOf(initialUsage) }
-    BackHandler(enabled = showUsage) { showUsage = false }
+    var showReliability by rememberSaveable { mutableStateOf(initialReliability) }
+    BackHandler(enabled = showUsage || showReliability) {
+        if (showReliability) showReliability = false else showUsage = false
+    }
 
     val notificationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -156,6 +163,10 @@ fun MoonbellRoot(
                         requestNotifications()
                     },
                 )
+            }
+
+            showReliability -> {
+                ReliabilityScreen(onBack = { showReliability = false })
             }
 
             showUsage -> {
@@ -216,6 +227,7 @@ fun MoonbellRoot(
                             onStrictChange = { scope.launch { repo.setStrictMode(it) } },
                             onRequestNotifications = requestNotifications,
                             onOpenUsage = { showUsage = true },
+                            onOpenReliability = { showReliability = true },
                         )
                     }
                     BottomNav(
@@ -270,7 +282,12 @@ private fun BottomNav(
                                 Modifier
                             },
                         )
-                        .clickable { onSelect(index) }
+                        .selectable(
+                            selected = selected,
+                            onClick = { onSelect(index) },
+                            role = Role.Tab,
+                        )
+                        .heightIn(min = 48.dp)
                         .padding(vertical = 11.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,

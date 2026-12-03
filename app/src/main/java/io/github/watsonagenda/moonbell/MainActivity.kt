@@ -56,6 +56,7 @@ class MainActivity : ComponentActivity() {
                         forceHome = forceHome,
                         heroHaze = heroHaze,
                         initialUsage = debugScreen == "usage",
+                        initialReliability = debugScreen == "reliability",
                     )
                 }
             }

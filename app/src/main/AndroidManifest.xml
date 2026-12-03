@@ -101,6 +101,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".alarm.TestAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".notify.NotificationActionReceiver"
             android:exported="false" />
 

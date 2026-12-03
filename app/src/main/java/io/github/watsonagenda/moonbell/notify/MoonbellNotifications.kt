@@ -40,6 +40,7 @@ object MoonbellNotifications {
     const val ID_BEDTIME = 500
     const val ID_MORNING = 550
     const val ID_CAPSULE = 420
+    const val ID_TEST = 560
 
     fun ensureChannels(context: Context) {
         val strings = AppLanguage.wrap(context)
@@ -122,6 +123,18 @@ object MoonbellNotifications {
         }
 
         manager.createNotificationChannels(listOf(windDown, bedtime, usage, morning, live))
+    }
+
+    fun showTest(context: Context) {
+        if (!canPost(context)) return
+        val strings = AppLanguage.wrap(context)
+        val builder = NotificationCompat.Builder(context, CHANNEL_WIND_DOWN)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(strings.getString(R.string.test_notification_title))
+            .setContentText(strings.getString(R.string.test_notification_text))
+            .setAutoCancel(true)
+            .setContentIntent(openAppIntent(context))
+        notifyCompat(context, ID_TEST, builder.build())
     }
 
     fun showMorningAnchor(context: Context) {
