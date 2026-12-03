@@ -1,0 +1,69 @@
+import { preferences } from '@kit.ArkData';
+import { common } from '@kit.AbilityKit';
+
+export class MoonbellSettings {
+  bedtimeHour: number = 21;
+  bedtimeMinute: number = 30;
+  wakeHour: number = 6;
+  wakeMinute: number = 30;
+  strictMode: boolean = true;
+  diagnostics: boolean = false;
+  ackedDate: string = '';
+  streak: number = 0;
+  lastPublishDate: string = '';
+  borrowDate: string = '';
+  borrowedTonight: number = 0;
+  nightlyBudget: number = 15;
+}
+
+export class SettingsStore {
+  private static prefs: preferences.Preferences | null = null;
+  static current: MoonbellSettings = new MoonbellSettings();
+
+  static async load(context: common.UIAbilityContext): Promise<void> {
+    if (SettingsStore.prefs === null) {
+      SettingsStore.prefs = await preferences.getPreferences(context, 'moonbell');
+    }
+    const store = SettingsStore.prefs;
+    if (store === null) {
+      return;
+    }
+    const s = SettingsStore.current;
+    s.bedtimeHour = await store.get('bedtimeHour', 21) as number;
+    s.bedtimeMinute = await store.get('bedtimeMinute', 30) as number;
+    s.wakeHour = await store.get('wakeHour', 6) as number;
+    s.wakeMinute = await store.get('wakeMinute', 30) as number;
+    s.strictMode = await store.get('strictMode', true) as boolean;
+    s.diagnostics = await store.get('diagnostics', false) as boolean;
+    s.ackedDate = await store.get('ackedDate', '') as string;
+    s.streak = await store.get('streak', 0) as number;
+    s.lastPublishDate = await store.get('lastPublishDate', '') as string;
+    s.borrowDate = await store.get('borrowDate', '') as string;
+    s.borrowedTonight = await store.get('borrowedTonight', 0) as number;
+    s.nightlyBudget = await store.get('nightlyBudget', 15) as number;
+  }
+
+  static async save(context: common.UIAbilityContext): Promise<void> {
+    if (SettingsStore.prefs === null) {
+      SettingsStore.prefs = await preferences.getPreferences(context, 'moonbell');
+    }
+    const store = SettingsStore.prefs;
+    if (store === null) {
+      return;
+    }
+    const s = SettingsStore.current;
+    await store.put('bedtimeHour', s.bedtimeHour);
+    await store.put('bedtimeMinute', s.bedtimeMinute);
+    await store.put('wakeHour', s.wakeHour);
+    await store.put('wakeMinute', s.wakeMinute);
+    await store.put('strictMode', s.strictMode);
+    await store.put('diagnostics', s.diagnostics);
+    await store.put('ackedDate', s.ackedDate);
+    await store.put('streak', s.streak);
+    await store.put('lastPublishDate', s.lastPublishDate);
+    await store.put('borrowDate', s.borrowDate);
+    await store.put('borrowedTonight', s.borrowedTonight);
+    await store.put('nightlyBudget', s.nightlyBudget);
+    await store.flush();
+  }
+}

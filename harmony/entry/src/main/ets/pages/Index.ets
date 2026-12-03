@@ -1,0 +1,591 @@
+import { common } from '@kit.AbilityKit';
+import { notificationManager } from '@kit.NotificationKit';
+import { MoonbellSettings, SettingsStore } from '../common/Settings';
+import { RITUAL_STEPS, RitualStep, stepBody, stepTitle, tr } from '../common/Protocol';
+import {
+  bedtimeForDisplay,
+  dateKey,
+  formatDuration,
+  minutesBetween,
+  nextStep,
+  pad2,
+  stepTime
+} from '../common/Plan';
+import { Reminders } from '../common/Reminders';
+import { Diagnostics } from '../common/Diagnostics';
+
+interface StepRow {
+  key: string;
+  time: string;
+  title: string;
+  body: string;
+  past: boolean;
+  isNext: boolean;
+}
+
+@Entry
+@Component
+struct Index {
+  @State tab: number = 0;
+  @State bedtimeHour: number = 21;
+  @State bedtimeMinute: number = 30;
+  @State wakeHour: number = 6;
+  @State wakeMinute: number = 30;
+  @State strictMode: boolean = true;
+  @State diagnosticsEnabled: boolean = false;
+  @State streak: number = 0;
+  @State ackedToday: boolean = false;
+  @State dateLabel: string = '';
+  @State bedtimeText: string = '21:30';
+  @State countdownText: string = '';
+  @State nextTitle: string = '';
+  @State nextTimeText: string = '';
+  @State rows: StepRow[] = [];
+  @State reminderStatus: string = '';
+  @State notificationsEnabled: boolean = false;
+  @State borrowedTonight: number = 0;
+  @State nightlyBudget: number = 15;
+  @State logPath: string = '';
+  private timerId: number = -1;
+
+  aboutToAppear(): void {
+    this.initialize();
+    this.timerId = setInterval((): void => {
+      this.refresh();
+    }, 30000);
+  }
+
+  aboutToDisappear(): void {
+    if (this.timerId >= 0) {
+      clearInterval(this.timerId);
+    }
+  }
+
+  private async initialize(): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    await SettingsStore.load(context);
+    this.syncFromSettings();
+    this.notificationsEnabled = await notificationManager.isNotificationEnabled();
+    this.logPath = Diagnostics.path(context);
+    await this.ensureReminders(context);
+    this.refresh();
+  }
+
+  private syncFromSettings(): void {
+    const s = SettingsStore.current;
+    this.bedtimeHour = s.bedtimeHour;
+    this.bedtimeMinute = s.bedtimeMinute;
+    this.wakeHour = s.wakeHour;
+    this.wakeMinute = s.wakeMinute;
+    this.strictMode = s.strictMode;
+    this.diagnosticsEnabled = s.diagnostics;
+    this.streak = s.streak;
+    this.nightlyBudget = s.nightlyBudget;
+  }
+
+  private async ensureReminders(context: common.UIAbilityContext): Promise<void> {
+    const today = dateKey(new Date());
+    if (SettingsStore.current.lastPublishDate === today) {
+      this.reminderStatus = tr('提醒已排期', 'Reminders scheduled');
+      return;
+    }
+    const ok = await Reminders.publishAll(context, false);
+    this.reminderStatus = ok
+      ? tr('提醒已排期', 'Reminders scheduled')
+      : tr('排期失败：请检查通知与代理提醒权限', 'Failed — check notifications & reminder permission');
+  }
+
+  private refresh(): void {
+    const now = new Date();
+    const s = SettingsStore.current;
+    const bedtime = bedtimeForDisplay(now, s);
+    this.dateLabel = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+    this.bedtimeText = `${pad2(s.bedtimeHour)}:${pad2(s.bedtimeMinute)}`;
+    const minutes = minutesBetween(now, bedtime);
+    if (minutes > 0) {
+      this.countdownText = tr(`距离熄灯 ${formatDuration(minutes)}`, `${formatDuration(minutes)} to lights-out`);
+    } else {
+      this.countdownText = tr('已过熄灯时间', 'Past lights-out');
+    }
+    const upcoming = nextStep(now, bedtime);
+    this.nextTitle = upcoming === null ? tr('准备上床', 'Get into bed') : stepTitle(upcoming);
+    this.nextTimeText = upcoming === null ? '' : this.timeText(stepTime(bedtime, upcoming.offsetMinutes));
+    const list: StepRow[] = [];
+    for (let index = 0; index < RITUAL_STEPS.length; index++) {
+      const step = RITUAL_STEPS[index];
+      const at = stepTime(bedtime, step.offsetMinutes);
+      list.push({
+        key: step.key,
+        time: this.timeText(at),
+        title: stepTitle(step),
+        body: stepBody(step),
+        past: at.getTime() < now.getTime(),
+        isNext: upcoming !== null && upcoming.key === step.key
+      });
+    }
+    this.rows = list;
+    this.ackedToday = s.ackedDate === dateKey(now);
+    this.streak = s.streak;
+    const today = dateKey(now);
+    this.borrowedTonight = s.borrowDate === today ? s.borrowedTonight : 0;
+  }
+
+  private timeText(date: Date): string {
+    return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+  }
+
+  private async saveSettings(): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    const s = SettingsStore.current;
+    s.bedtimeHour = this.bedtimeHour;
+    s.bedtimeMinute = this.bedtimeMinute;
+    s.wakeHour = this.wakeHour;
+    s.wakeMinute = this.wakeMinute;
+    s.strictMode = this.strictMode;
+    s.diagnostics = this.diagnosticsEnabled;
+    await SettingsStore.save(context);
+    const ok = await Reminders.publishAll(context, false);
+    this.notificationsEnabled = await notificationManager.isNotificationEnabled();
+    this.reminderStatus = ok
+      ? tr('设置已保存，提醒已重排', 'Saved — reminders rescheduled')
+      : tr('设置已保存，但提醒排期失败', 'Saved, but scheduling failed');
+    Diagnostics.log(context, 'Settings', `saved bedtime=${this.bedtimeText} strict=${this.strictMode}`);
+    this.syncFromSettings();
+    this.refresh();
+  }
+
+  private async enableNotifications(): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    await Reminders.requestPermission(context);
+    this.notificationsEnabled = await notificationManager.isNotificationEnabled();
+    if (this.notificationsEnabled) {
+      await Reminders.publishAll(context, false);
+      this.reminderStatus = tr('通知已开启', 'Notifications enabled');
+    } else {
+      this.reminderStatus = tr('通知仍未开启，提醒无法显示', 'Notifications still off');
+    }
+  }
+
+  private async acknowledge(): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    const s = SettingsStore.current;
+    const now = new Date();
+    const today = dateKey(now);
+    if (s.ackedDate !== today) {
+      const yesterday = new Date(now.getTime() - 24 * 3600 * 1000);
+      s.streak = s.ackedDate === dateKey(yesterday) ? s.streak + 1 : 1;
+      s.ackedDate = today;
+    }
+    await SettingsStore.save(context);
+    const ok = await Reminders.publishAll(context, true);
+    Diagnostics.log(context, 'Ack', `in bed date=${today} streak=${s.streak}`);
+    this.reminderStatus = ok
+      ? tr('已确认上床，今晚不再催', 'Confirmed — no more nudges tonight')
+      : tr('已记录，但提醒重排失败', 'Recorded, but rescheduling failed');
+    this.syncFromSettings();
+    this.refresh();
+  }
+
+  private async borrowFive(): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    const s = SettingsStore.current;
+    const today = dateKey(new Date());
+    if (s.borrowDate !== today) {
+      s.borrowDate = today;
+      s.borrowedTonight = 0;
+    }
+    if (s.borrowedTonight + 5 > s.nightlyBudget) {
+      this.reminderStatus = tr('今晚额度已用完', 'No budget left tonight');
+      this.refresh();
+      return;
+    }
+    s.borrowedTonight += 5;
+    await SettingsStore.save(context);
+    Diagnostics.log(context, 'Ledger', `borrowed 5 tonight=${s.borrowedTonight}`);
+    this.syncFromSettings();
+    this.refresh();
+  }
+
+  @Builder
+  private TopBar() {
+    Row() {
+      Column() {
+        Text(tr('晚钟', 'Moonbell'))
+          .fontSize(24)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#F5F3FF')
+        Text(tr('收好今天，安心入睡', 'Wind down. Lights out. Sleep.'))
+          .fontSize(12)
+          .fontColor('#A9A5CC')
+          .margin({ top: 2 })
+      }
+      .alignItems(HorizontalAlign.Start)
+      Blank()
+      if (this.streak > 0) {
+        Row() {
+          Text('🌙').fontSize(13)
+          Text(tr(`${this.streak} 晚连续`, `${this.streak}-night streak`))
+            .fontSize(11)
+            .fontColor('#A9A5CC')
+            .margin({ left: 4 })
+        }
+        .padding({ left: 12, right: 12, top: 7, bottom: 7 })
+        .borderRadius(20)
+        .backgroundColor('#14FFFFFF')
+      }
+    }
+    .width('100%')
+    .padding({ left: 20, right: 20, top: 14, bottom: 8 })
+  }
+
+  @Builder
+  private Card(content: () => void) {
+    Column() {
+      content()
+    }
+    .width('100%')
+    .padding(18)
+    .borderRadius(26)
+    .backgroundColor('#14FFFFFF')
+    .border({ width: 1, color: '#2EFFFFFF' })
+  }
+
+  @Builder
+  private Tonight() {
+    Column({ space: 14 }) {
+      Column({ space: 10 }) {
+        Image($r('app.media.moon')).width(96).height(96)
+        Text(this.bedtimeText)
+          .fontSize(62)
+          .fontWeight(FontWeight.Lighter)
+          .fontColor('#F5F3FF')
+        Text(tr('熄灯', 'LIGHTS OUT'))
+          .fontSize(11)
+          .letterSpacing(2)
+          .fontColor('#A9A5CC')
+        Text(this.countdownText)
+          .fontSize(14)
+          .fontColor('#F7E8C2')
+        Text(tr(
+          `睡眠窗口 ${this.bedtimeText} → ${pad2(this.wakeHour)}:${pad2(this.wakeMinute)}`,
+          `Sleep window ${this.bedtimeText} → ${pad2(this.wakeHour)}:${pad2(this.wakeMinute)}`
+        ))
+        .fontSize(11)
+        .fontColor('#6E6A93')
+      }
+      .width('100%')
+      .padding({ top: 22, bottom: 22 })
+      .borderRadius(30)
+      .backgroundColor('#14FFFFFF')
+      .border({ width: 1, color: '#2EFFFFFF' })
+
+      Row() {
+        Column() {
+          Text(tr('下一项', 'NEXT UP')).fontSize(10).letterSpacing(1).fontColor('#6E6A93')
+          Text(this.nextTitle).fontSize(17).fontColor('#F5F3FF').margin({ top: 3 })
+        }
+        .alignItems(HorizontalAlign.Start)
+        Blank()
+        Column() {
+          Text(this.nextTimeText).fontSize(16).fontColor('#F7E8C2')
+          Text(this.countdownText).fontSize(10).fontColor('#6E6A93')
+        }
+        .alignItems(HorizontalAlign.End)
+      }
+      .width('100%')
+      .padding(16)
+      .borderRadius(22)
+      .backgroundColor('#14FFFFFF')
+
+      Text(this.dateLabel).fontSize(12).fontColor('#6E6A93').width('100%')
+
+      ForEach(this.rows, (row: StepRow) => {
+        this.TimelineRow(row)
+      }, (row: StepRow) => row.key)
+
+      if (!this.ackedToday) {
+        Button(tr('我上床了', 'I’m in bed'))
+          .width('100%')
+          .height(52)
+          .borderRadius(26)
+          .backgroundColor('#8B7CF6')
+          .fontColor('#0B0A18')
+          .fontSize(17)
+          .fontWeight(FontWeight.Bold)
+          .onClick((): void => {
+            this.acknowledge();
+          })
+      } else {
+        Text(tr('晚安。明早见。', 'Good night. See you in the morning.'))
+          .width('100%')
+          .textAlign(TextAlign.Center)
+          .fontSize(14)
+          .fontColor('#69E6B1')
+          .padding(12)
+      }
+
+      Column({ space: 8 }) {
+        Row() {
+          Text(tr('借时额度', 'Snooze budget')).fontSize(14).fontColor('#F5F3FF')
+          Blank()
+          Text(tr(`今晚剩余 ${this.nightlyBudget - this.borrowedTonight} 分钟`,
+            `${this.nightlyBudget - this.borrowedTonight} min left`))
+            .fontSize(12)
+            .fontColor('#F7E8C2')
+        }
+        Row() {
+          Button(tr('借 5 分钟', 'Borrow 5 min'))
+            .backgroundColor('#22FFFFFF')
+            .fontColor('#F5F3FF')
+            .fontSize(13)
+            .height(38)
+            .borderRadius(19)
+            .onClick((): void => {
+              this.borrowFive();
+            })
+          Blank()
+          Text(this.reminderStatus).fontSize(11).fontColor('#6E6A93').maxLines(1)
+        }
+      }
+      .width('100%')
+      .padding(14)
+      .borderRadius(22)
+      .backgroundColor('#10FFFFFF')
+    }
+    .width('100%')
+  }
+
+  @Builder
+  private TimelineRow(row: StepRow) {
+    Row() {
+      Text(row.time).fontSize(11).fontColor('#6E6A93').width(52)
+      Column() {
+        Text(row.title)
+          .fontSize(14)
+          .fontColor(row.past ? '#6E6A93' : '#F5F3FF')
+        Text(row.body)
+          .fontSize(11)
+          .fontColor('#6E6A93')
+          .maxLines(2)
+          .margin({ top: 2 })
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      if (row.isNext) {
+        Text('●').fontSize(10).fontColor('#F7E8C2')
+      }
+    }
+    .width('100%')
+    .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+    .borderRadius(18)
+    .backgroundColor(row.isNext ? '#1FFFFFFF' : '#0EFFFFFF')
+  }
+
+  @Builder
+  private Ritual() {
+    Column({ space: 12 }) {
+      Text(tr('你的睡前仪式', 'Your wind-down ritual'))
+        .fontSize(28)
+        .fontColor('#F5F3FF')
+        .width('100%')
+      Text(tr('每一步都从熄灯时间倒推而来。', 'Every step is timed backwards from lights-out.'))
+        .fontSize(13)
+        .fontColor('#A9A5CC')
+        .width('100%')
+      ForEach(this.rows, (row: StepRow) => {
+        Column() {
+          Row() {
+            Text(row.time).fontSize(11).fontColor('#6E6A93').width(52)
+            Text(row.title).fontSize(15).fontColor('#F5F3FF').layoutWeight(1)
+            Text(tr('熄灯前', 'before bed')).fontSize(9).fontColor('#6E6A93')
+          }
+          .width('100%')
+          Text(row.body)
+            .fontSize(12)
+            .fontColor('#A9A5CC')
+            .margin({ top: 4, left: 52 })
+            .width('100%')
+        }
+        .width('100%')
+        .padding(14)
+        .borderRadius(20)
+        .backgroundColor('#12FFFFFF')
+      }, (row: StepRow) => row.key)
+    }
+    .width('100%')
+  }
+
+  @Builder
+  private SettingsPage() {
+    Column({ space: 12 }) {
+      Text(tr('设置', 'Settings')).fontSize(28).fontColor('#F5F3FF').width('100%')
+
+      Column({ space: 6 }) {
+        Text(tr('就寝时间', 'Bedtime')).fontSize(14).fontColor('#F5F3FF')
+        TimePicker({ selected: new Date(2024, 0, 1, this.bedtimeHour, this.bedtimeMinute) })
+          .useMilitaryTime(true)
+          .onChange((value: TimePickerResult): void => {
+            this.bedtimeHour = value.hour;
+            this.bedtimeMinute = value.minute;
+          })
+      }
+      .width('100%')
+      .padding(16)
+      .borderRadius(22)
+      .backgroundColor('#12FFFFFF')
+      .alignItems(HorizontalAlign.Start)
+
+      Column({ space: 6 }) {
+        Text(tr('起床时间', 'Wake-up time')).fontSize(14).fontColor('#F5F3FF')
+        TimePicker({ selected: new Date(2024, 0, 1, this.wakeHour, this.wakeMinute) })
+          .useMilitaryTime(true)
+          .onChange((value: TimePickerResult): void => {
+            this.wakeHour = value.hour;
+            this.wakeMinute = value.minute;
+          })
+      }
+      .width('100%')
+      .padding(16)
+      .borderRadius(22)
+      .backgroundColor('#12FFFFFF')
+      .alignItems(HorizontalAlign.Start)
+
+      Row() {
+        Text(tr('严格模式（闹钟级提醒）', 'Strict reminder (alarm channel)')).fontSize(14).fontColor('#F5F3FF')
+        Blank()
+        Toggle({ type: ToggleType.Switch, isOn: this.strictMode })
+          .onChange((isOn: boolean): void => {
+            this.strictMode = isOn;
+          })
+      }
+      .width('100%')
+      .padding(16)
+      .borderRadius(22)
+      .backgroundColor('#12FFFFFF')
+
+      Row() {
+        Text(tr('诊断日志（仅本地）', 'Diagnostics (local only)')).fontSize(14).fontColor('#F5F3FF')
+        Blank()
+        Toggle({ type: ToggleType.Switch, isOn: this.diagnosticsEnabled })
+          .onChange((isOn: boolean): void => {
+            this.diagnosticsEnabled = isOn;
+          })
+      }
+      .width('100%')
+      .padding(16)
+      .borderRadius(22)
+      .backgroundColor('#12FFFFFF')
+
+      Text(tr(`日志：${this.logPath}`, `Log: ${this.logPath}`))
+        .fontSize(10)
+        .fontColor('#6E6A93')
+        .width('100%')
+
+      Text(tr(
+        `通知：${this.notificationsEnabled ? '已开启' : '未开启'} · ${this.reminderStatus}`,
+        `Notifications: ${this.notificationsEnabled ? 'on' : 'off'} · ${this.reminderStatus}`
+      ))
+      .fontSize(11)
+      .fontColor('#A9A5CC')
+      .width('100%')
+
+      Button(tr('开启通知', 'Enable notifications'))
+        .width('100%')
+        .height(44)
+        .borderRadius(22)
+        .backgroundColor('#22FFFFFF')
+        .fontColor('#F5F3FF')
+        .onClick((): void => {
+          this.enableNotifications();
+        })
+
+      Button(tr('保存并重排提醒', 'Save & reschedule reminders'))
+        .width('100%')
+        .height(50)
+        .borderRadius(25)
+        .backgroundColor('#8B7CF6')
+        .fontColor('#0B0A18')
+        .fontSize(16)
+        .fontWeight(FontWeight.Bold)
+        .onClick((): void => {
+          this.saveSettings();
+        })
+
+      Text(tr(
+        '鸿蒙版为提醒版：系统代理提醒、闹钟级就寝提醒与应用内确认；使用感知与全屏锁屏接管在 HarmonyOS NEXT 上不可用。',
+        'The HarmonyOS edition is reminder-only: proxy reminders, an alarm-channel bedtime reminder and in-app confirmation. Usage awareness and lock-screen takeover are not available on HarmonyOS NEXT.'
+      ))
+      .fontSize(11)
+      .fontColor('#6E6A93')
+      .width('100%')
+      .margin({ top: 6 })
+    }
+    .width('100%')
+    .padding({ bottom: 20 })
+  }
+
+  @Builder
+  private BottomTabs() {
+    Row() {
+      this.TabItem(0, tr('今晚', 'Tonight'), '🌙')
+      this.TabItem(1, tr('仪式', 'Ritual'), '✦')
+      this.TabItem(2, tr('设置', 'Settings'), '⚙')
+    }
+    .width('100%')
+    .padding({ left: 18, right: 18, top: 8, bottom: 14 })
+  }
+
+  @Builder
+  private TabItem(index: number, label: string, icon: string) {
+    Row() {
+      Text(icon).fontSize(15).fontColor(this.tab === index ? '#F7E8C2' : '#6E6A93')
+      Text(label)
+        .fontSize(12)
+        .fontColor(this.tab === index ? '#F7E8C2' : '#6E6A93')
+        .margin({ left: 5 })
+    }
+    .layoutWeight(1)
+    .height(44)
+    .justifyContent(FlexAlign.Center)
+    .borderRadius(22)
+    .backgroundColor(this.tab === index ? '#1CFFFFFF' : '#00000000')
+    .onClick((): void => {
+      this.tab = index;
+    })
+  }
+
+  build() {
+    Stack() {
+      Column()
+        .width('100%')
+        .height('100%')
+        .linearGradient({
+          angle: 180,
+          colors: [['#0B0E1E', 0.0], ['#05060E', 0.55], ['#04040B', 1.0]]
+        })
+      Column() {
+        this.TopBar()
+        Scroll() {
+          Column({ space: 12 }) {
+            if (this.tab === 0) {
+              this.Tonight()
+            } else if (this.tab === 1) {
+              this.Ritual()
+            } else {
+              this.SettingsPage()
+            }
+          }
+          .width('100%')
+          .padding({ left: 20, right: 20, top: 6, bottom: 10 })
+        }
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
+        this.BottomTabs()
+      }
+      .width('100%')
+      .height('100%')
+    }
+    .width('100%')
+    .height('100%')
+  }
+}
