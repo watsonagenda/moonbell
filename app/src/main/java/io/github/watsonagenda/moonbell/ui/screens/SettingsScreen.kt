@@ -67,6 +67,7 @@ fun SettingsScreen(
     ui: MainUiState,
     onEditBedtime: (LocalTime) -> Unit,
     onEditWake: (LocalTime) -> Unit,
+    onMorningAnchorChange: (Boolean) -> Unit,
     onStrictChange: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
     onOpenUsage: () -> Unit,
@@ -131,6 +132,21 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_wake_time),
                         valueText = MoonbellFormat.time(context, ui.settings.wakeTime),
                         onClick = { picker = "wake" },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.settings_morning_anchor),
+                        subtitle = stringResource(R.string.settings_morning_anchor_desc),
+                        trailing = {
+                            Switch(
+                                checked = ui.settings.morningAnchorEnabled,
+                                onCheckedChange = onMorningAnchorChange,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                    checkedThumbColor = MoonCream,
+                                ),
+                            )
+                        },
                     )
                 }
             }

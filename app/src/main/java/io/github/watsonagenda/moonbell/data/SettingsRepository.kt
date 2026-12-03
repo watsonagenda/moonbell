@@ -30,6 +30,7 @@ data class UsageEvent(
 data class MoonbellSettings(
     val bedtime: LocalTime = LocalTime.of(21, 30),
     val wakeTime: LocalTime = LocalTime.of(6, 30),
+    val morningAnchorEnabled: Boolean = true,
     /** Protocol step keys the user has switched off. Everything else is on. */
     val disabledStepKeys: Set<String> = emptySet(),
     /** Per-step offset overrides in minutes relative to lights-out. */
@@ -76,6 +77,7 @@ class SettingsRepository(private val context: Context) {
         MoonbellSettings(
             bedtime = LocalTime.ofSecondOfDay(((prefs[KEY_BEDTIME_MINUTES] ?: DEFAULT_BEDTIME_MINUTES) * 60).toLong()),
             wakeTime = LocalTime.ofSecondOfDay(((prefs[KEY_WAKE_MINUTES] ?: DEFAULT_WAKE_MINUTES) * 60).toLong()),
+            morningAnchorEnabled = prefs[KEY_MORNING_ANCHOR] ?: true,
             disabledStepKeys = prefs[KEY_DISABLED_STEPS] ?: emptySet(),
             stepOffsets = parseOffsets(prefs[KEY_STEP_OFFSETS] ?: emptySet()),
             strictMode = prefs[KEY_STRICT_MODE] ?: true,
@@ -108,6 +110,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setWakeTime(value: LocalTime) {
         context.moonbellDataStore.edit { it[KEY_WAKE_MINUTES] = value.toSecondOfDay() / 60 }
+    }
+
+    suspend fun setMorningAnchorEnabled(enabled: Boolean) {
+        context.moonbellDataStore.edit { it[KEY_MORNING_ANCHOR] = enabled }
     }
 
     suspend fun setStrictMode(enabled: Boolean) {
@@ -299,6 +305,7 @@ class SettingsRepository(private val context: Context) {
     private companion object {
         val KEY_BEDTIME_MINUTES = intPreferencesKey("bedtime_minutes")
         val KEY_WAKE_MINUTES = intPreferencesKey("wake_minutes")
+        val KEY_MORNING_ANCHOR = booleanPreferencesKey("morning_anchor_enabled")
         val KEY_DISABLED_STEPS = stringSetPreferencesKey("disabled_steps")
         val KEY_STEP_OFFSETS = stringSetPreferencesKey("step_offsets")
         val KEY_STRICT_MODE = booleanPreferencesKey("strict_mode")

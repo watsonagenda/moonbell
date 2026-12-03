@@ -28,6 +28,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ACTION_STEP -> handleStep(context, app, settings, intent, now)
                     ACTION_ESCALATION -> handleEscalation(context, app, settings, intent, now)
+                    ACTION_MORNING -> handleMorning(context, settings, intent, now)
                 }
             } finally {
                 pending.finish()
@@ -111,6 +112,26 @@ class ReminderReceiver : BroadcastReceiver() {
         }
     }
 
+    private fun handleMorning(
+        context: Context,
+        settings: MoonbellSettings,
+        intent: Intent,
+        now: ZonedDateTime,
+    ) {
+        if (!settings.morningAnchorEnabled) return
+        val nightOf = intent.nightOf() ?: return
+        val wake = SleepPlanEngine.bedtimeInstant(nightOf, settings.wakeTime, now.zone)
+        val triggerAt = intent.getLongExtra(EXTRA_TRIGGER_AT_MS, 0L)
+        val stale = if (triggerAt > 0L) {
+            now.toInstant().toEpochMilli() > triggerAt + 3 * 60 * 60_000L
+        } else {
+            now.isAfter(wake.plusHours(3))
+        }
+        Diagnostics.log(context, "Reminder", "morning anchor night=$nightOf stale=$stale")
+        if (stale) return
+        MoonbellNotifications.showMorningAnchor(context)
+    }
+
     private fun foregroundWatchedAppLabel(context: Context, settings: MoonbellSettings): String? {
         if (settings.watchedPackages.isEmpty() || !UsageMonitor.hasUsageAccess(context)) return null
         val foreground = UsageMonitor.foregroundPackage(context, 12) ?: return null
@@ -129,6 +150,7 @@ class ReminderReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_STEP = "io.github.watsonagenda.moonbell.action.STEP"
         const val ACTION_ESCALATION = "io.github.watsonagenda.moonbell.action.ESCALATION"
+        const val ACTION_MORNING = "io.github.watsonagenda.moonbell.action.MORNING"
         const val EXTRA_STEP_KEY = "step_key"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_ESCALATION_INDEX = "escalation_index"

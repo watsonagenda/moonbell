@@ -31,9 +31,11 @@ object MoonbellNotifications {
     const val CHANNEL_WIND_DOWN = "wind_down"
     const val CHANNEL_BEDTIME = "bedtime"
     const val CHANNEL_USAGE = "usage_nudge"
+    const val CHANNEL_MORNING = "morning"
     const val ID_STEP = 400
     const val ID_USAGE = 450
     const val ID_BEDTIME = 500
+    const val ID_MORNING = 550
 
     fun ensureChannels(context: Context) {
         val strings = AppLanguage.wrap(context)
@@ -89,7 +91,35 @@ object MoonbellNotifications {
             enableVibration(true)
         }
 
-        manager.createNotificationChannels(listOf(windDown, bedtime, usage))
+        val morning = NotificationChannel(
+            CHANNEL_MORNING,
+            strings.getString(R.string.notification_channel_morning),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = strings.getString(R.string.notification_channel_morning_desc)
+            setSound(
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                    .build(),
+            )
+            enableVibration(true)
+        }
+
+        manager.createNotificationChannels(listOf(windDown, bedtime, usage, morning))
+    }
+
+    fun showMorningAnchor(context: Context) {
+        if (!canPost(context)) return
+        val strings = AppLanguage.wrap(context)
+        val text = strings.getString(R.string.morning_anchor_text)
+        val builder = base(context, CHANNEL_MORNING)
+            .setContentTitle(strings.getString(R.string.morning_anchor_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+        notifyCompat(context, ID_MORNING, builder.build())
     }
 
     fun showStep(context: Context, spec: RitualStepSpec) {

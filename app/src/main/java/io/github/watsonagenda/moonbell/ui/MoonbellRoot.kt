@@ -192,6 +192,7 @@ fun MoonbellRoot(
                             ui = ui,
                             onEditBedtime = { scope.launch { repo.setBedtime(it) } },
                             onEditWake = { scope.launch { repo.setWakeTime(it) } },
+                            onMorningAnchorChange = { scope.launch { repo.setMorningAnchorEnabled(it) } },
                             onStrictChange = { scope.launch { repo.setStrictMode(it) } },
                             onRequestNotifications = requestNotifications,
                             onOpenUsage = { showUsage = true },

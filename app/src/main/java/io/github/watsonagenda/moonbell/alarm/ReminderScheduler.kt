@@ -34,6 +34,7 @@ class ReminderScheduler(
         val now = ZonedDateTime.now()
         cancelWindow(now)
         scheduleNextUsageCheck(settings, now)
+        scheduleMorningAnchors(settings, now)
         val enabled = WindDownProtocol.enabledKeys(settings.disabledStepKeys)
         val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
         for (nightOffset in 0 until NIGHTS_AHEAD) {
@@ -117,6 +118,39 @@ class ReminderScheduler(
         pending.cancel()
     }
 
+    /**
+     * A fixed morning wake time anchors the circadian clock. The anchor is a gentle
+     * exact notification at wake time, not an alarm-clock alarm.
+     */
+    private fun scheduleMorningAnchors(settings: MoonbellSettings, now: ZonedDateTime) {
+        if (!settings.morningAnchorEnabled) return
+        val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
+        var scheduled = 0
+        for (nightOffset in 0 until NIGHTS_AHEAD) {
+            val nightOf = firstNight.plusDays(nightOffset.toLong())
+            val wake = SleepPlanEngine.bedtimeInstant(nightOf, settings.wakeTime, now.zone)
+            if (!wake.isAfter(now)) continue
+            val intent = Intent(appContext, ReminderReceiver::class.java).apply {
+                action = ReminderReceiver.ACTION_MORNING
+                putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+                putExtra(ReminderReceiver.EXTRA_TRIGGER_AT_MS, wake.toInstant().toEpochMilli())
+            }
+            val pi = PendingIntent.getBroadcast(
+                appContext,
+                morningRequestCode(nightOf),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            setExact(wake.toInstant().toEpochMilli(), pi)
+            scheduled++
+        }
+        Diagnostics.log(
+            appContext,
+            "Alarms",
+            "morning anchors scheduled=$scheduled wake=${settings.wakeTime}",
+        )
+    }
+
     fun scheduleEscalation(nightOf: LocalDate, index: Int, triggerAtMillis: Long) {
         val intent = Intent(appContext, ReminderReceiver::class.java).apply {
             action = ReminderReceiver.ACTION_ESCALATION
@@ -185,8 +219,19 @@ class ReminderScheduler(
                 pi.cancel()
             }
             cancelEscalations(nightOf)
+            val morning = PendingIntent.getBroadcast(
+                appContext,
+                morningRequestCode(nightOf),
+                Intent(appContext, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_MORNING),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            ) ?: continue
+            alarmManager.cancel(morning)
+            morning.cancel()
         }
     }
+
+    private fun morningRequestCode(nightOf: LocalDate): Int =
+        3_000_000 + (nightOf.toEpochDay() % 10_000).toInt()
 
     private fun stepRequestCode(nightOf: LocalDate, stepIndex: Int): Int =
         (nightOf.toEpochDay() % 10_000).toInt() * 100 + stepIndex

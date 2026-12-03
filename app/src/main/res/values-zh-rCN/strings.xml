@@ -227,4 +227,12 @@
     <string name="diagnostics_share">分享日志…</string>
     <string name="diagnostics_clear">清空日志</string>
     <string name="diagnostics_privacy">日志不会自动离开手机——只有你主动分享时才会。没有遥测、没有上传，App 也没有网络权限。</string>
+
+    <!-- v0.4：晨间光照锚点 -->
+    <string name="notification_channel_morning">晨间锚点</string>
+    <string name="notification_channel_morning_desc">起床时提醒你接触晨光</string>
+    <string name="morning_anchor_title">早上好 ☀️</string>
+    <string name="morning_anchor_text">起床时间到。拉开窗帘，让晨光进来——这是校准生物钟最有效的一步。</string>
+    <string name="settings_morning_anchor">晨间光照锚点</string>
+    <string name="settings_morning_anchor_desc">在起床时间提醒你接触晨光</string>
 </resources>

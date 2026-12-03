@@ -227,4 +227,12 @@
     <string name="diagnostics_share">Share log…</string>
     <string name="diagnostics_clear">Clear log</string>
     <string name="diagnostics_privacy">Logs never leave your phone unless you share them yourself. There is no telemetry, no upload, no network permission.</string>
+
+    <!-- v0.4: morning light anchor -->
+    <string name="notification_channel_morning">Morning anchor</string>
+    <string name="notification_channel_morning_desc">A gentle wake-time reminder to catch morning light</string>
+    <string name="morning_anchor_title">Good morning ☀️</string>
+    <string name="morning_anchor_text">Time to get up. Open the curtains — morning light is the strongest anchor for your body clock.</string>
+    <string name="settings_morning_anchor">Morning light anchor</string>
+    <string name="settings_morning_anchor_desc">Remind me at wake time to catch morning light</string>
 </resources>
