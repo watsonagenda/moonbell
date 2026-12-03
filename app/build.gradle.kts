@@ -1,16 +1,8 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-}
-
-val keystorePropertiesFile = rootProject.file("keystore.properties")
-val keystoreProperties = Properties().apply {
-    if (keystorePropertiesFile.exists()) {
-        keystorePropertiesFile.inputStream().use { load(it) }
-    }
 }
 
 android {
@@ -25,22 +17,10 @@ android {
         applicationId = "io.github.watsonagenda.moonbell"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    signingConfigs {
-        if (keystorePropertiesFile.exists()) {
-            create("release") {
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeType = keystoreProperties.getProperty("storeType", "PKCS12")
-            }
-        }
     }
 
     buildTypes {
@@ -50,10 +30,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // The release workflow writes keystore.properties from repository
-            // secrets. Local builds without it produce an unsigned APK so
-            // F-Droid and other distributors can sign it themselves.
-            signingConfig = signingConfigs.findByName("release")
+            // v0.1 ships debug-signed release artifacts; F-Droid re-signs on its own.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
@@ -92,6 +70,7 @@ dependencies {
     implementation(libs.androidx.documentfile)
     implementation(libs.haze)
     implementation(libs.haze.glass)
+    implementation(libs.play.services.wearable)
 
     testImplementation(libs.junit)
 

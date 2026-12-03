@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "moonbell"
 include(":app")
+include(":wear")

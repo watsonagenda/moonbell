@@ -1,0 +1,217 @@
+package io.github.watsonagenda.moonbell.wear
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+
+class WearMainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            MoonbellWearTheme {
+                WearHome()
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoonbellWearTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Color(0xFF8B7CF6),
+            onPrimary = Color(0xFF0B0A18),
+            background = Color(0xFF05060E),
+            onBackground = Color(0xFFF5F3FF),
+            surface = Color(0xFF111326),
+            onSurface = Color(0xFFF5F3FF),
+        ),
+        content = content,
+    )
+}
+
+@Composable
+private fun WearHome() {
+    val context = LocalContext.current
+    var state by remember { mutableStateOf(WearStateStore.load(context)) }
+    var status by remember { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        WearMessenger.requestState(context)
+        var ticks = 0
+        while (true) {
+            delay(5_000)
+            state = WearStateStore.load(context)
+            ticks += 1
+            // If the phone was asleep or the app had just started, ask again.
+            if (ticks % 12 == 0) WearMessenger.requestState(context)
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF0B0E1E), Color(0xFF05060E), Color(0xFF04040B)),
+                ),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = "晚钟",
+                fontSize = 11.sp,
+                letterSpacing = 2.sp,
+                color = Color(0xFFA9A5CC),
+            )
+            Spacer(Modifier.height(6.dp))
+
+            if (state.hasData) {
+                Text(
+                    text = state.bedtime.ifBlank { "--:--" },
+                    fontSize = 38.sp,
+                    fontWeight = FontWeight.Light,
+                    color = Color(0xFFF5F3FF),
+                )
+                Text(
+                    text = countdownText(state),
+                    fontSize = 12.sp,
+                    color = Color(0xFFF7E8C2),
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "下一项",
+                    fontSize = 9.sp,
+                    letterSpacing = 1.sp,
+                    color = Color(0xFF6E6A93),
+                )
+                Text(
+                    text = state.nextTitle.ifBlank { "准备上床" },
+                    fontSize = 14.sp,
+                    color = Color(0xFFF5F3FF),
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                )
+                if (state.nextTime.isNotBlank()) {
+                    Text(
+                        text = state.nextTime,
+                        fontSize = 11.sp,
+                        color = Color(0xFF6E6A93),
+                    )
+                }
+            } else {
+                Text(
+                    text = "同步中",
+                    fontSize = 22.sp,
+                    color = Color(0xFFF5F3FF),
+                )
+                Text(
+                    text = "打开手机上的晚钟",
+                    fontSize = 12.sp,
+                    color = Color(0xFFA9A5CC),
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            if (state.acked) {
+                Text(
+                    text = if (state.streak > 0) "已确认上床 · ${state.streak} 晚连续" else "已确认上床 · 晚安",
+                    fontSize = 12.sp,
+                    color = Color(0xFF69E6B1),
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                Button(
+                    onClick = {
+                        if (sending) return@Button
+                        sending = true
+                        status = "发送中…"
+                        WearMessenger.confirmInBed(context) { sent ->
+                            sending = false
+                            status = if (sent > 0) "已告诉手机：我在床上" else "未连接手机"
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth(0.8f)
+                        .height(44.dp),
+                    enabled = !sending,
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF8B7CF6),
+                        contentColor = Color(0xFF0B0A18),
+                    ),
+                ) {
+                    Text(
+                        text = if (sending) "发送中…" else "我上床了",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            if (status.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = status,
+                    fontSize = 9.sp,
+                    color = Color(0xFF6E6A93),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+private fun countdownText(state: WearState): String {
+    if (state.acked) return "今晚已确认"
+    if (state.bedtimeEpochMs <= 0L) return ""
+    val minutes = ((state.bedtimeEpochMs - System.currentTimeMillis()) / 60_000L).toInt()
+    return when {
+        minutes > 60 -> "距离熄灯 ${minutes / 60} 小时 ${minutes % 60} 分"
+        minutes > 0 -> "距离熄灯 $minutes 分钟"
+        else -> "已过熄灯 ${-minutes} 分钟"
+    }
+}

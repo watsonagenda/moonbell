@@ -244,4 +244,5 @@
     <string name="notification_channel_live_desc">Silent wind-down card on supported lock screens and islands</string>
     <string name="settings_live_card">Live card</string>
     <string name="settings_live_card_desc">Let the system promote the wind-down card (Android 16+)</string>
+    <string name="wear_prepare_bed">Get into bed</string>
 </resources>

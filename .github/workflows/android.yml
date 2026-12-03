@@ -29,8 +29,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Assemble debug APK
-        run: ./gradlew --no-daemon :app:assembleDebug
+      - name: Assemble debug APKs
+        run: ./gradlew --no-daemon :app:assembleDebug :wear:assembleDebug
+
+      - name: Verify the phone APK has no internet permission
+        run: |
+          set -e
+          MERGED=$(find app/build/intermediates -path '*merged*' -name AndroidManifest.xml | head -n 1)
+          echo "merged manifest: ${MERGED:-not found}"
+          if [ -n "$MERGED" ] && grep -q "android.permission.INTERNET" "$MERGED"; then
+            echo "::error::The phone APK must never request INTERNET."
+            exit 1
+          fi
 
       - name: Run unit tests
         run: ./gradlew --no-daemon :app:testDebugUnitTest
@@ -41,6 +51,14 @@ jobs:
         with:
           name: moonbell-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
+
+      - name: Upload Wear OS debug APK
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: moonbell-wear-debug-apk
+          path: wear/build/outputs/apk/debug/*.apk
           if-no-files-found: warn
 
       - name: Upload unit test reports
