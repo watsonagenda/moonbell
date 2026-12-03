@@ -27,7 +27,14 @@ object OemGuidance {
             name.contains("honor") -> "HONOR"
             name.contains("huawei") -> "Huawei"
             name.contains("samsung") -> "Samsung"
-            else -> Build.MANUFACTURER.ifBlank { "Android" }
+            else -> {
+                val manufacturer = Build.MANUFACTURER
+                if (manufacturer.isBlank() || manufacturer.equals("unknown", ignoreCase = true)) {
+                    "Android"
+                } else {
+                    manufacturer
+                }
+            }
         }
     }
 
