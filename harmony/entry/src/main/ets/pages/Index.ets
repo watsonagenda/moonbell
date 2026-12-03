@@ -239,18 +239,6 @@ struct Index {
   }
 
   @Builder
-  private Card(content: () => void) {
-    Column() {
-      content()
-    }
-    .width('100%')
-    .padding(18)
-    .borderRadius(26)
-    .backgroundColor('#14FFFFFF')
-    .border({ width: 1, color: '#2EFFFFFF' })
-  }
-
-  @Builder
   private Tonight() {
     Column({ space: 14 }) {
       Column({ space: 10 }) {
