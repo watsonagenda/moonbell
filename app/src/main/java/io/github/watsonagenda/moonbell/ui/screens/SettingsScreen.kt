@@ -91,6 +91,7 @@ fun SettingsScreen(
     val exactAlarmsOk = remember(refresh) { Permissions.canScheduleExactAlarms(context) }
     val batteryOk = remember(refresh) { Permissions.batteryOptimizationIgnored(context) }
     val fullScreenOk = remember(refresh) { Permissions.canUseFullScreenIntent(context) }
+    val promotedOk = remember(refresh) { Permissions.canPostPromotedNotifications(context) }
     val version = remember { versionName(context) }
     val diagnosticsEnabled = remember(refresh) { Diagnostics.isEnabled(context) }
     val diagnosticsLocation = remember(refresh) { Diagnostics.locationLabel(context) }
@@ -226,6 +227,15 @@ fun SettingsScreen(
                         granted = fullScreenOk,
                         onClick = { Permissions.openFullScreenIntentSettings(context) },
                     )
+                    if (android.os.Build.VERSION.SDK_INT >= 36) {
+                        DividerLine()
+                        PermissionRow(
+                            title = stringResource(R.string.settings_live_card),
+                            subtitle = stringResource(R.string.settings_live_card_desc),
+                            granted = promotedOk,
+                            onClick = { Permissions.openPromotedNotificationSettings(context) },
+                        )
+                    }
                 }
             }
         }

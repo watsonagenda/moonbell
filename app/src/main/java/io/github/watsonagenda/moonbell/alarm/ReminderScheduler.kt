@@ -35,6 +35,7 @@ class ReminderScheduler(
         cancelWindow(now)
         scheduleNextUsageCheck(settings, now)
         scheduleMorningAnchors(settings, now)
+        scheduleCapsuleStarts(settings, now)
         val enabled = WindDownProtocol.enabledKeys(settings.disabledStepKeys)
         val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
         for (nightOffset in 0 until NIGHTS_AHEAD) {
@@ -122,6 +123,29 @@ class ReminderScheduler(
      * A fixed morning wake time anchors the circadian clock. The anchor is a gentle
      * exact notification at wake time, not an alarm-clock alarm.
      */
+    /** The capsule must appear even if the dim-lights step is disabled or moved. */
+    private fun scheduleCapsuleStarts(settings: MoonbellSettings, now: ZonedDateTime) {
+        val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
+        for (nightOffset in 0 until NIGHTS_AHEAD) {
+            val nightOf = firstNight.plusDays(nightOffset.toLong())
+            val bedtime = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
+            val start = bedtime.minusMinutes(CAPSULE_LEAD_MINUTES)
+            if (!start.isAfter(now)) continue
+            val intent = Intent(appContext, ReminderReceiver::class.java).apply {
+                action = ReminderReceiver.ACTION_CAPSULE_START
+                putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+                putExtra(ReminderReceiver.EXTRA_TRIGGER_AT_MS, start.toInstant().toEpochMilli())
+            }
+            val pi = PendingIntent.getBroadcast(
+                appContext,
+                capsuleRequestCode(nightOf),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            setExact(start.toInstant().toEpochMilli(), pi)
+        }
+    }
+
     private fun scheduleMorningAnchors(settings: MoonbellSettings, now: ZonedDateTime) {
         if (!settings.morningAnchorEnabled) return
         val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
@@ -227,8 +251,19 @@ class ReminderScheduler(
             ) ?: continue
             alarmManager.cancel(morning)
             morning.cancel()
+            val capsule = PendingIntent.getBroadcast(
+                appContext,
+                capsuleRequestCode(nightOf),
+                Intent(appContext, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_CAPSULE_START),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            ) ?: continue
+            alarmManager.cancel(capsule)
+            capsule.cancel()
         }
     }
+
+    private fun capsuleRequestCode(nightOf: LocalDate): Int =
+        3_100_000 + (nightOf.toEpochDay() % 10_000).toInt()
 
     private fun morningRequestCode(nightOf: LocalDate): Int =
         3_000_000 + (nightOf.toEpochDay() % 10_000).toInt()
@@ -243,5 +278,6 @@ class ReminderScheduler(
         const val NIGHTS_AHEAD = 7
         const val MAX_STEPS = 24
         const val USAGE_CHECK_REQUEST_CODE = 2_000_001
+        const val CAPSULE_LEAD_MINUTES = 120L
     }
 }

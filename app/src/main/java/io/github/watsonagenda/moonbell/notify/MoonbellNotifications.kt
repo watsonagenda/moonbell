@@ -13,11 +13,13 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.IconCompat
 import io.github.watsonagenda.moonbell.BedtimeActivity
 import io.github.watsonagenda.moonbell.BorrowActivity
 import io.github.watsonagenda.moonbell.MainActivity
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.AppLanguage
+import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.RitualStepSpec
@@ -32,6 +34,7 @@ object MoonbellNotifications {
     const val CHANNEL_BEDTIME = "bedtime"
     const val CHANNEL_USAGE = "usage_nudge"
     const val CHANNEL_MORNING = "morning"
+    const val CHANNEL_WIND_DOWN_LIVE = "wind_down_live"
     const val ID_STEP = 400
     const val ID_USAGE = 450
     const val ID_BEDTIME = 500
@@ -107,7 +110,18 @@ object MoonbellNotifications {
             enableVibration(true)
         }
 
-        manager.createNotificationChannels(listOf(windDown, bedtime, usage, morning))
+        val live = NotificationChannel(
+            CHANNEL_WIND_DOWN_LIVE,
+            strings.getString(R.string.notification_channel_live),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = strings.getString(R.string.notification_channel_live_desc)
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        }
+
+        manager.createNotificationChannels(listOf(windDown, bedtime, usage, morning, live))
     }
 
     fun showMorningAnchor(context: Context) {
@@ -124,15 +138,19 @@ object MoonbellNotifications {
     }
 
     /**
-     * Ongoing "wind-down in progress" capsule. HyperOS / OriginOS / ColorOS surface
-     * ongoing notifications in their island/capsule areas; bands mirror it too.
-     * Counts down to lights-out with a chronometer.
+     * Ongoing "wind-down in progress" capsule. Implemented as an Android 16 Live
+     * Update (ProgressStyle + promotion request) so ColorOS 16, MagicOS 10 and
+     * community-reported HyperOS 3.1+ can surface it in their island/capsule; it
+     * remains a silent ongoing notification everywhere else and mirrors to bands.
      */
     fun showWindDownStatus(
         context: Context,
         bedtimeMillis: Long,
+        nightOf: LocalDate,
         minutesToBedtime: Long,
         nextStepTitle: String?,
+        progressPercent: Int,
+        points: List<Int>,
     ) {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)
@@ -142,18 +160,51 @@ object MoonbellNotifications {
         } else {
             strings.getString(R.string.capsule_text_no_next, duration)
         }
-        val builder = base(context, CHANNEL_WIND_DOWN)
+        val style = NotificationCompat.ProgressStyle()
+            .setStyledByProgress(false)
+            .setProgress(progressPercent.coerceIn(0, 100))
+            .setProgressTrackerIcon(
+                IconCompat.createWithResource(context, R.drawable.ic_notification),
+            )
+        if (points.isNotEmpty()) {
+            style.setProgressPoints(
+                points.map { NotificationCompat.ProgressStyle.Point(it.coerceIn(1, 100)) },
+            )
+        }
+        val builder = NotificationCompat.Builder(context, CHANNEL_WIND_DOWN_LIVE)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(strings.getString(R.string.capsule_title))
             .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setStyle(style)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setContentIntent(openAppIntent(context))
             .setWhen(bedtimeMillis)
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
-            .setShowWhen(true)
+            .addAction(
+                NotificationCompat.Action(
+                    0,
+                    strings.getString(R.string.notif_action_im_in_bed),
+                    ackIntent(strings, nightOf),
+                ),
+            )
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val canPromote = Build.VERSION.SDK_INT >= 36 &&
+            manager.canPostPromotedNotifications()
+        if (canPromote) {
+            builder.setRequestPromotedOngoing(true)
+        }
         notifyCompat(context, ID_CAPSULE, builder.build())
+        Diagnostics.log(
+            context,
+            "Live",
+            "capsule sdk=${Build.VERSION.SDK_INT} canPromote=$canPromote " +
+                "progress=$progressPercent points=${points.size}",
+        )
     }
 
     fun cancelWindDownStatus(context: Context) {

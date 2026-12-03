@@ -64,6 +64,7 @@ class MoonbellApp : Application() {
                     "usageEnabled=${settings.usageNudgesEnabled} interval=${settings.usageIntervalMinutes} " +
                     "watched=${settings.watchedPackages.size} nightlyBudget=${settings.nightlyBorrowMinutes}",
             )
+            Diagnostics.logCapabilities(this@MoonbellApp)
             container.settingsRepository.settings.collect { settings ->
                 container.reminderScheduler.rescheduleAll(settings)
             }

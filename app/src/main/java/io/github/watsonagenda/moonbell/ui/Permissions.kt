@@ -48,6 +48,26 @@ object Permissions {
     fun usageAccessGranted(context: Context): Boolean =
         io.github.watsonagenda.moonbell.data.UsageMonitor.hasUsageAccess(context)
 
+    fun canPostPromotedNotifications(context: Context): Boolean =
+        if (Build.VERSION.SDK_INT >= 36) {
+            context.getSystemService(NotificationManager::class.java).canPostPromotedNotifications()
+        } else {
+            false
+        }
+
+    fun openPromotedNotificationSettings(context: Context) {
+        if (Build.VERSION.SDK_INT >= 36) {
+            start(
+                context,
+                Intent(Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS).apply {
+                    data = Uri.parse("package:${context.packageName}")
+                },
+            )
+        } else {
+            openNotificationSettings(context)
+        }
+    }
+
     fun openNotificationSettings(context: Context) {
         start(context, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
             putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)

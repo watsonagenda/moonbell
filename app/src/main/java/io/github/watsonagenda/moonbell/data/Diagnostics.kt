@@ -1,8 +1,12 @@
 package io.github.watsonagenda.moonbell.data
 
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import java.io.File
@@ -59,6 +63,33 @@ object Diagnostics {
 
     fun logError(context: Context, tag: String, throwable: Throwable) {
         log(context, tag, "ERROR ${throwable.javaClass.simpleName}: ${throwable.message}")
+    }
+
+    /** Local-only capability snapshot: explains why an island/live card may not show. */
+    fun logCapabilities(context: Context) {
+        if (!isEnabled(context)) return
+        val promoted = runCatching {
+            Build.VERSION.SDK_INT >= 36 &&
+                context.getSystemService(NotificationManager::class.java)
+                    .canPostPromotedNotifications()
+        }.getOrDefault(false)
+        val focusProtocol = runCatching {
+            Settings.System.getInt(context.contentResolver, "notification_focus_protocol", 0)
+        }.getOrDefault(0)
+        val canShowFocus = runCatching {
+            context.contentResolver.call(
+                Uri.parse("content://miui.statusbar.notification.public"),
+                "canShowFocus",
+                null,
+                Bundle().apply { putString("package", context.packageName) },
+            )?.getBoolean("canShowFocus", false) == true
+        }.getOrDefault(false)
+        log(
+            context,
+            "Capabilities",
+            "sdk=${Build.VERSION.SDK_INT} manufacturer=${Build.MANUFACTURER} model=${Build.MODEL} " +
+                "promoted=$promoted focusProtocol=$focusProtocol canShowFocus=$canShowFocus",
+        )
     }
 
     fun snapshot(context: Context): String = runCatching { readAll(context) }.getOrDefault("")

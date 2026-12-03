@@ -9,6 +9,7 @@ import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.Escalation
+import io.github.watsonagenda.moonbell.domain.NightPlan
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
@@ -31,6 +32,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     ACTION_STEP -> handleStep(context, app, settings, intent, now)
                     ACTION_ESCALATION -> handleEscalation(context, app, settings, intent, now)
                     ACTION_MORNING -> handleMorning(context, settings, intent, now)
+                    ACTION_CAPSULE_START -> handleCapsuleStart(context, settings, intent, now)
                 }
             } finally {
                 pending.finish()
@@ -90,11 +92,15 @@ class ReminderReceiver : BroadcastReceiver() {
                 val nextTitle = plan.nextStep(now)?.let {
                     AppLanguage.wrap(context).getString(it.spec.titleRes)
                 }
+                val (progress, points) = capsuleProgress(now, bedtime, plan)
                 MoonbellNotifications.showWindDownStatus(
                     context,
                     bedtime.toInstant().toEpochMilli(),
+                    nightOf,
                     minutesToBedtime,
                     nextTitle,
+                    progress,
+                    points,
                 )
             }
         }
@@ -136,6 +142,41 @@ class ReminderReceiver : BroadcastReceiver() {
         }
     }
 
+    private fun handleCapsuleStart(
+        context: Context,
+        settings: MoonbellSettings,
+        intent: Intent,
+        now: ZonedDateTime,
+    ) {
+        val nightOf = intent.nightOf() ?: return
+        if (settings.isAckedFor(nightOf)) return
+        val bedtime = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
+        if (now.isAfter(bedtime)) return
+        val plan = SleepPlanEngine.planFor(
+            nightOf = nightOf,
+            bedtime = settings.bedtime,
+            zone = now.zone,
+            specs = WindDownProtocol.steps,
+            enabledKeys = WindDownProtocol.enabledKeys(settings.disabledStepKeys),
+            offsetOverrides = settings.stepOffsets,
+        )
+        val minutes = ChronoUnit.MINUTES.between(now, bedtime).coerceAtLeast(0)
+        val nextTitle = plan.nextStep(now)?.let {
+            AppLanguage.wrap(context).getString(it.spec.titleRes)
+        }
+        val (progress, points) = capsuleProgress(now, bedtime, plan)
+        MoonbellNotifications.showWindDownStatus(
+            context,
+            bedtime.toInstant().toEpochMilli(),
+            nightOf,
+            minutes,
+            nextTitle,
+            progress,
+            points,
+        )
+        Diagnostics.log(context, "Reminder", "capsule start night=$nightOf minutes=$minutes")
+    }
+
     private fun handleMorning(
         context: Context,
         settings: MoonbellSettings,
@@ -154,6 +195,22 @@ class ReminderReceiver : BroadcastReceiver() {
         Diagnostics.log(context, "Reminder", "morning anchor night=$nightOf stale=$stale")
         if (stale) return
         MoonbellNotifications.showMorningAnchor(context)
+    }
+
+    private fun capsuleProgress(
+        now: ZonedDateTime,
+        bedtime: ZonedDateTime,
+        plan: NightPlan,
+    ): Pair<Int, List<Int>> {
+        val start = bedtime.minusMinutes(120)
+        val total = ChronoUnit.MINUTES.between(start, bedtime).coerceAtLeast(1)
+        val elapsed = ChronoUnit.MINUTES.between(start, now).coerceIn(0, total)
+        val percent = (elapsed * 100 / total).toInt()
+        val points = plan.steps.map { step ->
+            val minutes = ChronoUnit.MINUTES.between(start, step.at).coerceIn(0, total)
+            (minutes * 100 / total).toInt()
+        }
+        return percent to points
     }
 
     private fun foregroundWatchedAppLabel(context: Context, settings: MoonbellSettings): String? {
@@ -175,6 +232,7 @@ class ReminderReceiver : BroadcastReceiver() {
         const val ACTION_STEP = "io.github.watsonagenda.moonbell.action.STEP"
         const val ACTION_ESCALATION = "io.github.watsonagenda.moonbell.action.ESCALATION"
         const val ACTION_MORNING = "io.github.watsonagenda.moonbell.action.MORNING"
+        const val ACTION_CAPSULE_START = "io.github.watsonagenda.moonbell.action.CAPSULE_START"
         const val EXTRA_STEP_KEY = "step_key"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_ESCALATION_INDEX = "escalation_index"

@@ -240,4 +240,8 @@
     <string name="capsule_title">睡前仪式进行中</string>
     <string name="capsule_text">距离熄灯 %1$s · 下一项：%2$s</string>
     <string name="capsule_text_no_next">距离熄灯 %1$s</string>
+    <string name="notification_channel_live">实时活动卡片</string>
+    <string name="notification_channel_live_desc">在支持的锁屏与灵动岛上显示静默的仪式进度卡</string>
+    <string name="settings_live_card">实时活动卡片</string>
+    <string name="settings_live_card_desc">允许系统把睡前仪式升级为实时活动（Android 16+）</string>
 </resources>
