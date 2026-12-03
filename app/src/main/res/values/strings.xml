@@ -235,4 +235,9 @@
     <string name="morning_anchor_text">Time to get up. Open the curtains — morning light is the strongest anchor for your body clock.</string>
     <string name="settings_morning_anchor">Morning light anchor</string>
     <string name="settings_morning_anchor_desc">Remind me at wake time to catch morning light</string>
+
+    <!-- v0.4: ongoing wind-down capsule -->
+    <string name="capsule_title">Wind-down in progress</string>
+    <string name="capsule_text">%1$s to lights-out · Next: %2$s</string>
+    <string name="capsule_text_no_next">%1$s to lights-out</string>
 </resources>

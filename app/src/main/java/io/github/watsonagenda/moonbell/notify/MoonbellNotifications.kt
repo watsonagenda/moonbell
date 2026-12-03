@@ -36,6 +36,7 @@ object MoonbellNotifications {
     const val ID_USAGE = 450
     const val ID_BEDTIME = 500
     const val ID_MORNING = 550
+    const val ID_CAPSULE = 420
 
     fun ensureChannels(context: Context) {
         val strings = AppLanguage.wrap(context)
@@ -120,6 +121,53 @@ object MoonbellNotifications {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
         notifyCompat(context, ID_MORNING, builder.build())
+    }
+
+    /**
+     * Ongoing "wind-down in progress" capsule. HyperOS / OriginOS / ColorOS surface
+     * ongoing notifications in their island/capsule areas; bands mirror it too.
+     * Counts down to lights-out with a chronometer.
+     */
+    fun showWindDownStatus(
+        context: Context,
+        bedtimeMillis: Long,
+        minutesToBedtime: Long,
+        nextStepTitle: String?,
+    ) {
+        if (!canPost(context)) return
+        val strings = AppLanguage.wrap(context)
+        val duration = durationText(strings, minutesToBedtime)
+        val text = if (nextStepTitle != null) {
+            strings.getString(R.string.capsule_text, duration, nextStepTitle)
+        } else {
+            strings.getString(R.string.capsule_text_no_next, duration)
+        }
+        val builder = base(context, CHANNEL_WIND_DOWN)
+            .setContentTitle(strings.getString(R.string.capsule_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setWhen(bedtimeMillis)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setShowWhen(true)
+        notifyCompat(context, ID_CAPSULE, builder.build())
+    }
+
+    fun cancelWindDownStatus(context: Context) {
+        NotificationManagerCompat.from(context).cancel(ID_CAPSULE)
+    }
+
+    private fun durationText(context: Context, minutes: Long): String {
+        val hours = minutes / 60
+        val rest = minutes % 60
+        return if (hours > 0) {
+            context.getString(R.string.home_duration_hm, hours.toInt(), rest.toInt())
+        } else {
+            context.getString(R.string.home_duration_m, rest.toInt())
+        }
     }
 
     fun showStep(context: Context, spec: RitualStepSpec) {
@@ -288,6 +336,7 @@ object MoonbellNotifications {
         manager.cancel(ID_STEP)
         manager.cancel(ID_USAGE)
         manager.cancel(ID_BEDTIME)
+        manager.cancel(ID_CAPSULE)
     }
 
     private fun base(context: Context, channel: String): NotificationCompat.Builder =

@@ -235,4 +235,9 @@
     <string name="morning_anchor_text">起床时间到。拉开窗帘，让晨光进来——这是校准生物钟最有效的一步。</string>
     <string name="settings_morning_anchor">晨间光照锚点</string>
     <string name="settings_morning_anchor_desc">在起床时间提醒你接触晨光</string>
+
+    <!-- v0.4：常驻睡前仪式胶囊 -->
+    <string name="capsule_title">睡前仪式进行中</string>
+    <string name="capsule_text">距离熄灯 %1$s · 下一项：%2$s</string>
+    <string name="capsule_text_no_next">距离熄灯 %1$s</string>
 </resources>

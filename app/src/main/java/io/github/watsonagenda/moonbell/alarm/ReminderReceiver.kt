@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import io.github.watsonagenda.moonbell.MoonbellApp
+import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.data.Diagnostics
@@ -13,6 +14,7 @@ import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import java.time.LocalDate
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.launch
 
 class ReminderReceiver : BroadcastReceiver() {
@@ -63,7 +65,10 @@ class ReminderReceiver : BroadcastReceiver() {
         )
         if (stale) return
 
+        val minutesToBedtime = ChronoUnit.MINUTES.between(now, bedtime).coerceAtLeast(0)
+
         if (spec.key == "lights_out") {
+            MoonbellNotifications.cancelWindDownStatus(context)
             MoonbellNotifications.showBedtime(context, settings, nightOf)
             val firstEscalation = now.plusMinutes(Escalation.offsetsMinutes.first().toLong())
             app.container.reminderScheduler.scheduleEscalation(
@@ -73,6 +78,25 @@ class ReminderReceiver : BroadcastReceiver() {
             )
         } else {
             MoonbellNotifications.showStep(context, spec)
+            if (minutesToBedtime in 0..120) {
+                val plan = SleepPlanEngine.planFor(
+                    nightOf = nightOf,
+                    bedtime = settings.bedtime,
+                    zone = now.zone,
+                    specs = WindDownProtocol.steps,
+                    enabledKeys = WindDownProtocol.enabledKeys(settings.disabledStepKeys),
+                    offsetOverrides = settings.stepOffsets,
+                )
+                val nextTitle = plan.nextStep(now)?.let {
+                    AppLanguage.wrap(context).getString(it.spec.titleRes)
+                }
+                MoonbellNotifications.showWindDownStatus(
+                    context,
+                    bedtime.toInstant().toEpochMilli(),
+                    minutesToBedtime,
+                    nextTitle,
+                )
+            }
         }
     }
 
