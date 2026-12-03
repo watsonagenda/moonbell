@@ -49,14 +49,22 @@ jobs:
           api-level: 34
           target: android-wear
           arch: x86_64
+          profile: wearos_small_round
           disable-animations: true
           script: |
             adb install -r wear/build/outputs/apk/debug/wear-debug.apk
-            adb shell am start -W -n io.github.watsonagenda.moonbell/io.github.watsonagenda.moonbell.wear.WearMainActivity
-            sleep 8
+            adb shell settings put secure user_setup_complete 1 || true
+            adb shell settings put global device_provisioned 1 || true
+            adb shell pm list packages | grep moonbell || true
+            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p io.github.watsonagenda.moonbell || true
+            sleep 20
+            adb shell dumpsys activity activities | grep -i moonbell || true
             adb exec-out screencap -p > wear-home.png
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > wear-ui.xml || true
+            if ! grep -qE '晚钟|同步中|我上床了|Moonbell' wear-ui.xml; then
+              echo "::warning::Moonbell UI text not found in uiautomator dump"
+            fi
 
       - name: Upload Wear screenshot
         if: always()
