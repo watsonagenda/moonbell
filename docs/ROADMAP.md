@@ -138,22 +138,22 @@ next step, and one large confirm button; once confirmed it reads "已确认上�
 The user preferred one repository and one releases page, so the native edition lives in
 `harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
 
-**Status:** 0.1.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
-published as an **unsigned** HAP in the `harmony-v0.1.0-alpha1` preview release. Debug HAP
+**Status:** 0.2.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
+published as an **unsigned** HAP in the `harmony-v0.2.0-alpha1` preview release. Debug HAP
 signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
 AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buildable artifact and signing/device testing wait.
 
 Implemented in the alpha: 12-step proxy reminders (agent-powered reminders), an
 alarm-channel bedtime reminder (up to 30 min ring, snooze/close actions), in-app
-"I'm in bed" confirmation with streak, nightly snooze ledger, local-only diagnostics log,
-Simplified Chinese + English.
+"I'm in bed" confirmation with streak, nightly + weekly snooze ledger with a weekly recap,
+local-only diagnostics with system-share export/clear, Simplified Chinese + English.
 
 Deliberately absent on HarmonyOS NEXT: usage awareness / app-aware escalation (no public
 third-party API) and full-screen lock-screen takeover (reserved API).
 
-Remaining (deferred until a HarmonyOS device is available): device testing, weekly ledger,
-diagnostics export/share, Huawei signing, optional AppGallery listing, and — only after an
-entitlement — a Live View (实况窗) wind-down capsule. HarmonyOS 4.x continues to run the
+Remaining (deferred until a HarmonyOS device is available): device testing, Huawei signing,
+optional AppGallery listing, and — only after an entitlement — a Live View (实况窗) wind-down
+capsule. HarmonyOS 4.x continues to run the
 Android APK.
 
 ## v1.0 — Stable & distributable

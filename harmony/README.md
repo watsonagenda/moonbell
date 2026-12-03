@@ -6,11 +6,12 @@ Android APKs, so no Kotlin code is reused.
 
 ## Status
 
-- **v0.1.0 alpha**: staged wind-down reminders, alarm-channel bedtime reminder with
-  snooze/close actions, in-app “I’m in bed” confirmation with streaks, a nightly snooze
-  ledger, local-only diagnostics, Simplified Chinese + English.
+- **v0.2.0 alpha**: staged wind-down reminders, alarm-channel bedtime reminder with
+  snooze/close actions, in-app “I’m in bed” confirmation with streaks, nightly + weekly
+  snooze ledger with a weekly recap, local-only diagnostics with system-share export/clear,
+  Simplified Chinese + English.
 - **Builds in GitHub Actions** (`.github/workflows/harmony.yml`, unsigned HAP artifact;
-  see the `harmony-v0.1.0-alpha1` preview release). Huawei signing is required before
+  see the `harmony-v0.2.0-alpha1` preview release). Huawei signing is required before
   installing on a device; signing and device testing are deferred until a HarmonyOS device is available.
 - **Not available on HarmonyOS**: usage awareness / app-aware escalation (system-only
   APIs) and full-screen lock-screen takeover (reserved API). The Android edition keeps
