@@ -90,7 +90,7 @@
 
 **Wear OS 手表（可选）：** 在手表上安装 `moonbell-wear-v0.5.0.apk`，手机端 APK 保持安装。两者使用同一包名与签名，Wear Data Layer 才能配对。手表需开启开发者选项，通过 ADB（蓝牙或 Wi-Fi 调试）侧载。表端只通过已配对的附近连接与手机通信，不会打开网络套接字。仅支持带 Google Play 服务的全球版 Wear OS 手表。
 
-当前 APK 使用 debug 签名（1.0 之前的常见做法）；F-Droid 会用其自己的密钥重新签名。
+从 v0.5.0 起，Release APK 使用晚钟的稳定发布密钥（`CN=Moonbell`）签名，手机与手表 APK 共用同一签名（CI 会校验）。如果你装过 v0.4.0 或更早的 debug 签名版本，需要先卸载一次——Android 不接受签名变更——再安装 v0.5.0；之后的版本可以原地升级。F-Droid 会用其自己的密钥重新签名。
 
 **鸿蒙：** APK 可以在 HarmonyOS 4.x 及更早（安卓内核）设备上运行；HarmonyOS 5/6/7（NEXT）无法安装 APK，所以同一仓库新增了原生 ArkTS/ArkUI 版（[`harmony/`](harmony/README.md)）。目前是实验性的 0.1.0 alpha（提醒版）：GitHub Actions 已能编译，并在 [HarmonyOS 预览 Release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.1.0-alpha1) 提供**未签名** HAP 供开发者自签测试；完成华为签名、真机测试与 AppGallery 审核后才会成为普通用户渠道。
 

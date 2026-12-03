@@ -30,7 +30,7 @@ trusts the pair.
   Watch 5, OPPO Watch X2/X3, OnePlus Watch, Samsung Galaxy Watch, Pixel Watch). Chinese
   Vela/HarmonyOS/RTOS bands cannot install this APK; they still mirror phone notifications.
 - The phone APK installed and paired with the watch through the Wear OS app.
-- Both APKs signed with the same key. The v0.5.0 release APKs are debug-signed.
+- Both release APKs are signed with Moonbell's stable release key (`CN=Moonbell`); CI verifies the signer matches. If you had a pre-v0.5.0 debug-signed phone build, uninstall it once before installing v0.5.0.
 
 ## Install
 

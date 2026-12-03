@@ -111,7 +111,7 @@ the lights-out escalation stays strict and does not offer loans.
   nodes with `isNearby == true`; the phone APK still has **no INTERNET permission**, and CI
   fails the build if one ever appears. No accounts, no cloud relay, no telemetry.
 - **Install:** `moonbell-v0.5.0.apk` on the phone plus `moonbell-wear-v0.5.0.apk` on the
-  watch. Both are debug-signed in the same way; sideload the watch APK over ADB.
+  watch. Both are signed with the same stable release key (`CN=Moonbell`); sideload the watch APK over ADB.
 - **Targets:** global Wear OS 3+ watches with Google Play services — Xiaomi Watch 2/2 Pro
   and Watch 5, OPPO Watch X2/X3, OnePlus, Samsung Galaxy Watch and Pixel Watch. Chinese
   Vela/HarmonyOS/RTOS bands still only mirror phone notifications.
