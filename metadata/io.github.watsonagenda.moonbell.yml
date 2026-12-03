@@ -7,6 +7,7 @@ SourceCode: https://github.com/watsonagenda/moonbell
 IssueTracker: https://github.com/watsonagenda/moonbell/issues
 Changelog: https://github.com/watsonagenda/moonbell/releases
 AutoName: Moonbell
+Summary: Science-based wind-down and a bedtime alarm that keeps going
 
 RepoType: git
 Repo: https://github.com/watsonagenda/moonbell.git
