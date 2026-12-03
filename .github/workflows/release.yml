@@ -10,6 +10,11 @@ on:
         description: "Release tag to build (e.g. v0.1.0)"
         required: true
         type: string
+      dry_run:
+        description: "Build and verify signing without publishing a release"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,6 +26,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -31,15 +38,53 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Prepare release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MOONBELL_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MOONBELL_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MOONBELL_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MOONBELL_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::MOONBELL_KEYSTORE_BASE64 is not set; refusing to build an unsigned release."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/moonbell-release.p12"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          umask 077
+          cat > keystore.properties <<EOF
+          storeFile=$KEYSTORE_PATH
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          storeType=PKCS12
+          EOF
+
       - name: Assemble release APK
         run: ./gradlew --no-daemon :app:assembleRelease
 
+      - name: Verify APK signing key
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner not found under $SDK_ROOT/build-tools"
+            exit 1
+          fi
+          "$APKSIGNER" verify --print-certs "$APK" | tee apk-certs.txt
+          grep -q "CN=Moonbell" apk-certs.txt
+
       - name: Publish to GitHub Releases
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           set -e
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
           APK="app/build/outputs/apk/release/app-release.apk"
           OUT="moonbell-${TAG}.apk"
           cp "$APK" "$OUT"
