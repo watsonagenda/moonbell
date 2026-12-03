@@ -258,9 +258,9 @@
     <string name="audio_notification_text">Up to 60 minutes. Tap Stop to end it.</string>
     <string name="widget_name">Moonbell — tonight</string>
     <string name="widget_description">Bedtime, countdown and next wind-down step</string>
-    <string name="settings_reliability_title">Background & alarms</string>
+    <string name="settings_reliability_title">Background &amp; alarms</string>
     <string name="settings_reliability_desc">Check permissions, test an alarm, and open your ROM's autostart settings</string>
-    <string name="reliability_title">Background & alarms</string>
+    <string name="reliability_title">Background &amp; alarms</string>
     <string name="reliability_subtitle">Moonbell relies on exact alarms and notifications. This page checks the switches Android can expose and shows the extra steps some Chinese ROMs require.</string>
     <string name="reliability_health">System status</string>
     <string name="reliability_optional">Optional</string>
