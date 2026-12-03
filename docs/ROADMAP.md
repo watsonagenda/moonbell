@@ -156,14 +156,22 @@ optional AppGallery listing, and — only after an entitlement — a Live View (
 capsule. HarmonyOS 4.x continues to run the
 Android APK.
 
-## v1.0 — Stable & distributable
+## v1.0 — Stable & distributable ✅ (released 2026-12-03)
 
-**What it is:** the version you can recommend to non-technical people.
+**What it is:** the version you can recommend to a non-technical person.
 
-- F-Droid listing with reproducible builds and a release signing key.
-- One-tap OEM onboarding for Xiaomi/Huawei/OPPO/vivo/Samsung battery managers.
-- Accessibility audit, full translations, stable alarm health-check screen.
-- No behavior changes; this is the "boring and reliable" release.
+- **Alarm & background health check:** Settings → 后台与闹钟 shows notifications, exact
+  alarms, full-screen intent, battery exemption and optional capabilities, and can schedule
+  a real 10-second test alarm through `AlarmManager`.
+- **Chinese-ROM survival guide:** detected vendor family, five-step checklist and guarded
+  buttons for Xiaomi/HyperOS, OPPO/OnePlus/realme, vivo/iQOO, HONOR, Huawei and Samsung,
+  always falling back to app info. Details in [docs/BACKGROUND.md](BACKGROUND.md).
+- **F-Droid metadata + fastlane** (`metadata/`, `fastlane/metadata/android/{en-US,zh-CN}`)
+  and a CI job that builds the unsigned release twice and compares SHA-256. The metadata is
+  ready for submission; the app is not in the F-Droid index yet.
+- **Accessibility:** TalkBack can activate the bedtime confirm action without simulating the
+  press-and-hold; the bottom tabs expose a selected Tab role and 48dp touch targets.
+- Release APKs remain signed with the stable `CN=Moonbell` key; no behavior removed.
 
 ## v1.x — Ambient
 
@@ -186,6 +194,6 @@ and compare). Still no cloud, no accounts.
 
 ## Versioning scheme
 
-`v0.x` = fast iterations with real features; `v1.0` = stable F-Droid release;
+`v0.x` = fast iterations with real features; `v1.0` = stable signed release with F-Droid-ready metadata;
 `v1.x` = ambient extensions; `v2.0` = local insights. We do not plan a "V3" until
 v2 has shipped and earned it.

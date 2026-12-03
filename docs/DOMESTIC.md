@@ -63,6 +63,9 @@ clearable notifications, while the ongoing capsule is a separate card for phones
 | OPPO ColorOS Watch, vivo BlueOS, HONOR MagicOS watches | RTOS | Curated stores / enterprise-gated | Notification mirroring |
 | Amazfit (Zepp OS) | Zepp OS 4/5 | Public SDK, app store | Optional future target |
 
+The in-app 后台与闹钟 screen has the exact vendor paths, health checks and a real test
+alarm; see [BACKGROUND.md](BACKGROUND.md).
+
 Mirroring limits to keep in mind: text only, no custom action buttons on most bands;
 Mi Band 10 shows about 200 characters and may drop pinned/ongoing notifications when
 pinning is enabled; Huawei can mute band alerts while the phone is in use. Moonbell's
@@ -71,7 +74,7 @@ matters.
 
 ### Wear OS companion (v0.5.1, shipped)
 
-- A separate `:wear` APK (`moonbell-wear-v0.5.1.apk`) with the lights-out countdown, the
+- A separate `:wear` APK (`moonbell-wear-v1.0.0.apk`) with the lights-out countdown, the
   next ritual step and one **我上床了 / I'm in bed** button. Same `applicationId` and
   signing key as the phone APK; install both.
 - Phone bridge in `:app` accepts the confirmation and routes it through the existing

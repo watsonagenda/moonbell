@@ -57,6 +57,8 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Wear OS companion (v0.5)** — a separate watch APK shows the countdown and next ritual step; one press of “I’m in bed” sends a nearby-node Bluetooth message that stops the escalation on the phone. Global Wear OS watches with Google Play services only; the phone app still has no internet permission.
 - **Home & wrist glances (v0.5.1)** — a 2×2 home-screen widget (bedtime, countdown, next step, one-tap “I’m in bed”) and a Wear OS tile that opens the watch app; both read the same on-device state.
 - **Local wind-down rain (v0.5.1)** — optional pink/brown noise synthesized on the phone, played by a media foreground service with a Stop action and a 60-minute cap. No audio asset, no network.
+- **Alarm & background check (v1.0)** — Settings → 后台与闹钟 checks notifications, exact alarms, full-screen intent and battery exemption, sends a real 10-second test alarm, and opens the autostart/battery pages of Xiaomi, OPPO/OnePlus, vivo, HONOR, Huawei and Samsung with safe fallbacks.
+- **F-Droid-ready & reproducible (v1.0)** — F-Droid metadata and fastlane descriptions are in the repo; a CI job builds the unsigned release twice and requires byte-identical SHA-256. Release APKs remain signed with `CN=Moonbell`.
 - **Strict mode** — a full-screen, lock-screen-penetrating bedtime screen. One deliberate press-and-hold of the moon confirms you're in bed; nothing else stops the chain.
 - **Exact, self-healing scheduling** — `AlarmManager` alarm-clock alarms rescheduled on boot, timezone changes and app updates. No foreground service, no battery drain.
 - **Survives Do Not Disturb** — the bedtime channel uses the alarm audio stream, so it sounds when the system's "allow alarms" switch is on.
@@ -86,13 +88,13 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 ## Install
 
-1. Grab the latest phone APK (`moonbell-v0.5.1.apk`) from [Releases](../../releases).
+1. Grab the latest phone APK (`moonbell-v1.0.0.apk`) from [Releases](../../releases).
 2. Allow installing apps from this source when Android asks.
 3. Open Moonbell, pick your bedtime and wake time, and grant notifications + exact alarms.
 
-**Wear OS watch (optional):** install `moonbell-wear-v0.5.1.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile from the Wear OS tile carousel. No extra download.
+**Wear OS watch (optional):** install `moonbell-wear-v1.0.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile from the Wear OS tile carousel. No extra download.
 
-Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v0.5.1); later releases update in place. F-Droid will re-sign its own builds.
+F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v1.0.0); later releases update in place. F-Droid will re-sign its own builds.
 
 **HarmonyOS:** the Android APK runs on HarmonyOS 4.x and earlier. HarmonyOS 5/6/7 ("NEXT") cannot install APKs, so this repository also contains a native ArkTS/ArkUI edition in [`harmony/`](harmony/README.md). It is an experimental 0.2.0 alpha (reminder-only): GitHub Actions compiles it, and the [HarmonyOS preview release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.2.0-alpha1) carries an **unsigned** HAP for developers/testers. The 0.2.0 alpha adds a weekly snooze ledger, a weekly recap and local-log sharing. Huawei signing and device testing are deferred until a HarmonyOS device is available; AppGallery is optional and not a current goal.
 
@@ -103,7 +105,7 @@ in [docs/DOMESTIC.md](docs/DOMESTIC.md). Short version: the open path is Android
 Updates (ColorOS 16+, MagicOS 10+, overseas OriginOS 6, community-reported HyperOS 3.1+);
 Xiaomi's private 焦点通知/超级岛 needs enterprise certification and a store-signed build, so
 FOSS builds do not use it. Chinese bands and most watches only mirror phone notifications;
-a native companion and tile ship for Wear OS watches (v0.5.1, global GMS SKUs only).
+a native companion and tile ship for Wear OS watches (v0.5.1, global GMS SKUs only). The extra ROM steps are in [docs/BACKGROUND.md](docs/BACKGROUND.md).
 
 ## Permissions, and why
 
@@ -141,7 +143,7 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v0.5 ✅ | Wearables | Wear OS companion (watch countdown, next step, “I’m in bed” over nearby Bluetooth) |
 | v0.5.1 ✅ | Ambient | 2×2 home widget, wearable tile, locally synthesized rain audio |
 | v0.6 🧪 alpha | HarmonyOS | Native ArkTS edition in `harmony/` (0.2.0 alpha builds in CI; unsigned HAP preview; signing/device test later) |
-| v1.0 | Stable | F-Droid, reproducible builds, OEM onboarding |
+| v1.0 ✅ | Stable | Alarm/background health check, Chinese-ROM guide, F-Droid metadata, reproducible-build CI |
 | v1.x / v2.0 | Ambient / Insights | Ambient surfaces, local habit reports |
 
 ## Build from source
