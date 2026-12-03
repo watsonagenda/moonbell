@@ -40,8 +40,8 @@ If you do build locally: `./gradlew :app:assembleDebug` (JDK 21 + Android SDK 37
 
 ## Commit style
 
-Short imperative subject, a body that explains the *why* when it isn't obvious, and
-the Co-Authored-By trailer used by the project. Squash noise before opening a PR.
+Short imperative subject, and a body that explains the *why* when it isn't obvious.
+Squash noise before opening a PR.
 
 ## Reporting bugs
 
