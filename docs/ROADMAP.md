@@ -73,17 +73,50 @@ section (toggle, folder picker, share, clear, privacy note).
 **Limits:** borrowing only exists on usage check-ins during the evening window;
 the lights-out escalation stays strict and does not offer loans.
 
-## v0.4 — Ritual & body (next)
+## v0.4 — Ritual & domestic surfaces ✅ (this release)
 
-**What it is:** closing the loop with morning and ambient surfaces.
+**What it is:** the morning anchor plus the open, vendor-SDK-free answer to Chinese
+"islands"/capsules.
 
-- **Morning light anchor:** a fixed wake-time confirmation and a morning-light prompt.
-- **Sleep-window suggestions** derived from your replies (suggested, never silent).
-- **Home-screen widget** (2×2): countdown, next step, "I'm in bed".
-- **Local wind-down audio:** breathing timer / soft chime (bundled files, still no
-  network).
+- **Morning light anchor:** a gentle notification at your fixed wake time ("open the
+  curtains"), toggleable in Settings. Morning light is the strongest circadian anchor.
+- **Live Update wind-down capsule:** from two hours before lights-out, one silent,
+  ongoing Android 16 Live Update card (`ProgressStyle`, one point per ritual step, a
+  chronometer counting down to lights-out, a "I'm in bed" action). It requests promotion
+  only when the system allows it and falls back to a normal ongoing notification
+  elsewhere. ColorOS 16+ and MagicOS 10+ consume Android Live Updates directly; overseas
+  OriginOS 6 does; HyperOS 3.1+ is community-reported. Xiaomi's private 焦点通知/超级岛
+  path is enterprise/signature-gated and is deliberately not used; the app only logs the
+  capability locally so users can see why an island may not appear.
+- **Wearable-friendly notifications:** ritual steps stay short, clearable and
+  emoji-independent, which is what bands mirror; the ongoing capsule is intentionally
+  separate because some bands drop ongoing notifications.
+- **Capability diagnostics:** SDK, manufacturer, `canPostPromotedNotifications`,
+  `notification_focus_protocol` and Xiaomi `canShowFocus` are written to the local log.
+- **Documentation:** [docs/DOMESTIC.md](DOMESTIC.md) records exactly what works on each
+  domestic ROM, band and watch, and what does not.
 
-**What you see:** a morning card, a widget, a sound picker inside Ritual.
+## v0.5 — Wearables & ambient (next)
+
+- **Wear OS companion** (`:wear` module, same package/signature): countdown, next step,
+  tile, and a nearby-node "我在床上" that confirms bedtime on the phone (Data Layer over
+  Bluetooth; the base APK keeps its no-network contract). Targets Wear OS 3+ watches,
+  including Xiaomi Watch 2/2 Pro and Watch 5, OPPO Watch X2/X3, OnePlus, Samsung and
+  Pixel — global SKUs with GMS.
+- **Wearable notification layer:** keep short, clearable step notifications for all bands
+  (Mi Band/Huawei/OPPO/vivo/HONOR mirror text only); explore Xiaomi focus-notification
+  bridging only if Xiaomi grants the private permission.
+- **Widget** (2×2 countdown + next step) and optional **local wind-down audio**.
+
+## v0.6 — HarmonyOS edition (separate repo)
+
+A ground-up ArkTS/ArkUI app for HarmonyOS NEXT (APK cannot run there), shipped via
+AppGallery. Reduced scope: proxy reminders via `reminderAgentManager`, escalating
+alarm chain with alarm-channel ringtone/snooze, in-app bedtime confirm, snooze ledger,
+local diagnostics, bilingual; **no usage awareness and no full-screen lock takeover**
+(impossible for third-party apps on HarmonyOS). Estimated 1.5–2.5 person-months for a
+minimal v1; Live View capsule is a later entitlement-gated enhancement. HarmonyOS 4.x
+continues to run the Android APK.
 
 ## v1.0 — Stable & distributable
 

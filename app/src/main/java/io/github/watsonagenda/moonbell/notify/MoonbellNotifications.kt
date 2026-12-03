@@ -230,6 +230,7 @@ object MoonbellNotifications {
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setAutoCancel(true)
         notifyCompat(context, ID_STEP, builder.build())
     }
 
