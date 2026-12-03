@@ -74,7 +74,7 @@ fun TonightScreen(
         HeroCard(ui, if (heroHaze) hazeState else null)
         ui.nextStep?.let { NextUpCard(ui, it) }
         if (ui.settings.windDownAudioEnabled && !ui.acked) {
-            RainCard(ui, audioPlaying, onToggleAudio)
+            RainCard(audioPlaying, onToggleAudio)
         }
         SectionLabel(
             text = stringResource(R.string.home_tonight_ritual),
@@ -260,7 +260,7 @@ private fun NextUpCard(ui: MainUiState, step: PlannedStep) {
 }
 
 @Composable
-private fun RainCard(ui: MainUiState, playing: Boolean, onToggle: () -> Unit) {
+private fun RainCard(playing: Boolean, onToggle: () -> Unit) {
     GlassPanel(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),

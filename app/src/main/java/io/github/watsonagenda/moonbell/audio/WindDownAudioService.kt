@@ -131,51 +131,56 @@ class WindDownAudioService : Service() {
             scheduleAutoStop()
             return
         }
-        val audioManager = getSystemService(AudioManager::class.java)
-        val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_MEDIA)
-            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-            .build()
-        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-            .setAudioAttributes(attributes)
-            .setOnAudioFocusChangeListener(focusListener)
-            .build()
-        focusRequest = request
-        if (audioManager.requestAudioFocus(request) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-            stopSelf()
-            return
-        }
+        try {
+            val audioManager = getSystemService(AudioManager::class.java)
+            val attributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(attributes)
+                .setOnAudioFocusChangeListener(focusListener)
+                .build()
+            focusRequest = request
+            if (audioManager.requestAudioFocus(request) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+                stopSelf()
+                return
+            }
 
-        val minBuffer = AudioTrack.getMinBufferSize(
-            SAMPLE_RATE,
-            AudioFormat.CHANNEL_OUT_MONO,
-            AudioFormat.ENCODING_PCM_16BIT,
-        )
-        if (minBuffer <= 0) {
-            stopSelf()
-            return
-        }
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(attributes)
-            .setAudioFormat(
-                AudioFormat.Builder()
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(SAMPLE_RATE)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                    .build(),
+            val minBuffer = AudioTrack.getMinBufferSize(
+                SAMPLE_RATE,
+                AudioFormat.CHANNEL_OUT_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
             )
-            .setBufferSizeInBytes(maxOf(minBuffer * 2, SAMPLE_RATE / 2 * 2))
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
-        track.setVolume(VOLUME)
-        track.play()
-        this.track = track
-        playing = true
-        _playing.value = true
-        acquireWakeLock()
-        scheduleAutoStop()
-        thread = Thread({ renderLoop(track) }, "moonbell-rain").also { it.start() }
-        Diagnostics.log(this, "Audio", "rain start")
+            if (minBuffer <= 0) {
+                stopSelf()
+                return
+            }
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(attributes)
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(SAMPLE_RATE)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                        .build(),
+                )
+                .setBufferSizeInBytes(maxOf(minBuffer * 2, SAMPLE_RATE / 2 * 2))
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+            track.setVolume(VOLUME)
+            track.play()
+            this.track = track
+            playing = true
+            _playing.value = true
+            acquireWakeLock()
+            scheduleAutoStop()
+            thread = Thread({ renderLoop(track) }, "moonbell-rain").also { it.start() }
+            Diagnostics.log(this, "Audio", "rain start")
+        } catch (error: Exception) {
+            Diagnostics.log(this, "Audio", "start failed: ${error.message}")
+            stopSelf()
+        }
     }
 
     private fun renderLoop(track: AudioTrack) {
