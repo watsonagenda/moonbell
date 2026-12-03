@@ -89,7 +89,7 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 The APK is debug-signed for now (normal for pre-1.0 open-source sideloading); F-Droid will re-sign its own builds. Sideloading onto a personal device is expected and fine.
 
-**HarmonyOS:** the APK runs on HarmonyOS 4.x and earlier (Android-based). HarmonyOS 5/6/7 ("NEXT") cannot install APKs; a native, reduced "Moonbell for HarmonyOS" edition is planned as a separate project — see [docs/DOMESTIC.md](docs/DOMESTIC.md).
+**HarmonyOS:** the Android APK runs on HarmonyOS 4.x and earlier. HarmonyOS 5/6/7 ("NEXT") cannot install APKs, so this repository also contains a native ArkTS/ArkUI edition in [`harmony/`](harmony/README.md). It is an experimental 0.1.0 alpha (reminder-only): GitHub Actions compiles it, and the [HarmonyOS preview release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.1.0-alpha1) carries an **unsigned** HAP for developers/testers. After Huawei signing, device testing and AppGallery review, that becomes the user channel.
 
 ## Domestic ecosystems
 
@@ -134,7 +134,7 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v0.3 ✅ | Friction | Snooze ledger, optional math check, weekly recap, editable step offsets, local-only diagnostics |
 | v0.4 ✅ | Ritual & domestic | Morning light anchor, Live Update capsule, wearable-friendly notifications |
 | v0.5 | Wearables | Wear OS companion, widget, local wind-down audio |
-| v0.6 | HarmonyOS | Native ArkTS edition (separate repo; reduced: no usage awareness / lock takeover) |
+| v0.6 🧪 alpha | HarmonyOS | Native ArkTS edition in `harmony/` (0.1.0 alpha builds in CI; unsigned HAP preview; AppGallery next) |
 | v1.0 | Stable | F-Droid, reproducible builds, OEM onboarding |
 | v1.x / v2.0 | Ambient / Insights | Ambient surfaces, local habit reports |
 

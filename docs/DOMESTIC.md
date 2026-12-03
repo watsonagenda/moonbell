@@ -115,9 +115,12 @@ usage-awareness, no over-lock-screen takeover.
 - Effort: roughly 1.5–2.5 person-months for a minimal v1 (staged reminders, alarm chain,
   snooze ledger, diagnostics, bilingual), 3–4 person-months for polished parity-minus.
   Proxy-reminder capability review takes about 8 working days; Live View review about 7.
-- Plan: build it later as a **separate repo** (`moonbell-harmony`), sharing DESIGN.md,
-  SCIENCE.md and the scheduling spec rather than code. Live View 实况窗 is a later,
-  entitlement-gated enhancement (a wind-down countdown capsule), not the alarm mechanism.
+- Plan/status: the edition lives in **`harmony/` in this repository** (one repo, one
+  releases page, per the user's preference) rather than a separate project. Version
+  0.1.0 alpha compiles in GitHub Actions and is published as an **unsigned** HAP in the
+  `harmony-v0.1.0-alpha1` preview release; Huawei signing, device testing and AppGallery
+  listing are next. Live View 实况窗 remains a later entitlement-gated enhancement (a
+  wind-down countdown capsule), not the alarm mechanism.
 
 Until then, the honest statement in the README is: the APK supports HarmonyOS 4.x and
 earlier; HarmonyOS 5/6/7 requires the future native edition. Re-signing or wrapping the

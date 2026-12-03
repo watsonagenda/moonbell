@@ -89,7 +89,7 @@
 
 当前 APK 使用 debug 签名（1.0 之前的常见做法）；F-Droid 会用其自己的密钥重新签名。
 
-**鸿蒙：** APK 可以在 HarmonyOS 4.x 及更早（安卓内核）设备上运行；HarmonyOS 5/6/7（NEXT）无法安装 APK，之后会以独立项目的形式做一个精简的原生「晚钟鸿蒙版」——详见 [docs/DOMESTIC.md](docs/DOMESTIC.md)。
+**鸿蒙：** APK 可以在 HarmonyOS 4.x 及更早（安卓内核）设备上运行；HarmonyOS 5/6/7（NEXT）无法安装 APK，所以同一仓库新增了原生 ArkTS/ArkUI 版（[`harmony/`](harmony/README.md)）。目前是实验性的 0.1.0 alpha（提醒版）：GitHub Actions 已能编译，并在 [HarmonyOS 预览 Release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.1.0-alpha1) 提供**未签名** HAP 供开发者自签测试；完成华为签名、真机测试与 AppGallery 审核后才会成为普通用户渠道。
 
 ## 国产生态适配
 
@@ -125,7 +125,7 @@
 | v0.3 ✅ | 摩擦 | 借时额度、可选算术题、每周回顾、可调步骤时间、本地诊断日志 |
 | v0.4 ✅ | 仪式与国产界面 | 晨间光照锚点、实时活动胶囊、手环友好通知 |
 | v0.5 | 穿戴 | Wear OS 伴侣、小组件、本地睡前声音 |
-| v0.6 | 鸿蒙 | 原生 ArkTS 版（独立仓库；精简：无使用感知/锁屏接管） |
+| v0.6 🧪 alpha | 鸿蒙 | 同仓库 `harmony/` 原生 ArkTS 版（0.1.0 alpha 已云端出包；未签名 HAP 预览；AppGallery 后续） |
 | v1.0 | 稳定 | 上架 F-Droid、可复现构建、国产 ROM 引导 |
 | v1.x / v2.0 | 环境 / 洞察 | 环境化界面、本地习惯报告 |
 

@@ -108,15 +108,27 @@ the lights-out escalation stays strict and does not offer loans.
   bridging only if Xiaomi grants the private permission.
 - **Widget** (2×2 countdown + next step) and optional **local wind-down audio**.
 
-## v0.6 — HarmonyOS edition (separate repo)
+## v0.6 — HarmonyOS edition (in this repo) 🧪 alpha
 
-A ground-up ArkTS/ArkUI app for HarmonyOS NEXT (APK cannot run there), shipped via
-AppGallery. Reduced scope: proxy reminders via `reminderAgentManager`, escalating
-alarm chain with alarm-channel ringtone/snooze, in-app bedtime confirm, snooze ledger,
-local diagnostics, bilingual; **no usage awareness and no full-screen lock takeover**
-(impossible for third-party apps on HarmonyOS). Estimated 1.5–2.5 person-months for a
-minimal v1; Live View capsule is a later entitlement-gated enhancement. HarmonyOS 4.x
-continues to run the Android APK.
+The user preferred one repository and one releases page, so the native edition lives in
+`harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
+
+**Status:** 0.1.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
+published as an **unsigned** HAP in the `harmony-v0.1.0-alpha1` preview release. Debug HAP
+signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
+AppGallery is the eventual user channel.
+
+Implemented in the alpha: 12-step proxy reminders (agent-powered reminders), an
+alarm-channel bedtime reminder (up to 30 min ring, snooze/close actions), in-app
+"I'm in bed" confirmation with streak, nightly snooze ledger, local-only diagnostics log,
+Simplified Chinese + English.
+
+Deliberately absent on HarmonyOS NEXT: usage awareness / app-aware escalation (no public
+third-party API) and full-screen lock-screen takeover (reserved API).
+
+Remaining: device testing, weekly ledger, diagnostics export/share, Huawei signing, AppGallery
+listing, and — only after an entitlement — a Live View (实况窗) wind-down capsule. HarmonyOS
+4.x continues to run the Android APK.
 
 ## v1.0 — Stable & distributable
 
