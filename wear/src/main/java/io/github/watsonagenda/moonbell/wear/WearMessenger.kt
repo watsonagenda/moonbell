@@ -15,13 +15,17 @@ object WearMessenger {
 
     fun requestState(context: Context) {
         if (!gmsAvailable(context)) return
-        Wearable.getNodeClient(context).connectedNodes
-            .addOnSuccessListener { nodes ->
-                nodes.filter { it.isNearby }.forEach { node ->
-                    Wearable.getMessageClient(context)
-                        .sendMessage(node.id, PATH_REQUEST_STATE, ByteArray(0))
+        runCatching {
+            Wearable.getNodeClient(context).connectedNodes
+                .addOnSuccessListener { nodes ->
+                    nodes.filter { it.isNearby }.forEach { node ->
+                        runCatching {
+                            Wearable.getMessageClient(context)
+                                .sendMessage(node.id, PATH_REQUEST_STATE, ByteArray(0))
+                        }
+                    }
                 }
-            }
+        }
     }
 
     /** Sends the confirmation to every nearby phone and reports how many accepted it. */
@@ -30,26 +34,28 @@ object WearMessenger {
             onResult(0)
             return
         }
-        Wearable.getNodeClient(context).connectedNodes
-            .addOnSuccessListener { nodes ->
-                val nearby = nodes.filter { it.isNearby }
-                if (nearby.isEmpty()) {
-                    onResult(0)
-                    return@addOnSuccessListener
+        runCatching {
+            Wearable.getNodeClient(context).connectedNodes
+                .addOnSuccessListener { nodes ->
+                    val nearby = nodes.filter { it.isNearby }
+                    if (nearby.isEmpty()) {
+                        onResult(0)
+                        return@addOnSuccessListener
+                    }
+                    var remaining = nearby.size
+                    var sent = 0
+                    nearby.forEach { node ->
+                        Wearable.getMessageClient(context)
+                            .sendMessage(node.id, PATH_CONFIRM_IN_BED, ByteArray(0))
+                            .addOnSuccessListener { sent += 1 }
+                            .addOnCompleteListener {
+                                remaining -= 1
+                                if (remaining == 0) onResult(sent)
+                            }
+                    }
                 }
-                var remaining = nearby.size
-                var sent = 0
-                nearby.forEach { node ->
-                    Wearable.getMessageClient(context)
-                        .sendMessage(node.id, PATH_CONFIRM_IN_BED, ByteArray(0))
-                        .addOnSuccessListener { sent += 1 }
-                        .addOnCompleteListener {
-                            remaining -= 1
-                            if (remaining == 0) onResult(sent)
-                        }
-                }
-            }
-            .addOnFailureListener { onResult(0) }
+                .addOnFailureListener { onResult(0) }
+        }.onFailure { onResult(0) }
     }
 
     private fun gmsAvailable(context: Context): Boolean = runCatching {

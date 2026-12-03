@@ -55,13 +55,16 @@ jobs:
             adb install -r wear/build/outputs/apk/debug/wear-debug.apk
             adb shell settings put secure user_setup_complete 1 || true
             adb shell settings put global device_provisioned 1 || true
+            adb shell svc power stayon true || true
+            adb shell settings put system screen_off_timeout 600000 || true
             adb shell pm list packages | grep moonbell || true
             adb shell input keyevent 82 || true
             adb shell wm dismiss-keyguard || true
             adb shell input swipe 192 320 192 80 200 || true
+            adb shell input keyevent KEYCODE_WAKEUP || true
             sleep 2
             adb shell am start -W -n io.github.watsonagenda.moonbell/io.github.watsonagenda.moonbell.wear.WearMainActivity || true
-            sleep 10
+            sleep 30
             adb shell dumpsys activity activities | grep -i moonbell || true
             adb shell dumpsys activity exit-info io.github.watsonagenda.moonbell > wear-exit-info.txt || true
             adb logcat -d -b crash -b main -b system -t 2000 > wear-logcat.txt || true

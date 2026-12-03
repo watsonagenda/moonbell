@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +35,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class WearMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,19 +70,23 @@ private fun MoonbellWearTheme(content: @Composable () -> Unit) {
 @Composable
 private fun WearHome() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(WearStateStore.load(context)) }
     var status by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        WearMessenger.requestState(context)
+        delay(300)
+        withContext(Dispatchers.IO) { WearMessenger.requestState(context) }
         var ticks = 0
         while (true) {
             delay(5_000)
             state = WearStateStore.load(context)
             ticks += 1
             // If the phone was asleep or the app had just started, ask again.
-            if (ticks % 12 == 0) WearMessenger.requestState(context)
+            if (ticks % 12 == 0) {
+                withContext(Dispatchers.IO) { WearMessenger.requestState(context) }
+            }
         }
     }
 
@@ -169,9 +177,13 @@ private fun WearHome() {
                         if (sending) return@Button
                         sending = true
                         status = "发送中…"
-                        WearMessenger.confirmInBed(context) { sent ->
-                            sending = false
-                            status = if (sent > 0) "已告诉手机：我在床上" else "未连接手机"
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                WearMessenger.confirmInBed(context) { sent ->
+                                    sending = false
+                                    status = if (sent > 0) "已告诉手机：我在床上" else "未连接手机"
+                                }
+                            }
                         }
                     },
                     modifier = Modifier
