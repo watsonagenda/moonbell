@@ -56,12 +56,17 @@ jobs:
             adb shell settings put secure user_setup_complete 1 || true
             adb shell settings put global device_provisioned 1 || true
             adb shell pm list packages | grep moonbell || true
+            adb shell input keyevent 82 || true
+            adb shell wm dismiss-keyguard || true
+            adb shell input swipe 192 320 192 80 200 || true
+            sleep 2
             adb shell am start -W -n io.github.watsonagenda.moonbell/io.github.watsonagenda.moonbell.wear.WearMainActivity || true
-            sleep 20
+            sleep 15
             adb shell dumpsys activity activities | grep -i moonbell || true
             adb exec-out screencap -p > wear-home.png
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > wear-ui.xml || true
+            adb logcat -d -t 800 > wear-logcat.txt || true
             grep -qE '晚钟|同步中|我上床了|Moonbell' wear-ui.xml || echo "::warning::Moonbell UI text not found in uiautomator dump"
 
       - name: Upload Wear screenshot
@@ -73,4 +78,5 @@ jobs:
             wear-home.png
             wear-ui.xml
             avd-devices.txt
+            wear-logcat.txt
           if-no-files-found: warn
