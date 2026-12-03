@@ -267,7 +267,8 @@ fun SettingsScreen(
             )
         }
 
-        item { SectionLabel(stringResource(R.string.settings_about), Modifier.padding(start = 4.dp, top = 4.dp)) }        item {
+        item { SectionLabel(stringResource(R.string.settings_about), Modifier.padding(start = 4.dp, top = 4.dp)) }
+        item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column {
                     SettingRow(
