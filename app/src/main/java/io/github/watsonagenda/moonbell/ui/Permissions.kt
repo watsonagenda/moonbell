@@ -59,7 +59,7 @@ object Permissions {
         if (Build.VERSION.SDK_INT >= 36) {
             start(
                 context,
-                Intent(Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS).apply {
+                Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).apply {
                     data = Uri.parse("package:${context.packageName}")
                 },
             )
