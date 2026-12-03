@@ -55,8 +55,8 @@ clearable notifications, while the ongoing capsule is a separate card for phones
 
 | Device family | Platform | App support | Moonbell plan |
 |---|---|---|---|
-| Xiaomi Watch 2 / 2 Pro, Xiaomi Watch 5 | Wear OS 5/6 (global SKUs) | Full Wear OS apps | **Native companion (v0.5)** ✅ |
-| OPPO Watch X2 / X3, OnePlus Watch, Samsung Galaxy Watch, Pixel Watch | Wear OS 5/6/7 | Full Wear OS apps | **Native companion (v0.5)** ✅ |
+| Xiaomi Watch 2 / 2 Pro, Xiaomi Watch 5 | Wear OS 5/6 (global SKUs) | Full Wear OS apps | **Native companion + tile (v0.5.1)** ✅ |
+| OPPO Watch X2 / X3, OnePlus Watch, Samsung Galaxy Watch, Pixel Watch | Wear OS 5/6/7 | Full Wear OS apps | **Native companion + tile (v0.5.1)** ✅ |
 | Xiaomi Smart Band 8 Pro–11, Watch S3/S4/S5, REDMI Watch 5 | Vela / HyperOS watch | Vela JS quick apps, partner-gated install | Notification mirroring; optional Xiaomi focus bridge if Xiaomi grants permission |
 | Huawei Watch 5/6/Ultimate | HarmonyOS 5+ watch | Curated AppGallery apps (review required) | Notification mirroring; native app deferred |
 | Huawei Watch GT/Fit/Band | HarmonyOS lite | Curated only | Notification mirroring |
@@ -69,9 +69,9 @@ pinning is enabled; Huawei can mute band alerts while the phone is in use. Moonb
 step notifications are designed to stay short, clearable and emoji-independent where it
 matters.
 
-### Wear OS companion (v0.5, shipped)
+### Wear OS companion (v0.5.1, shipped)
 
-- A separate `:wear` APK (`moonbell-wear-v0.5.0.apk`) with the lights-out countdown, the
+- A separate `:wear` APK (`moonbell-wear-v0.5.1.apk`) with the lights-out countdown, the
   next ritual step and one **我上床了 / I'm in bed** button. Same `applicationId` and
   signing key as the phone APK; install both.
 - Phone bridge in `:app` accepts the confirmation and routes it through the existing
@@ -81,9 +81,11 @@ matters.
 - Only nodes with `isNearby == true` are addressed, so messages use the paired Bluetooth
   connection. The phone APK keeps **no INTERNET permission**; CI checks the merged manifest
   and fails if one appears.
-- The watch tile, phone widget and local wind-down audio are **not** in v0.5.0; they are
-  follow-ups. Global Wear OS watches with GMS only — Chinese Vela/HarmonyOS/RTOS bands
-  remain notification-mirroring only.
+- v0.5.1 adds the **Wear OS tile**, the **2×2 phone widget** and a locally synthesized
+  **rain loop** (media foreground service, Stop action, 60-minute cap). The tile is part of
+  the watch APK; the widget is part of the phone APK.
+- Global Wear OS watches with GMS only — Chinese Vela/HarmonyOS/RTOS bands remain
+  notification-mirroring only.
 
 ## 3. HarmonyOS
 

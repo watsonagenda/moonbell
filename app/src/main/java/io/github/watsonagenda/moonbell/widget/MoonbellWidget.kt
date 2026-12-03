@@ -3,6 +3,8 @@ package io.github.watsonagenda.moonbell.widget
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -10,6 +12,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
+import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.ActionCallback
@@ -18,7 +21,6 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
-import androidx.glance.action.clickable
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -39,9 +41,11 @@ import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.audio.WindDownAudioService
 import io.github.watsonagenda.moonbell.data.AppLanguage
+import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
+import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import java.time.Duration
 import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
@@ -51,10 +55,22 @@ class MoonbellWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as MoonbellApp
-        val settings = withContext(Dispatchers.IO) {
+        val initial = withContext(Dispatchers.IO) {
             app.container.settingsRepository.settingsSnapshot()
         }
-        val localized = AppLanguage.wrap(context)
+        provideContent {
+            // While a Glance session is alive, collectAsState recomposes on DataStore
+            // writes; update() alone would only re-read Glance's own state store.
+            val settings by app.container.settingsRepository.settings
+                .collectAsState(initial = initial)
+            WidgetContent(settings)
+        }
+    }
+
+    @Composable
+    private fun WidgetContent(settings: MoonbellSettings) {
+        val context = LocalContext.current
+        val strings = AppLanguage.wrap(context)
         val now = ZonedDateTime.now()
         val night = SleepPlanEngine.currentNight(now, settings.bedtime)
         val plan = SleepPlanEngine.planFor(
@@ -68,103 +84,83 @@ class MoonbellWidget : GlanceAppWidget() {
         val next = plan.nextStep(now)
         val acked = settings.isAckedFor(night)
         val minutes = Duration.between(now, plan.bedtime).toMinutes()
-        val snapshot = Snapshot(
-            bedtime = io.github.watsonagenda.moonbell.ui.MoonbellFormat.time(localized, settings.bedtime),
-            countdown = when {
-                acked -> localized.getString(R.string.home_goodnight_title)
-                minutes >= 0 -> localized.getString(
-                    R.string.home_in,
-                    io.github.watsonagenda.moonbell.ui.MoonbellFormat.minutesText(localized, minutes),
-                )
-                else -> localized.getString(R.string.home_lights_out_passed)
-            },
-            nextTitle = next?.let { localized.getString(it.spec.titleRes) }
-                ?: localized.getString(R.string.wear_prepare_bed),
-            nextTime = next?.let {
-                io.github.watsonagenda.moonbell.ui.MoonbellFormat.time(localized, it.at.toLocalTime())
-            }.orEmpty(),
-            acked = acked,
-        )
-        provideContent { WidgetContent(snapshot) }
-    }
-
-    private data class Snapshot(
-        val bedtime: String,
-        val countdown: String,
-        val nextTitle: String,
-        val nextTime: String,
-        val acked: Boolean,
-    )
-
-    @Composable
-    private fun WidgetContent(snapshot: Snapshot) {
-        val context = LocalContext.current
+        val countdown = when {
+            acked -> strings.getString(R.string.home_goodnight_title)
+            minutes >= 0 -> strings.getString(
+                R.string.home_in,
+                MoonbellFormat.minutesText(strings, minutes),
+            )
+            else -> strings.getString(R.string.home_lights_out_passed)
+        }
+        val bedtime = MoonbellFormat.time(strings, settings.bedtime)
+        val nextTitle = next?.let { strings.getString(it.spec.titleRes) }
+            ?: strings.getString(R.string.wear_prepare_bed)
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
                 .background(ColorProvider(Color(0xFF0B0E1E)))
-                .padding(14.dp)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
                 .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
             verticalAlignment = Alignment.Top,
             horizontalAlignment = Alignment.Start,
         ) {
             Text(
-                text = "晚钟",
+                text = strings.getString(R.string.app_name),
                 style = TextStyle(
                     color = ColorProvider(Color(0xFFA9A5CC)),
-                    fontSize = 10.sp,
+                    fontSize = 9.sp,
                 ),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = snapshot.bedtime,
+                    text = bedtime,
                     style = TextStyle(
                         color = ColorProvider(Color(0xFFF5F3FF)),
-                        fontSize = 27.sp,
+                        fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                     ),
                 )
-                Spacer(GlanceModifier.width(7.dp))
+                Spacer(GlanceModifier.width(6.dp))
                 Text(
-                    text = "熄灯",
+                    text = strings.getString(R.string.home_lights_out),
                     style = TextStyle(
                         color = ColorProvider(Color(0xFF6E6A93)),
-                        fontSize = 9.sp,
+                        fontSize = 8.sp,
                     ),
                 )
             }
             Text(
-                text = snapshot.countdown,
+                text = countdown,
                 style = TextStyle(
-                    color = ColorProvider(if (snapshot.acked) Color(0xFF69E6B1) else Color(0xFFF7E8C2)),
-                    fontSize = 11.sp,
+                    color = ColorProvider(if (acked) Color(0xFF69E6B1) else Color(0xFFF7E8C2)),
+                    fontSize = 10.sp,
                 ),
             )
-            Spacer(GlanceModifier.height(5.dp))
+            Spacer(GlanceModifier.height(3.dp))
             Text(
-                text = snapshot.nextTitle,
+                text = nextTitle,
                 style = TextStyle(
                     color = ColorProvider(Color(0xFFF5F3FF)),
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                 ),
                 maxLines = 1,
             )
-            if (!snapshot.acked) {
-                Spacer(GlanceModifier.height(7.dp))
+            if (!acked) {
+                Spacer(GlanceModifier.height(4.dp))
                 Box(
                     modifier = GlanceModifier
                         .fillMaxWidth()
-                        .height(30.dp)
-                        .cornerRadius(15.dp)
+                        .height(24.dp)
+                        .cornerRadius(12.dp)
                         .background(ColorProvider(Color(0xFF8B7CF6)))
                         .clickable(actionRunCallback<AckAction>()),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "我上床了",
+                        text = strings.getString(R.string.home_im_in_bed),
                         style = TextStyle(
                             color = ColorProvider(Color(0xFF0B0A18)),
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                         ),
                     )

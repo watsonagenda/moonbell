@@ -110,7 +110,7 @@ the lights-out escalation stays strict and does not offer loans.
 - **Nearby nodes only:** Data Layer messages go over the paired Bluetooth connection to
   nodes with `isNearby == true`; the phone APK still has **no INTERNET permission**, and CI
   fails the build if one ever appears. No accounts, no cloud relay, no telemetry.
-- **Install:** `moonbell-v0.5.0.apk` on the phone plus `moonbell-wear-v0.5.0.apk` on the
+- **Install:** `moonbell-v0.5.1.apk` on the phone plus `moonbell-wear-v0.5.1.apk` on the
   watch. Both are signed with the same stable release key (`CN=Moonbell`); sideload the watch APK over ADB.
 - **Targets:** global Wear OS 3+ watches with Google Play services — Xiaomi Watch 2/2 Pro
   and Watch 5, OPPO Watch X2/X3, OnePlus, Samsung Galaxy Watch and Pixel Watch. Chinese
@@ -119,8 +119,19 @@ the lights-out escalation stays strict and does not offer loans.
 **What you see:** a dark, round watch screen with the bedtime clock, "距离熄灯 …", the
 next step, and one large confirm button; once confirmed it reads "已确认上床 · N 晚连续".
 
-**Not in this release:** the watch tile, the 2×2 phone widget and local wind-down audio.
-They move to v0.5.x so the companion itself could ship and be tested first.
+### v0.5.1 — Ambient surfaces ✅ (released 2026-12-03)
+
+- **2×2 home-screen widget:** bedtime, countdown, next ritual step and a one-tap
+  **我上床了** action; it refreshes on every settings change and every 30 minutes, and always
+  reads the same local DataStore.
+- **Wear OS tile:** bedtime, next step and confirmation state on the watch, refreshed when
+  state arrives; tap it to open Moonbell on the watch.
+- **Local wind-down rain:** an optional toggle that plays pink/brown noise synthesized on
+  the phone itself through a media-playback foreground service. The notification has a
+  Stop action, playback ends after 60 minutes, and it stops when you confirm bed. No audio
+  asset, no network, no third-party sample.
+- Both APKs are version 0.5.1; the watch tile is part of the existing watch APK and the
+  widget is part of the phone APK. The watch must be Wear OS 3+.
 
 ## v0.6 — HarmonyOS edition (in this repo) 🧪 alpha
 
@@ -155,8 +166,8 @@ listing, and — only after an entitlement — a Live View (实况窗) wind-down
 
 ## v1.x — Ambient
 
-Wear OS tile, quick-settings tile to start tonight's wind-down, and the 2×2 phone
-widget. Same local-first rules.
+Quick-settings tile to start tonight's wind-down, plus richer watch-face complications.
+The watch tile and 2×2 phone widget shipped in v0.5.1. Same local-first rules.
 
 ## v2.0 — Insights (directional)
 

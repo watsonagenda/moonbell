@@ -1,4 +1,4 @@
-# Moonbell for Wear OS (v0.5)
+# Moonbell for Wear OS (v0.5.1)
 
 This is the native Wear OS companion for Moonbell. It lives in the same repository and
 uses the **same `applicationId` and signing key** as the phone app, so the Wear Data Layer
@@ -14,6 +14,8 @@ trusts the pair.
   notifications and the escalation chain stop, and the full-screen bedtime screen closes.
 - Refreshes automatically; if the watch starts before the phone, it asks the phone for
   state again.
+- A **Wear OS tile** shows the bedtime, next step and confirmation state; tap it to open
+  the watch app. The tile refreshes when new state arrives.
 
 ## What it deliberately does not do
 
@@ -22,7 +24,6 @@ trusts the pair.
   services. The phone APK has no `INTERNET` permission (CI checks the merged manifest).
 - No usage data leaves the phone. The watch receives only the bedtime, the next step title
   and time, the confirmation flag and the streak.
-- No watch tile, phone widget or local wind-down audio in v0.5.0; those are follow-ups.
 
 ## Requirements
 
@@ -30,22 +31,24 @@ trusts the pair.
   Watch 5, OPPO Watch X2/X3, OnePlus Watch, Samsung Galaxy Watch, Pixel Watch). Chinese
   Vela/HarmonyOS/RTOS bands cannot install this APK; they still mirror phone notifications.
 - The phone APK installed and paired with the watch through the Wear OS app.
-- Both release APKs are signed with Moonbell's stable release key (`CN=Moonbell`); CI verifies the signer matches. If you had a pre-v0.5.0 debug-signed phone build, uninstall it once before installing v0.5.0.
+- Both release APKs are signed with Moonbell's stable release key (`CN=Moonbell`); CI verifies the signer matches. If you had a pre-v0.5.0 debug-signed phone build, uninstall it once before installing v0.5.1.
 
 ## Install
 
-1. Install `moonbell-v0.5.0.apk` on the phone as usual.
+1. Install `moonbell-v0.5.1.apk` on the phone as usual.
 2. On the watch, enable developer options, then sideload the watch APK over ADB (Bluetooth
    or Wi-Fi debugging):
 
    ```bash
-   adb install -r moonbell-wear-v0.5.0.apk
+   adb install -r moonbell-wear-v0.5.1.apk
    ```
 
 3. Open Moonbell on the watch. If the phone app is installed and paired, the watch shows
    “同步中” briefly and then the current plan.
 
-There is no Play Store listing for the watch app yet; sideloading is expected for v0.5.0.
+There is no Play Store listing for the watch app yet; sideloading is expected for v0.5.1.
+
+After launching the app once, add the Moonbell tile from the Wear OS tile carousel (swipe through the watch-face tiles). The tile reads the last state received over the Data Layer.
 
 ## Build
 

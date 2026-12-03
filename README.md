@@ -55,6 +55,8 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Live Update wind-down capsule (v0.4)** — two hours before lights-out, a silent live card with a per-step progress track and a countdown; ColorOS 16+/MagicOS 10+ (and, by community report, HyperOS 3.1+) can surface it in their island/capsule.
 - **Wearable-friendly notifications (v0.4)** — short, clearable step notifications that bands mirror.
 - **Wear OS companion (v0.5)** — a separate watch APK shows the countdown and next ritual step; one press of “I’m in bed” sends a nearby-node Bluetooth message that stops the escalation on the phone. Global Wear OS watches with Google Play services only; the phone app still has no internet permission.
+- **Home & wrist glances (v0.5.1)** — a 2×2 home-screen widget (bedtime, countdown, next step, one-tap “I’m in bed”) and a Wear OS tile that opens the watch app; both read the same on-device state.
+- **Local wind-down rain (v0.5.1)** — optional pink/brown noise synthesized on the phone, played by a media foreground service with a Stop action and a 60-minute cap. No audio asset, no network.
 - **Strict mode** — a full-screen, lock-screen-penetrating bedtime screen. One deliberate press-and-hold of the moon confirms you're in bed; nothing else stops the chain.
 - **Exact, self-healing scheduling** — `AlarmManager` alarm-clock alarms rescheduled on boot, timezone changes and app updates. No foreground service, no battery drain.
 - **Survives Do Not Disturb** — the bedtime channel uses the alarm audio stream, so it sounds when the system's "allow alarms" switch is on.
@@ -84,11 +86,11 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 ## Install
 
-1. Grab the latest phone APK (`moonbell-v0.5.0.apk`) from [Releases](../../releases).
+1. Grab the latest phone APK (`moonbell-v0.5.1.apk`) from [Releases](../../releases).
 2. Allow installing apps from this source when Android asks.
 3. Open Moonbell, pick your bedtime and wake time, and grant notifications + exact alarms.
 
-**Wear OS watch (optional):** install `moonbell-wear-v0.5.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported.
+**Wear OS watch (optional):** install `moonbell-wear-v0.5.1.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile from the Wear OS tile carousel. No extra download.
 
 Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install v0.5.0; later releases update in place. F-Droid will re-sign its own builds.
 
@@ -136,7 +138,8 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v0.2 ✅ | Awareness | Usage access, interval nudges with one-tap states, 简体中文 default + language switch |
 | v0.3 ✅ | Friction | Snooze ledger, optional math check, weekly recap, editable step offsets, local-only diagnostics |
 | v0.4 ✅ | Ritual & domestic | Morning light anchor, Live Update capsule, wearable-friendly notifications |
-| v0.5 ✅ | Wearables | Wear OS companion (watch countdown, next step, “I’m in bed” over nearby Bluetooth); widget and local audio move to v0.5.x |
+| v0.5 ✅ | Wearables | Wear OS companion (watch countdown, next step, “I’m in bed” over nearby Bluetooth) |
+| v0.5.1 ✅ | Ambient | 2×2 home widget, wearable tile, locally synthesized rain audio |
 | v0.6 🧪 alpha | HarmonyOS | Native ArkTS edition in `harmony/` (0.1.0 alpha builds in CI; unsigned HAP preview; AppGallery next) |
 | v1.0 | Stable | F-Droid, reproducible builds, OEM onboarding |
 | v1.x / v2.0 | Ambient / Insights | Ambient surfaces, local habit reports |
