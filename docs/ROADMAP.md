@@ -46,22 +46,34 @@ and today's usage. The notification has four actions.
 require an accessibility service (invasive, fragile, and still not a real block). v0.2
 detects and nudges; friction arrives in v0.3.
 
-## v0.3 — Friction & memory (next)
+## v0.3 — Friction & memory ✅ (this release)
 
-**What it is:** consequences and learning.
+**What it is:** consequences, learning, and control.
 
-- **Snooze ledger ("借时额度"):** "再看 5 分钟" borrows from a nightly/weekly budget.
-  When the budget is gone, the only remaining action is 马上放下.
-- **Reply history + weekly local recap:** when you tend to open which app, how often
-  you choose "看视频" vs "马上放下".
-- **Optional hard friction:** to keep using a watched app past lights-out, solve a
-  short challenge first (default off — no dark patterns by default).
-- **Editable ritual:** add/remove steps, change offsets, duplicate a weekday plan.
+- **Snooze ledger ("借时额度"):** "借 5 分钟" borrows from a nightly budget
+  (15 minutes by default) and a weekly budget (60 minutes by default). When either
+  runs out, the borrow action disappears — only "马上放下" remains.
+- **Optional hard friction:** with a single toggle, borrowing requires solving a
+  small arithmetic challenge first (off by default). Cancelling means bed.
+- **Reply history + weekly recap:** every reply and borrow is recorded locally
+  (last 300 events). The usage screen summarises the week: reply count, borrowed
+  minutes, the most-nudged app, and the peak hour. History can be cleared.
+- **Editable ritual offsets:** every step except lights-out can be moved in
+  15-minute increments and reset to its evidence-based default; alarms, the
+  timeline and the ritual list all follow the override.
+- **Local-only diagnostics:** opt-in, off by default. Logs are appended to a
+  folder you choose (or an app-private folder) and only leave the phone through
+  the system share sheet. No telemetry, no uploads, no network permission.
 
-**What you see:** a "borrow 5 minutes" secondary action on the nudge; a compact
-"本周回顾" card on Tonight; an editable Ritual list.
+**What you see:** the usage screen gains a budget card ("今晚 / 本周" remaining,
+allowances, hard-friction switch), a "本周回顾" card with a clear action, and the
+ritual cards become tappable to adjust their times. Settings gains a Diagnostics
+section (toggle, folder picker, share, clear, privacy note).
 
-## v0.4 — Ritual & body
+**Limits:** borrowing only exists on usage check-ins during the evening window;
+the lights-out escalation stays strict and does not offer loans.
+
+## v0.4 — Ritual & body (next)
 
 **What it is:** closing the loop with morning and ambient surfaces.
 

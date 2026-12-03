@@ -44,12 +44,16 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Escalating bedtime alarm** — at lights-out, reminders fire at +10, +20 and +30 minutes, then repeat every five minutes until +45 — with a tone that hardens from gentle to *actually go to bed*. The moment you're in bed, everything stops.
 - **Usage awareness (v0.2)** — with usage access, Moonbell sees which app is actually in front, checks in every 10–60 minutes during your evening window, and offers four one-tap replies: watching video / chatting / working / putting it down.
 - **App-aware escalation** — at lights-out, the nudge names the watched app you're still on.
+- **Snooze ledger (v0.3)** — “borrow 5 minutes” draws from a nightly (15 min) and weekly (60 min) budget; when it's gone, the only option left is putting the phone down. Optional math check before borrowing.
+- **Weekly local recap (v0.3)** — reply counts, borrowed minutes, your most-nudged app and peak hour; clearable at any time.
+- **Editable ritual (v0.3)** — move any wind-down step in 15-minute increments (and reset to the evidence default); alarms follow.
 - **Strict mode** — a full-screen, lock-screen-penetrating bedtime screen. One deliberate press-and-hold of the moon confirms you're in bed; nothing else stops the chain.
 - **Exact, self-healing scheduling** — `AlarmManager` alarm-clock alarms rescheduled on boot, timezone changes and app updates. No foreground service, no battery drain.
 - **Survives Do Not Disturb** — the bedtime channel uses the alarm audio stream, so it sounds when the system's "allow alarms" switch is on.
 - **Honest evidence** — every step shows its evidence grade and citation; the full reference list lives in [docs/SCIENCE.md](docs/SCIENCE.md).
 - **Bilingual** — Simplified Chinese by default, English switchable in Settings.
 - **Private by design** — no accounts, no analytics, no ads, no network permission.
+- **Local-only diagnostics (v0.3)** — opt-in, off by default. Logs are written to a folder you choose and only leave the phone when you share them yourself. No telemetry, no upload.
 
 ## The default protocol
 
@@ -92,6 +96,14 @@ The APK is debug-signed for now (normal for pre-1.0 open-source sideloading); F-
 
 No internet, no location, no accounts.
 
+## Diagnostics (local only)
+
+Settings → Diagnostics. Collection is **off by default** and stays entirely on your
+phone: enable it, optionally pick a folder via the system picker, and Moonbell appends
+`moonbell-log.txt` there (or in an app-private folder). Nothing is uploaded and the app
+has no network permission. If you want to send a log for feedback, tap **Share log…**
+and use your own share sheet.
+
 ## Roadmap
 
 The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -100,7 +112,7 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 |---|---|---|
 | v0.1 ✅ | Foundation | Staged ritual, exact alarms, night-sky glass UI |
 | v0.2 ✅ | Awareness | Usage access, interval nudges with one-tap states, 简体中文 default + language switch |
-| v0.3 | Friction | Snooze ledger (“borrow 5 minutes”), weekly local recap, editable ritual |
+| v0.3 ✅ | Friction | Snooze ledger, optional math check, weekly recap, editable step offsets, local-only diagnostics |
 | v0.4 | Ritual | Morning light anchor, widgets, local wind-down audio |
 | v1.0 | Stable | F-Droid, reproducible builds, OEM onboarding |
 | v1.x / v2.0 | Ambient / Insights | Wear OS, local habit reports |
