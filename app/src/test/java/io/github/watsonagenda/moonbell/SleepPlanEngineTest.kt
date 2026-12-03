@@ -76,13 +76,13 @@ class SleepPlanEngineTest {
 
     @Test
     fun `stateOf marks the next upcoming step and the bedtime`() {
-        val specs = listOf(spec("dim", -120), spec("bath", -60), spec("bed", 0))
+        val specs = listOf(spec("dim", -120), spec("bath", -60), spec("lights_out", 0))
         val plan = SleepPlanEngine.planFor(
             nightOf = LocalDate.of(2026, 12, 2),
             bedtime = LocalTime.of(21, 0),
             zone = zone,
             specs = specs,
-            enabledKeys = setOf("dim", "bath", "bed"),
+            enabledKeys = setOf("dim", "bath", "lights_out"),
         )
         val at = now(12, 2, 19, 30)
         assertEquals(StepState.PAST, plan.stateOf(plan.steps[0], at))
