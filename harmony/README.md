@@ -11,13 +11,13 @@ Android APKs, so no Kotlin code is reused.
   ledger, local-only diagnostics, Simplified Chinese + English.
 - **Builds in GitHub Actions** (`.github/workflows/harmony.yml`, unsigned HAP artifact;
   see the `harmony-v0.1.0-alpha1` preview release). Huawei signing is required before
-  installing on a device; AppGallery is the user channel.
+  installing on a device; signing and device testing are deferred until a HarmonyOS device is available.
 - **Not available on HarmonyOS**: usage awareness / app-aware escalation (system-only
   APIs) and full-screen lock-screen takeover (reserved API). The Android edition keeps
   those features; the HarmonyOS edition is intentionally reminder-only.
-- Distribution: AppGallery is the only user-facing channel for HarmonyOS NEXT (HAP
-  sideloading is developer-only, UDID-bound debug signing). The GitHub Release can carry
-  a build artifact for developers/testers, but ordinary users install from AppGallery.
+- Distribution: AppGallery is optional and not a current goal. HAP sideloading is
+  developer-only (UDID-bound debug signing), so the GitHub Release carries a build
+  artifact for developers/testers until a HarmonyOS device and signing setup exist.
 
 ## Build from source
 
@@ -65,4 +65,4 @@ No internet permission.
    `PUBLISH_AGENT_REMINDER`; the system manages reminders after the app is frozen).
 2. Diagnostics export/share and weekly ledger.
 3. Live View (实况窗) wind-down capsule once the app has a scenario entitlement.
-4. AppGallery listing, privacy policy, privacy labels.
+4. Optional AppGallery listing, privacy policy and privacy labels — only if distribution is ever wanted.
