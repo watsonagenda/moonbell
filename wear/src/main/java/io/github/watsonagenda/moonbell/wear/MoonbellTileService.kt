@@ -12,12 +12,15 @@ import androidx.wear.protolayout.material3.Typography.LABEL_MEDIUM
 import androidx.wear.protolayout.material3.primaryLayout
 import androidx.wear.protolayout.material3.text
 import androidx.wear.protolayout.types.layoutString
+import androidx.wear.tiles.EventBuilders
 import androidx.wear.tiles.Material3TileService
 import androidx.wear.tiles.RequestBuilders.TileRequest
 import androidx.wear.tiles.TileBuilders.Tile
 import androidx.wear.tiles.TileService
 import androidx.wear.tiles.tile
 import androidx.wear.protolayout.DimensionBuilders.expand
+import com.google.common.util.concurrent.ListenableFuture
+import kotlin.time.Duration.Companion.seconds
 
 class MoonbellTileService : Material3TileService() {
     override suspend fun MaterialScope.tileResponse(requestParams: TileRequest): Tile {
@@ -52,7 +55,24 @@ class MoonbellTileService : Material3TileService() {
                 )
             },
         )
-        return tile(Timeline.fromLayoutElement(layout))
+        return tile(
+            Timeline.fromLayoutElement(layout),
+            freshness = if (state.hasData) 60.seconds else 0.seconds,
+        )
+    }
+
+    override fun onTileAddEvent(requestParams: EventBuilders.TileAddEvent) {
+        super.onTileAddEvent(requestParams)
+        WearMessenger.requestState(this)
+    }
+
+    override fun onRecentInteractionEventsAsync(
+        events: List<EventBuilders.TileInteractionEvent>,
+    ): ListenableFuture<Void> {
+        if (events.any { it.eventType == EventBuilders.TileInteractionEvent.ENTER }) {
+            WearMessenger.requestState(this)
+        }
+        return super.onRecentInteractionEventsAsync(events)
     }
 
     companion object {

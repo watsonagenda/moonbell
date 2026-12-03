@@ -92,7 +92,7 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 **Wear OS watch (optional):** install `moonbell-wear-v0.5.1.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile from the Wear OS tile carousel. No extra download.
 
-Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install v0.5.0; later releases update in place. F-Droid will re-sign its own builds.
+Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v0.5.1); later releases update in place. F-Droid will re-sign its own builds.
 
 **HarmonyOS:** the Android APK runs on HarmonyOS 4.x and earlier. HarmonyOS 5/6/7 ("NEXT") cannot install APKs, so this repository also contains a native ArkTS/ArkUI edition in [`harmony/`](harmony/README.md). It is an experimental 0.1.0 alpha (reminder-only): GitHub Actions compiles it, and the [HarmonyOS preview release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.1.0-alpha1) carries an **unsigned** HAP for developers/testers. After Huawei signing, device testing and AppGallery review, that becomes the user channel.
 
@@ -103,7 +103,7 @@ in [docs/DOMESTIC.md](docs/DOMESTIC.md). Short version: the open path is Android
 Updates (ColorOS 16+, MagicOS 10+, overseas OriginOS 6, community-reported HyperOS 3.1+);
 Xiaomi's private 焦点通知/超级岛 needs enterprise certification and a store-signed build, so
 FOSS builds do not use it. Chinese bands and most watches only mirror phone notifications;
-a native companion ships for Wear OS watches (v0.5, global GMS SKUs only).
+a native companion and tile ship for Wear OS watches (v0.5.1, global GMS SKUs only).
 
 ## Permissions, and why
 

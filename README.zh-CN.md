@@ -92,13 +92,13 @@
 
 **Wear OS 手表（可选）：** 在手表上安装 `moonbell-wear-v0.5.1.apk`，手机端 APK 保持安装。两者使用同一包名与签名，Wear Data Layer 才能配对。手表需开启开发者选项，通过 ADB（蓝牙或 Wi-Fi 调试）侧载。表端只通过已配对的附近连接与手机通信，不会打开网络套接字。仅支持带 Google Play 服务的全球版 Wear OS 手表。长按手机桌面可添加 2×2 晚钟小组件；手表磁贴从表盘磁贴列表添加，无需额外下载。
 
-从 v0.5.0 起，Release APK 使用晚钟的稳定发布密钥（`CN=Moonbell`）签名，手机与手表 APK 共用同一签名（CI 会校验）。如果你装过 v0.4.0 或更早的 debug 签名版本，需要先卸载一次——Android 不接受签名变更——再安装 v0.5.0；之后的版本可以原地升级。F-Droid 会用其自己的密钥重新签名。
+从 v0.5.0 起，Release APK 使用晚钟的稳定发布密钥（`CN=Moonbell`）签名，手机与手表 APK 共用同一签名（CI 会校验）。如果你装过 v0.4.0 或更早的 debug 签名版本，需要先卸载一次——Android 不接受签名变更——再安装最新版（v0.5.1）；之后的版本可以原地升级。F-Droid 会用其自己的密钥重新签名。
 
 **鸿蒙：** APK 可以在 HarmonyOS 4.x 及更早（安卓内核）设备上运行；HarmonyOS 5/6/7（NEXT）无法安装 APK，所以同一仓库新增了原生 ArkTS/ArkUI 版（[`harmony/`](harmony/README.md)）。目前是实验性的 0.1.0 alpha（提醒版）：GitHub Actions 已能编译，并在 [HarmonyOS 预览 Release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.1.0-alpha1) 提供**未签名** HAP 供开发者自签测试；完成华为签名、真机测试与 AppGallery 审核后才会成为普通用户渠道。
 
 ## 国产生态适配
 
-哪些国产系统/手环/手表能做什么、不能做什么，都记在 [docs/DOMESTIC.md](docs/DOMESTIC.md)。一句话：公开可行的是 Android 实时活动（ColorOS 16+、MagicOS 10+、海外 OriginOS 6，以及社区实测的 HyperOS 3.1+）；小米私有的焦点通知/超级岛需要企业认证与商店签名，FOSS 构建不使用；国产手环和大多数手表只能镜像通知，原生伴侣已对 Wear OS 手表提供（v0.5，仅全球版 GMS 机型）。
+哪些国产系统/手环/手表能做什么、不能做什么，都记在 [docs/DOMESTIC.md](docs/DOMESTIC.md)。一句话：公开可行的是 Android 实时活动（ColorOS 16+、MagicOS 10+、海外 OriginOS 6，以及社区实测的 HyperOS 3.1+）；小米私有的焦点通知/超级岛需要企业认证与商店签名，FOSS 构建不使用；国产手环和大多数手表只能镜像通知，原生伴侣与磁贴已对 Wear OS 手表提供（v0.5.1，仅全球版 GMS 机型）。
 
 ## 权限与原因
 
