@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +55,8 @@ import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 fun TonightScreen(
     ui: MainUiState,
     onAck: () -> Unit,
+    audioPlaying: Boolean = false,
+    onToggleAudio: () -> Unit = {},
     hazeState: HazeState? = null,
     heroHaze: Boolean = true,
 ) {
@@ -70,6 +73,9 @@ fun TonightScreen(
         HeaderRow(ui)
         HeroCard(ui, if (heroHaze) hazeState else null)
         ui.nextStep?.let { NextUpCard(ui, it) }
+        if (ui.settings.windDownAudioEnabled && !ui.acked) {
+            RainCard(ui, audioPlaying, onToggleAudio)
+        }
         SectionLabel(
             text = stringResource(R.string.home_tonight_ritual),
             modifier = Modifier.padding(top = 8.dp, start = 4.dp),
@@ -247,6 +253,40 @@ private fun NextUpCard(ui: MainUiState, step: PlannedStep) {
                     text = stringResource(R.string.home_in, MoonbellFormat.minutesText(context, minutes)),
                     style = MaterialTheme.typography.labelSmall,
                     color = TextTertiary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RainCard(ui: MainUiState, playing: Boolean, onToggle: () -> Unit) {
+    GlassPanel(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.audio_card_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TextPrimary,
+                )
+                Text(
+                    text = stringResource(if (playing) R.string.audio_playing else R.string.audio_card_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (playing) MoonCream else TextTertiary,
+                )
+            }
+            TextButton(onClick = onToggle) {
+                Text(
+                    text = stringResource(if (playing) R.string.audio_stop else R.string.audio_play),
+                    color = MoonCream,
                 )
             }
         }

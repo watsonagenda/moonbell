@@ -245,4 +245,17 @@
     <string name="settings_live_card">Live card</string>
     <string name="settings_live_card_desc">Let the system promote the wind-down card (Android 16+)</string>
     <string name="wear_prepare_bed">Get into bed</string>
+    <string name="settings_wind_down_audio">Local wind-down rain</string>
+    <string name="settings_wind_down_audio_desc">Synthesized on this phone. No network. Play it from Tonight.</string>
+    <string name="audio_card_title">Local rain</string>
+    <string name="audio_card_desc">Pink + brown noise generated on this phone. Up to 60 minutes.</string>
+    <string name="audio_play">Play rain</string>
+    <string name="audio_stop">Stop</string>
+    <string name="audio_playing">Playing · tap to stop</string>
+    <string name="audio_channel_name">Wind-down audio</string>
+    <string name="audio_channel_desc">Local rain loop for falling asleep</string>
+    <string name="audio_notification_title">Local rain is playing</string>
+    <string name="audio_notification_text">Up to 60 minutes. Tap Stop to end it.</string>
+    <string name="widget_name">Moonbell — tonight</string>
+    <string name="widget_description">Bedtime, countdown and next wind-down step</string>
 </resources>

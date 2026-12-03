@@ -123,6 +123,7 @@ object WearSync {
         app.container.settingsRepository.acknowledgeBedtime(night)
         MoonbellNotifications.cancelAll(context)
         app.container.reminderScheduler.cancelEscalations(night)
+        io.github.watsonagenda.moonbell.audio.WindDownAudioService.stop(context)
         context.sendBroadcast(
             Intent(BedtimeActivity.ACTION_CLOSE_BEDTIME).setPackage(context.packageName),
         )

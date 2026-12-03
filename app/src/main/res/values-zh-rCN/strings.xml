@@ -245,4 +245,17 @@
     <string name="settings_live_card">实时活动卡片</string>
     <string name="settings_live_card_desc">允许系统把睡前仪式升级为实时活动（Android 16+）</string>
     <string name="wear_prepare_bed">准备上床</string>
+    <string name="settings_wind_down_audio">本地睡前雨声</string>
+    <string name="settings_wind_down_audio_desc">手机实时合成，不联网；可在“今晚”页播放。</string>
+    <string name="audio_card_title">本地雨声</string>
+    <string name="audio_card_desc">手机实时合成的粉红/布朗噪声，最多播放 60 分钟。</string>
+    <string name="audio_play">播放雨声</string>
+    <string name="audio_stop">停止</string>
+    <string name="audio_playing">播放中 · 点击停止</string>
+    <string name="audio_channel_name">睡前声音</string>
+    <string name="audio_channel_desc">帮助入睡的本地雨声</string>
+    <string name="audio_notification_title">本地雨声播放中</string>
+    <string name="audio_notification_text">最多 60 分钟；点“停止”结束。</string>
+    <string name="widget_name">晚钟 · 今晚</string>
+    <string name="widget_description">熄灯时间、倒计时与下一项睡前仪式</string>
 </resources>

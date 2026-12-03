@@ -12,6 +12,7 @@ import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.wear.WearSync
+import io.github.watsonagenda.moonbell.widget.MoonbellWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -69,6 +70,7 @@ class MoonbellApp : Application() {
             container.settingsRepository.settings.collect { settings ->
                 container.reminderScheduler.rescheduleAll(settings)
                 WearSync.pushState(this@MoonbellApp, settings)
+                runCatching { MoonbellWidget().updateAll(this@MoonbellApp) }
             }
         }
     }

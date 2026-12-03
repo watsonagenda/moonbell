@@ -68,6 +68,7 @@ fun SettingsScreen(
     onEditBedtime: (LocalTime) -> Unit,
     onEditWake: (LocalTime) -> Unit,
     onMorningAnchorChange: (Boolean) -> Unit,
+    onWindDownAudioChange: (Boolean) -> Unit,
     onStrictChange: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
     onOpenUsage: () -> Unit,
@@ -171,6 +172,24 @@ fun SettingsScreen(
             }
         }
 
+        item {
+            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                SettingRow(
+                    title = stringResource(R.string.settings_wind_down_audio),
+                    subtitle = stringResource(R.string.settings_wind_down_audio_desc),
+                    trailing = {
+                        Switch(
+                            checked = ui.settings.windDownAudioEnabled,
+                            onCheckedChange = onWindDownAudioChange,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                checkedThumbColor = MoonCream,
+                            ),
+                        )
+                    },
+                )
+            }
+        }
         item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 SettingRow(

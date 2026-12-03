@@ -97,6 +97,7 @@ class BedtimeActivity : ComponentActivity() {
                                 repo.acknowledgeBedtime(resolvedNight)
                                 MoonbellNotifications.cancelAll(context)
                                 app.container.reminderScheduler.cancelEscalations(resolvedNight)
+                                io.github.watsonagenda.moonbell.audio.WindDownAudioService.stop(context)
                                 finish()
                             }
                         },

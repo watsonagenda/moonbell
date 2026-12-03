@@ -54,6 +54,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.rememberHazeState
 import io.github.watsonagenda.moonbell.R
+import io.github.watsonagenda.moonbell.audio.WindDownAudioService
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.SettingsRepository
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
@@ -107,6 +108,7 @@ fun MoonbellRoot(
 
     val settings = settingsOrNull ?: return
     val ui = remember(settings, now) { buildMainUiState(settings, now) }
+    val audioPlaying by WindDownAudioService.playing.collectAsState()
     val scope = rememberCoroutineScope()
     // Haze refraction is opt-in (debug `--es hero haze`): its daylight material
     // fights the night palette, so the default is the hand-tuned dark glass.
@@ -130,6 +132,7 @@ fun MoonbellRoot(
             repo.acknowledgeBedtime(ui.nightOf)
             MoonbellNotifications.cancelAll(context)
             app.container.reminderScheduler.cancelEscalations(ui.nightOf)
+            WindDownAudioService.stop(context)
         }
     }
 
@@ -176,7 +179,20 @@ fun MoonbellRoot(
                 var tab by rememberSaveable { mutableIntStateOf(initialTab) }
                 Box(Modifier.fillMaxSize()) {
                     when (tab) {
-                        0 -> TonightScreen(ui = ui, onAck = onAck, hazeState = hazeState, heroHaze = heroHaze)
+                        0 -> TonightScreen(
+                            ui = ui,
+                            onAck = onAck,
+                            audioPlaying = audioPlaying,
+                            onToggleAudio = {
+                                if (audioPlaying) {
+                                    WindDownAudioService.stop(context)
+                                } else {
+                                    WindDownAudioService.start(context)
+                                }
+                            },
+                            hazeState = hazeState,
+                            heroHaze = heroHaze,
+                        )
                         1 -> RitualScreen(
                             ui = ui,
                             onToggleStep = { key, enabled ->
@@ -193,6 +209,10 @@ fun MoonbellRoot(
                             onEditBedtime = { scope.launch { repo.setBedtime(it) } },
                             onEditWake = { scope.launch { repo.setWakeTime(it) } },
                             onMorningAnchorChange = { scope.launch { repo.setMorningAnchorEnabled(it) } },
+                            onWindDownAudioChange = {
+                                scope.launch { repo.setWindDownAudioEnabled(it) }
+                                if (!it) WindDownAudioService.stop(context)
+                            },
                             onStrictChange = { scope.launch { repo.setStrictMode(it) } },
                             onRequestNotifications = requestNotifications,
                             onOpenUsage = { showUsage = true },

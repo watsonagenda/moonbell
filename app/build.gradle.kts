@@ -92,6 +92,7 @@ dependencies {
     implementation(libs.androidx.documentfile)
     implementation(libs.haze)
     implementation(libs.haze.glass)
+    implementation(libs.androidx.glance.appwidget)
     implementation(libs.play.services.wearable)
 
     testImplementation(libs.junit)

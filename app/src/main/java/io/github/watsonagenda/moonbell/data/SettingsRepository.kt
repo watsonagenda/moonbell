@@ -31,6 +31,8 @@ data class MoonbellSettings(
     val bedtime: LocalTime = LocalTime.of(21, 30),
     val wakeTime: LocalTime = LocalTime.of(6, 30),
     val morningAnchorEnabled: Boolean = true,
+    /** Opt-in local rain loop for the wind-down window. */
+    val windDownAudioEnabled: Boolean = false,
     /** Protocol step keys the user has switched off. Everything else is on. */
     val disabledStepKeys: Set<String> = emptySet(),
     /** Per-step offset overrides in minutes relative to lights-out. */
@@ -78,6 +80,7 @@ class SettingsRepository(private val context: Context) {
             bedtime = LocalTime.ofSecondOfDay(((prefs[KEY_BEDTIME_MINUTES] ?: DEFAULT_BEDTIME_MINUTES) * 60).toLong()),
             wakeTime = LocalTime.ofSecondOfDay(((prefs[KEY_WAKE_MINUTES] ?: DEFAULT_WAKE_MINUTES) * 60).toLong()),
             morningAnchorEnabled = prefs[KEY_MORNING_ANCHOR] ?: true,
+            windDownAudioEnabled = prefs[KEY_WIND_DOWN_AUDIO] ?: false,
             disabledStepKeys = prefs[KEY_DISABLED_STEPS] ?: emptySet(),
             stepOffsets = parseOffsets(prefs[KEY_STEP_OFFSETS] ?: emptySet()),
             strictMode = prefs[KEY_STRICT_MODE] ?: true,
@@ -114,6 +117,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setMorningAnchorEnabled(enabled: Boolean) {
         context.moonbellDataStore.edit { it[KEY_MORNING_ANCHOR] = enabled }
+    }
+
+    suspend fun setWindDownAudioEnabled(enabled: Boolean) {
+        context.moonbellDataStore.edit { it[KEY_WIND_DOWN_AUDIO] = enabled }
     }
 
     suspend fun setStrictMode(enabled: Boolean) {
