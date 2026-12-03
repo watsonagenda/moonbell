@@ -9,7 +9,8 @@ import {
   minutesBetween,
   nextStep,
   pad2,
-  stepTime
+  stepTime,
+  weekStartKey
 } from '../common/Plan';
 import { Reminders } from '../common/Reminders';
 import { Diagnostics } from '../common/Diagnostics';
@@ -45,7 +46,12 @@ struct Index {
   @State notificationsEnabled: boolean = false;
   @State borrowedTonight: number = 0;
   @State nightlyBudget: number = 15;
+  @State borrowedThisWeek: number = 0;
+  @State weeklyBudget: number = 60;
+  @State weekBorrowCount: number = 0;
+  @State weekConfirmCount: number = 0;
   @State logPath: string = '';
+  @State logMessage: string = '';
   private timerId: number = -1;
 
   aboutToAppear(): void {
@@ -81,6 +87,7 @@ struct Index {
     this.diagnosticsEnabled = s.diagnostics;
     this.streak = s.streak;
     this.nightlyBudget = s.nightlyBudget;
+    this.weeklyBudget = s.weeklyBudget;
   }
 
   private async ensureReminders(context: common.UIAbilityContext): Promise<void> {
@@ -128,6 +135,10 @@ struct Index {
     this.streak = s.streak;
     const today = dateKey(now);
     this.borrowedTonight = s.borrowDate === today ? s.borrowedTonight : 0;
+    const week = weekStartKey(now);
+    this.borrowedThisWeek = s.weekStart === week ? s.borrowedThisWeek : 0;
+    this.weekBorrowCount = s.weekStart === week ? s.weekBorrowCount : 0;
+    this.weekConfirmCount = s.weekStart === week ? s.weekConfirmCount : 0;
   }
 
   private timeText(date: Date): string {
@@ -175,6 +186,14 @@ struct Index {
       const yesterday = new Date(now.getTime() - 24 * 3600 * 1000);
       s.streak = s.ackedDate === dateKey(yesterday) ? s.streak + 1 : 1;
       s.ackedDate = today;
+      const week = weekStartKey(now);
+      if (s.weekStart !== week) {
+        s.weekStart = week;
+        s.borrowedThisWeek = 0;
+        s.weekBorrowCount = 0;
+        s.weekConfirmCount = 0;
+      }
+      s.weekConfirmCount += 1;
     }
     await SettingsStore.save(context);
     const ok = await Reminders.publishAll(context, true);
@@ -189,21 +208,49 @@ struct Index {
   private async borrowFive(): Promise<void> {
     const context = getContext(this) as common.UIAbilityContext;
     const s = SettingsStore.current;
-    const today = dateKey(new Date());
+    const now = new Date();
+    const today = dateKey(now);
+    const week = weekStartKey(now);
+    if (s.weekStart !== week) {
+      s.weekStart = week;
+      s.borrowedThisWeek = 0;
+      s.weekBorrowCount = 0;
+      s.weekConfirmCount = 0;
+    }
     if (s.borrowDate !== today) {
       s.borrowDate = today;
       s.borrowedTonight = 0;
     }
-    if (s.borrowedTonight + 5 > s.nightlyBudget) {
-      this.reminderStatus = tr('今晚额度已用完', 'No budget left tonight');
+    if (s.borrowedTonight + 5 > s.nightlyBudget || s.borrowedThisWeek + 5 > s.weeklyBudget) {
+      this.reminderStatus = tr('今晚或本周额度已用完', 'No budget left tonight or this week');
       this.refresh();
       return;
     }
     s.borrowedTonight += 5;
+    s.borrowedThisWeek += 5;
+    s.weekBorrowCount += 1;
     await SettingsStore.save(context);
-    Diagnostics.log(context, 'Ledger', `borrowed 5 tonight=${s.borrowedTonight}`);
+    Diagnostics.log(
+      context,
+      'Ledger',
+      `borrowed 5 tonight=${s.borrowedTonight} week=${s.borrowedThisWeek}`
+    );
     this.syncFromSettings();
     this.refresh();
+  }
+
+  private async shareLog(): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    const shared = await Diagnostics.share(context);
+    this.logMessage = shared
+      ? tr('已打开系统分享面板', 'Share sheet opened')
+      : tr('暂无日志：先开启采集并操作一会儿', 'No log yet — enable collection and use the app first');
+  }
+
+  private clearLog(): void {
+    const context = getContext(this) as common.UIAbilityContext;
+    Diagnostics.clear(context);
+    this.logMessage = tr('日志已清空', 'Log cleared');
   }
 
   @Builder
@@ -316,11 +363,16 @@ struct Index {
         Row() {
           Text(tr('借时额度', 'Snooze budget')).fontSize(14).fontColor('#F5F3FF')
           Blank()
-          Text(tr(`今晚剩余 ${this.nightlyBudget - this.borrowedTonight} 分钟`,
-            `${this.nightlyBudget - this.borrowedTonight} min left`))
-            .fontSize(12)
-            .fontColor('#F7E8C2')
+          Text(tr('每周上限 ${this.weeklyBudget} 分钟', `${this.weeklyBudget} min/week`))
+            .fontSize(11)
+            .fontColor('#6E6A93')
         }
+        Text(tr(
+          `今晚剩余 ${this.nightlyBudget - this.borrowedTonight} 分钟 · 本周剩余 ${this.weeklyBudget - this.borrowedThisWeek} 分钟`,
+          `${this.nightlyBudget - this.borrowedTonight} min tonight · ${this.weeklyBudget - this.borrowedThisWeek} min this week`
+        ))
+        .fontSize(12)
+        .fontColor('#F7E8C2')
         Row() {
           Button(tr('借 5 分钟', 'Borrow 5 min'))
             .backgroundColor('#22FFFFFF')
@@ -339,6 +391,23 @@ struct Index {
       .padding(14)
       .borderRadius(22)
       .backgroundColor('#10FFFFFF')
+
+      if (this.weekBorrowCount > 0 || this.weekConfirmCount > 0) {
+        Column({ space: 4 }) {
+          Text(tr('本周回顾', 'This week')).fontSize(13).fontColor('#F5F3FF')
+          Text(tr(
+            `借时 ${this.weekBorrowCount} 次 · ${this.borrowedThisWeek} 分钟 · 确认 ${this.weekConfirmCount} 晚`,
+            `${this.weekBorrowCount} borrows · ${this.borrowedThisWeek} min · ${this.weekConfirmCount} nights confirmed`
+          ))
+          .fontSize(11)
+          .fontColor('#A9A5CC')
+        }
+        .width('100%')
+        .padding(14)
+        .borderRadius(22)
+        .backgroundColor('#0EFFFFFF')
+        .alignItems(HorizontalAlign.Start)
+      }
     }
     .width('100%')
   }
@@ -468,6 +537,34 @@ struct Index {
         .fontSize(10)
         .fontColor('#6E6A93')
         .width('100%')
+
+      Row({ space: 10 }) {
+        Button(tr('分享日志', 'Share log'))
+          .layoutWeight(1)
+          .height(40)
+          .borderRadius(20)
+          .backgroundColor('#22FFFFFF')
+          .fontColor('#F5F3FF')
+          .fontSize(13)
+          .onClick((): void => {
+            this.shareLog();
+          })
+        Button(tr('清空日志', 'Clear log'))
+          .layoutWeight(1)
+          .height(40)
+          .borderRadius(20)
+          .backgroundColor('#14FFFFFF')
+          .fontColor('#A9A5CC')
+          .fontSize(13)
+          .onClick((): void => {
+            this.clearLog();
+          })
+      }
+      .width('100%')
+
+      if (this.logMessage.length > 0) {
+        Text(this.logMessage).fontSize(11).fontColor('#F7E8C2').width('100%')
+      }
 
       Text(tr(
         `通知：${this.notificationsEnabled ? '已开启' : '未开启'} · ${this.reminderStatus}`,

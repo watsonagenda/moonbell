@@ -14,6 +14,11 @@ export class MoonbellSettings {
   borrowDate: string = '';
   borrowedTonight: number = 0;
   nightlyBudget: number = 15;
+  weekStart: string = '';
+  borrowedThisWeek: number = 0;
+  weeklyBudget: number = 60;
+  weekBorrowCount: number = 0;
+  weekConfirmCount: number = 0;
 }
 
 export class SettingsStore {
@@ -41,6 +46,11 @@ export class SettingsStore {
     s.borrowDate = await store.get('borrowDate', '') as string;
     s.borrowedTonight = await store.get('borrowedTonight', 0) as number;
     s.nightlyBudget = await store.get('nightlyBudget', 15) as number;
+    s.weekStart = await store.get('weekStart', '') as string;
+    s.borrowedThisWeek = await store.get('borrowedThisWeek', 0) as number;
+    s.weeklyBudget = await store.get('weeklyBudget', 60) as number;
+    s.weekBorrowCount = await store.get('weekBorrowCount', 0) as number;
+    s.weekConfirmCount = await store.get('weekConfirmCount', 0) as number;
   }
 
   static async save(context: common.UIAbilityContext): Promise<void> {
@@ -64,6 +74,11 @@ export class SettingsStore {
     await store.put('borrowDate', s.borrowDate);
     await store.put('borrowedTonight', s.borrowedTonight);
     await store.put('nightlyBudget', s.nightlyBudget);
+    await store.put('weekStart', s.weekStart);
+    await store.put('borrowedThisWeek', s.borrowedThisWeek);
+    await store.put('weeklyBudget', s.weeklyBudget);
+    await store.put('weekBorrowCount', s.weekBorrowCount);
+    await store.put('weekConfirmCount', s.weekConfirmCount);
     await store.flush();
   }
 }

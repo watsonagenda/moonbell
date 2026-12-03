@@ -1,7 +1,7 @@
 {
   "modelVersion": "5.0.0",
   "name": "moonbell-harmony",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Moonbell for HarmonyOS",
   "dependencies": {},
   "devDependencies": {}

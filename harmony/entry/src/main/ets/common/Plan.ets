@@ -9,6 +9,15 @@ export function dateKey(date: Date): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
+/** Monday of the current week, used by the weekly snooze ledger. */
+export function weekStartKey(date: Date): string {
+  const monday = new Date(date.getTime());
+  const day = monday.getDay();
+  const delta = day === 0 ? -6 : 1 - day;
+  monday.setDate(monday.getDate() + delta);
+  return dateKey(monday);
+}
+
 /** The bedtime of the night being displayed (today's, unless the night is already over). */
 export function bedtimeForDisplay(now: Date, settings: MoonbellSettings): Date {
   const bedtime = new Date(now.getTime());
