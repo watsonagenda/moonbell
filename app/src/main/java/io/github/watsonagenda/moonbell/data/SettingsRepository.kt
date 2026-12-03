@@ -313,6 +313,7 @@ class SettingsRepository(private val context: Context) {
         val KEY_BEDTIME_MINUTES = intPreferencesKey("bedtime_minutes")
         val KEY_WAKE_MINUTES = intPreferencesKey("wake_minutes")
         val KEY_MORNING_ANCHOR = booleanPreferencesKey("morning_anchor_enabled")
+        val KEY_WIND_DOWN_AUDIO = booleanPreferencesKey("wind_down_audio")
         val KEY_DISABLED_STEPS = stringSetPreferencesKey("disabled_steps")
         val KEY_STEP_OFFSETS = stringSetPreferencesKey("step_offsets")
         val KEY_STRICT_MODE = booleanPreferencesKey("strict_mode")
