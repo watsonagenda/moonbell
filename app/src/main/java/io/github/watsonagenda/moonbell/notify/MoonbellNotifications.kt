@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import io.github.watsonagenda.moonbell.BedtimeActivity
+import io.github.watsonagenda.moonbell.BorrowActivity
 import io.github.watsonagenda.moonbell.MainActivity
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.AppLanguage
@@ -162,13 +163,15 @@ object MoonbellNotifications {
     }
 
     /**
-     * The "wrap it up" check-in: shows the app we noticed plus four one-tap
-     * replies, so the user's state is captured without typing anything.
+     * The "wrap it up" check-in: shows the app we noticed plus one-tap replies
+     * (and a budgeted "borrow 5 minutes" when the ledger still has room).
      */
     fun showUsageNudge(
         context: Context,
+        settings: MoonbellSettings,
         appLabel: String,
         usageTodayText: String,
+        borrowAvailable: Boolean,
     ) {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)
@@ -179,34 +182,70 @@ object MoonbellNotifications {
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
+        if (borrowAvailable) {
+            val borrowIntent = if (settings.hardFrictionEnabled) {
+                PendingIntent.getActivity(
+                    context,
+                    760_001,
+                    Intent(context, BorrowActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        putExtra(BorrowActivity.EXTRA_APP_LABEL, appLabel)
+                    },
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+            } else {
+                usageBorrowIntent(context, appLabel)
+            }
+            builder.addAction(
+                NotificationCompat.Action(
+                    0,
+                    strings.getString(R.string.usage_action_borrow),
+                    borrowIntent,
+                ),
+            )
+        }
         builder.addAction(
             NotificationCompat.Action(
                 0,
                 strings.getString(R.string.usage_action_video),
-                usageReplyIntent(context, "video", 1),
+                usageReplyIntent(context, "video", 1, appLabel),
             ),
         )
         builder.addAction(
             NotificationCompat.Action(
                 0,
                 strings.getString(R.string.usage_action_chat),
-                usageReplyIntent(context, "chat", 2),
+                usageReplyIntent(context, "chat", 2, appLabel),
             ),
         )
         builder.addAction(
             NotificationCompat.Action(
                 0,
                 strings.getString(R.string.usage_action_work),
-                usageReplyIntent(context, "work", 3),
+                usageReplyIntent(context, "work", 3, appLabel),
             ),
         )
         builder.addAction(
             NotificationCompat.Action(
                 0,
                 strings.getString(R.string.usage_action_stop),
-                usageReplyIntent(context, "stop", 4),
+                usageReplyIntent(context, "stop", 4, appLabel),
             ),
         )
+        notifyCompat(context, ID_USAGE, builder.build())
+    }
+
+    fun showBorrowGranted(context: Context, remainingTonight: Int, remainingWeek: Int) {
+        if (!canPost(context)) return
+        val strings = AppLanguage.wrap(context)
+        val text = strings.getString(R.string.usage_borrow_granted, remainingTonight, remainingWeek)
+        val builder = base(context, CHANNEL_USAGE)
+            .setContentTitle(strings.getString(R.string.usage_borrow_granted_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
         notifyCompat(context, ID_USAGE, builder.build())
     }
 
@@ -288,14 +327,33 @@ object MoonbellNotifications {
         )
     }
 
-    private fun usageReplyIntent(context: Context, reply: String, index: Int): PendingIntent {
+    private fun usageReplyIntent(
+        context: Context,
+        reply: String,
+        index: Int,
+        appLabel: String,
+    ): PendingIntent {
         val intent = Intent(context, NotificationActionReceiver::class.java).apply {
             action = NotificationActionReceiver.ACTION_USAGE_REPLY
             putExtra(NotificationActionReceiver.EXTRA_USAGE_REPLY, reply)
+            putExtra(NotificationActionReceiver.EXTRA_APP_LABEL, appLabel)
         }
         return PendingIntent.getBroadcast(
             context,
             750_000 + index,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun usageBorrowIntent(context: Context, appLabel: String): PendingIntent {
+        val intent = Intent(context, NotificationActionReceiver::class.java).apply {
+            action = NotificationActionReceiver.ACTION_BORROW
+            putExtra(NotificationActionReceiver.EXTRA_APP_LABEL, appLabel)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            755_001,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

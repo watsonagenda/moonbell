@@ -1,5 +1,6 @@
 package io.github.watsonagenda.moonbell.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,12 +15,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,8 +43,10 @@ import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.components.IconCircle
 import io.github.watsonagenda.moonbell.ui.components.SettingRow
 import io.github.watsonagenda.moonbell.ui.components.TimePickerDialog
+import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
 import io.github.watsonagenda.moonbell.ui.theme.AuroraViolet
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
+import io.github.watsonagenda.moonbell.ui.theme.NightDeep
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
@@ -52,9 +58,11 @@ fun RitualScreen(
     onToggleStep: (String, Boolean) -> Unit,
     onEditBedtime: (java.time.LocalTime) -> Unit,
     onEditWake: (java.time.LocalTime) -> Unit,
+    onOffsetChange: (String, Int?) -> Unit,
 ) {
     val context = LocalContext.current
     var picker by remember { mutableStateOf<String?>(null) }
+    var editingSpec by remember { mutableStateOf<RitualStepSpec?>(null) }
 
     LazyColumn(
         modifier = Modifier
@@ -96,10 +104,13 @@ fun RitualScreen(
             }
         }
         items(WindDownProtocol.steps) { spec ->
+            val effectiveOffset = ui.settings.stepOffsets[spec.key] ?: spec.offsetMinutes
             RitualSpecCard(
                 spec = spec,
+                effectiveOffset = effectiveOffset,
                 enabled = spec.key !in ui.settings.disabledStepKeys,
                 onToggle = { onToggleStep(spec.key, it) },
+                onEdit = if (spec.key == "lights_out") null else ({ editingSpec = spec }),
             )
         }
     }
@@ -124,17 +135,87 @@ fun RitualScreen(
             },
         )
     }
+
+    editingSpec?.let { spec ->
+        val effective = ui.settings.stepOffsets[spec.key] ?: spec.offsetMinutes
+        OffsetDialog(
+            spec = spec,
+            effectiveOffset = effective,
+            onOffsetChange = onOffsetChange,
+            onDismiss = { editingSpec = null },
+        )
+    }
+}
+
+@Composable
+private fun OffsetDialog(
+    spec: RitualStepSpec,
+    effectiveOffset: Int,
+    onOffsetChange: (String, Int?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    var offset by remember(spec.key) { mutableIntStateOf(effectiveOffset) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = NightDeep,
+        titleContentColor = TextPrimary,
+        title = { Text(stringResource(R.string.ritual_adjust_title)) },
+        text = {
+            Column(Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(
+                        R.string.ritual_current_offset,
+                        MoonbellFormat.minutesText(context, abs(offset).toLong()),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                )
+                Spacer(Modifier.height(10.dp))
+                TextButton(onClick = {
+                    offset = (offset - 15).coerceIn(-720, -5)
+                    onOffsetChange(spec.key, offset)
+                }) {
+                    Text(stringResource(R.string.ritual_earlier_15), color = TextPrimary)
+                }
+                TextButton(onClick = {
+                    offset = (offset + 15).coerceIn(-720, -5)
+                    onOffsetChange(spec.key, offset)
+                }) {
+                    Text(stringResource(R.string.ritual_later_15), color = TextPrimary)
+                }
+                TextButton(onClick = {
+                    offset = spec.offsetMinutes
+                    onOffsetChange(spec.key, null)
+                }) {
+                    Text(stringResource(R.string.ritual_reset_default), color = MoonCream)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_done), color = MoonCream)
+            }
+        },
+    )
 }
 
 @Composable
 private fun RitualSpecCard(
     spec: RitualStepSpec,
+    effectiveOffset: Int,
     enabled: Boolean,
     onToggle: (Boolean) -> Unit,
+    onEdit: (() -> Unit)?,
 ) {
     val context = LocalContext.current
-    val isLightsOut = spec.offsetMinutes == 0
-    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+    val isLightsOut = spec.key == "lights_out"
+    GlassPanel(
+        Modifier
+            .fillMaxWidth()
+            .then(if (onEdit != null) Modifier.clickable { onEdit() } else Modifier),
+        shape = RoundedCornerShape(24.dp),
+    ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconCircle(icon = spec.icon, size = 42.dp, tint = MoonCream)
@@ -151,7 +232,7 @@ private fun RitualSpecCard(
                         } else {
                             stringResource(
                                 R.string.ritual_minutes_before,
-                                MoonbellFormat.minutesText(context, abs(spec.offsetMinutes).toLong()),
+                                MoonbellFormat.minutesText(context, abs(effectiveOffset).toLong()),
                             )
                         },
                         style = MaterialTheme.typography.labelSmall,
@@ -190,6 +271,14 @@ private fun RitualSpecCard(
                         text = stringResource(R.string.citation_prefix, spec.citationLabel),
                         style = MaterialTheme.typography.labelSmall,
                         color = TextTertiary,
+                    )
+                }
+                if (onEdit != null) {
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = stringResource(R.string.ritual_adjust),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = AuroraTeal,
                     )
                 }
             }

@@ -4,7 +4,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import io.github.watsonagenda.moonbell.MoonbellApp
+import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.UsageLedger
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -17,6 +19,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_ACK -> handleAck(context, app, intent)
             ACTION_USAGE_REPLY -> handleUsageReply(context, app, intent)
+            ACTION_BORROW -> handleBorrow(context, app, intent)
         }
     }
 
@@ -31,6 +34,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     SleepPlanEngine.currentNight(ZonedDateTime.now(), settings.bedtime)
                 }
                 app.container.settingsRepository.acknowledgeBedtime(night)
+                Diagnostics.log(context, "Action", "ack bedtime night=$night")
                 MoonbellNotifications.cancelAll(context)
                 app.container.reminderScheduler.cancelEscalations(night)
             } finally {
@@ -41,12 +45,14 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
     private fun handleUsageReply(context: Context, app: MoonbellApp, intent: Intent) {
         val reply = intent.getStringExtra(EXTRA_USAGE_REPLY) ?: return
+        val appLabel = intent.getStringExtra(EXTRA_APP_LABEL)
         val pending = goAsync()
         app.appScope.launch {
             try {
                 val repository = app.container.settingsRepository
                 val settings = repository.settingsSnapshot()
-                repository.recordUsageReply(reply)
+                repository.recordUsageReply(reply, appLabel)
+                Diagnostics.log(context, "Action", "usage reply=$reply app=$appLabel")
                 MoonbellNotifications.cancelUsage(context)
                 if (reply == REPLY_STOP) {
                     // "Putting it down": no more usage nudges until the window ends.
@@ -62,11 +68,49 @@ class NotificationActionReceiver : BroadcastReceiver() {
         }
     }
 
+    private fun handleBorrow(context: Context, app: MoonbellApp, intent: Intent) {
+        val appLabel = intent.getStringExtra(EXTRA_APP_LABEL) ?: ""
+        val pending = goAsync()
+        app.appScope.launch {
+            try {
+                val repository = app.container.settingsRepository
+                val settings = repository.settingsSnapshot()
+                val now = ZonedDateTime.now()
+                val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
+                val weekStart = UsageLedger.weekStart(now.toLocalDate())
+                val result = repository.borrowMinutes(
+                    minutes = UsageLedger.BORROW_STEP_MINUTES,
+                    appLabel = appLabel,
+                    nightOf = nightOf,
+                    weekStart = weekStart,
+                )
+                MoonbellNotifications.cancelUsage(context)
+                Diagnostics.log(
+                    context,
+                    "Action",
+                    "borrow granted=${result.granted} remainingTonight=${result.remainingTonight} " +
+                        "remainingWeek=${result.remainingWeek} app=$appLabel",
+                )
+                if (result.granted) {
+                    MoonbellNotifications.showBorrowGranted(
+                        context,
+                        result.remainingTonight,
+                        result.remainingWeek,
+                    )
+                }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
     companion object {
         const val ACTION_ACK = "io.github.watsonagenda.moonbell.action.ACK_BEDTIME"
         const val ACTION_USAGE_REPLY = "io.github.watsonagenda.moonbell.action.USAGE_REPLY"
+        const val ACTION_BORROW = "io.github.watsonagenda.moonbell.action.BORROW"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_USAGE_REPLY = "usage_reply"
+        const val EXTRA_APP_LABEL = "app_label"
         const val REPLY_STOP = "stop"
     }
 }

@@ -1,6 +1,8 @@
 package io.github.watsonagenda.moonbell.ui.screens
 
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,6 +42,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.AppLanguage
+import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.Permissions
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
@@ -88,6 +91,16 @@ fun SettingsScreen(
     val batteryOk = remember(refresh) { Permissions.batteryOptimizationIgnored(context) }
     val fullScreenOk = remember(refresh) { Permissions.canUseFullScreenIntent(context) }
     val version = remember { versionName(context) }
+    val diagnosticsEnabled = remember(refresh) { Diagnostics.isEnabled(context) }
+    val diagnosticsLocation = remember(refresh) { Diagnostics.locationLabel(context) }
+    val folderPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        if (uri != null) {
+            Diagnostics.setTreeUri(context, uri)
+            refresh++
+        }
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -201,8 +214,60 @@ fun SettingsScreen(
             }
         }
 
-        item { SectionLabel(stringResource(R.string.settings_about), Modifier.padding(start = 4.dp, top = 4.dp)) }
+        item { SectionLabel(stringResource(R.string.settings_diagnostics), Modifier.padding(start = 4.dp, top = 4.dp)) }
         item {
+            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                Column {
+                    SettingRow(
+                        title = stringResource(R.string.diagnostics_enabled),
+                        subtitle = stringResource(R.string.diagnostics_enabled_desc),
+                        trailing = {
+                            Switch(
+                                checked = diagnosticsEnabled,
+                                onCheckedChange = {
+                                    Diagnostics.setEnabled(context, it)
+                                    refresh++
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                    checkedThumbColor = MoonCream,
+                                ),
+                            )
+                        },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.diagnostics_location),
+                        valueText = diagnosticsLocation
+                            ?: stringResource(R.string.diagnostics_location_default),
+                        onClick = { folderPicker.launch(null) },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.diagnostics_share),
+                        onClick = { Diagnostics.share(context) },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.diagnostics_clear),
+                        onClick = {
+                            Diagnostics.clear(context)
+                            refresh++
+                        },
+                    )
+                }
+            }
+        }
+        item {
+            Text(
+                text = stringResource(R.string.diagnostics_privacy),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextTertiary,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+
+        item { SectionLabel(stringResource(R.string.settings_about), Modifier.padding(start = 4.dp, top = 4.dp)) }        item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column {
                     SettingRow(

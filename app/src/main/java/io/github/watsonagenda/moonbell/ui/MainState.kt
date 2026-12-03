@@ -47,6 +47,7 @@ fun buildMainUiState(settings: MoonbellSettings, now: ZonedDateTime): MainUiStat
         zone = zone,
         specs = WindDownProtocol.steps,
         enabledKeys = WindDownProtocol.enabledKeys(settings.disabledStepKeys),
+        offsetOverrides = settings.stepOffsets,
     )
     val bedtime = plan.bedtime
     var wake = SleepPlanEngine.bedtimeInstant(nightOf, settings.wakeTime, zone)

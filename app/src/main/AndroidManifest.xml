@@ -44,6 +44,13 @@
         </activity>
 
         <activity
+            android:name=".BorrowActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Moonbell" />
+
+        <activity
             android:name=".BedtimeActivity"
             android:excludeFromRecents="true"
             android:exported="false"
@@ -81,5 +88,15 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="io.github.watsonagenda.moonbell.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

@@ -38,10 +38,10 @@ data class NightPlan(
 ) {
     /** The first ritual step (excluding lights-out) that has not started yet. */
     fun nextStep(now: ZonedDateTime): PlannedStep? =
-        steps.firstOrNull { it.spec.offsetMinutes != 0 && it.at.isAfter(now) }
+        steps.firstOrNull { it.spec.key != "lights_out" && it.at.isAfter(now) }
 
     fun stateOf(step: PlannedStep, now: ZonedDateTime): StepState = when {
-        step.spec.offsetMinutes == 0 -> StepState.BEDTIME
+        step.spec.key == "lights_out" -> StepState.BEDTIME
         step.at.isAfter(now) -> if (step == nextStep(now)) StepState.NEXT else StepState.UPCOMING
         else -> StepState.PAST
     }
@@ -89,12 +89,14 @@ object SleepPlanEngine {
         zone: ZoneId,
         specs: List<RitualStepSpec>,
         enabledKeys: Set<String>,
+        offsetOverrides: Map<String, Int> = emptyMap(),
     ): NightPlan {
         val bed = bedtimeInstant(nightOf, bedtime, zone)
         val steps = specs
             .filter { it.key in enabledKeys }
-            .sortedBy { it.offsetMinutes }
-            .map { PlannedStep(it, bed.plusMinutes(it.offsetMinutes.toLong())) }
+            .map { spec -> spec to (offsetOverrides[spec.key] ?: spec.offsetMinutes) }
+            .sortedBy { it.second }
+            .map { (spec, offset) -> PlannedStep(spec, bed.plusMinutes(offset.toLong())) }
         return NightPlan(nightOf, bed, steps)
     }
 }

@@ -180,4 +180,51 @@
     <string name="usage_action_work">Working</string>
     <string name="usage_action_stop">Putting it down</string>
     <string name="notif_app_suffix"> (still on %1$s)</string>
+
+    <!-- v0.3: borrow ledger, recap, editable ritual -->
+    <string name="usage_action_borrow">Borrow 5 min</string>
+    <string name="usage_borrow_granted_title">Borrowed 5 minutes</string>
+    <string name="usage_borrow_granted">Tonight: %1$d min left · This week: %2$d min left</string>
+    <string name="usage_borrow_denied">No budget left tonight</string>
+    <string name="borrow_title">Borrow 5 minutes</string>
+    <string name="borrow_hint">Solve this to get 5 more minutes.</string>
+    <string name="borrow_current_app">Currently using %1$s</string>
+    <string name="borrow_question">%1$d + %2$d = ?</string>
+    <string name="borrow_wrong">Not quite — one more</string>
+    <string name="borrow_cancel">Never mind, off to bed</string>
+    <string name="borrow_denied">You’re out of budget for tonight. Time for bed.</string>
+    <string name="borrow_close">Close</string>
+    <string name="usage_budget_title">Snooze budget</string>
+    <string name="usage_budget_tonight">Tonight</string>
+    <string name="usage_budget_week">This week</string>
+    <string name="usage_budget_remaining">%1$d min left</string>
+    <string name="usage_budget_used_up">Used up</string>
+    <string name="usage_allowance_night">Nightly allowance</string>
+    <string name="usage_allowance_week">Weekly allowance</string>
+    <string name="usage_hard_friction">Solve before borrowing</string>
+    <string name="usage_hard_friction_desc">A quick math check before the 5-minute loan (off by default)</string>
+    <string name="usage_recap_title">This week</string>
+    <string name="usage_recap_empty">No check-ins yet this week</string>
+    <string name="usage_recap_summary">%1$d replies · %2$d min borrowed</string>
+    <string name="usage_recap_top_app">Most-nudged app: %1$s</string>
+    <string name="usage_recap_busiest">Peak hour: %1$d:00</string>
+    <string name="usage_recap_clear">Clear history</string>
+    <string name="ritual_adjust">Adjust</string>
+    <string name="ritual_adjust_title">Adjust time</string>
+    <string name="ritual_earlier_15">15 min earlier</string>
+    <string name="ritual_later_15">15 min later</string>
+    <string name="ritual_reset_default">Reset to default</string>
+    <string name="ritual_current_offset">Now: %1$s before lights-out</string>
+    <string name="action_done">Done</string>
+
+    <!-- Diagnostics: local-only, opt-in, user-shared -->
+    <string name="settings_diagnostics">Diagnostics</string>
+    <string name="diagnostics_enabled">Collect diagnostics</string>
+    <string name="diagnostics_enabled_desc">Written only on this device. Off by default, changeable anytime.</string>
+    <string name="diagnostics_location">Save location</string>
+    <string name="diagnostics_location_default">App-private folder</string>
+    <string name="diagnostics_choose">Choose folder</string>
+    <string name="diagnostics_share">Share log…</string>
+    <string name="diagnostics_clear">Clear log</string>
+    <string name="diagnostics_privacy">Logs never leave your phone unless you share them yourself. There is no telemetry, no upload, no network permission.</string>
 </resources>

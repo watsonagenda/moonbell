@@ -6,6 +6,7 @@ import android.content.Intent
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.UsageMonitor
+import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
@@ -48,10 +49,20 @@ class ReminderReceiver : BroadcastReceiver() {
 
         val bedtime = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
         // A reboot can deliver long-stale alarms; never nag about a moment that's gone.
-        if (now.isAfter(bedtime.plusMinutes(STALE_MINUTES))) return
-        if (spec.offsetMinutes != 0 && now.isAfter(bedtime.plusMinutes(spec.offsetMinutes.toLong() + STALE_MINUTES))) return
+        val triggerAt = intent.getLongExtra(EXTRA_TRIGGER_AT_MS, 0L)
+        val stale = if (triggerAt > 0L) {
+            now.toInstant().toEpochMilli() > triggerAt + STALE_MINUTES * 60_000L
+        } else {
+            now.isAfter(bedtime.plusMinutes(STALE_MINUTES))
+        }
+        Diagnostics.log(
+            context,
+            "Reminder",
+            "step ${spec.key} night=$nightOf stale=$stale acked=${settings.isAckedFor(nightOf)}",
+        )
+        if (stale) return
 
-        if (spec.offsetMinutes == 0) {
+        if (spec.key == "lights_out") {
             MoonbellNotifications.showBedtime(context, settings, nightOf)
             val firstEscalation = now.plusMinutes(Escalation.offsetsMinutes.first().toLong())
             app.container.reminderScheduler.scheduleEscalation(
@@ -80,6 +91,11 @@ class ReminderReceiver : BroadcastReceiver() {
         if (now.isAfter(bedtime.plusMinutes(STALE_MINUTES))) return
 
         val foregroundLabel = foregroundWatchedAppLabel(context, settings)
+        Diagnostics.log(
+            context,
+            "Reminder",
+            "escalation index=$index night=$nightOf fg=$foregroundLabel",
+        )
         MoonbellNotifications.showEscalation(context, settings, nightOf, index, foregroundLabel)
 
         val nextIndex = index + 1
@@ -116,6 +132,7 @@ class ReminderReceiver : BroadcastReceiver() {
         const val EXTRA_STEP_KEY = "step_key"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_ESCALATION_INDEX = "escalation_index"
+        const val EXTRA_TRIGGER_AT_MS = "trigger_at_ms"
 
         private const val STALE_MINUTES = 60L
     }

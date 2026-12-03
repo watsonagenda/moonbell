@@ -180,4 +180,51 @@
     <string name="usage_action_work">在工作</string>
     <string name="usage_action_stop">马上放下</string>
     <string name="notif_app_suffix">（仍在用 %1$s）</string>
+
+    <!-- v0.3：借时额度、回顾、可调仪式 -->
+    <string name="usage_action_borrow">借 5 分钟</string>
+    <string name="usage_borrow_granted_title">已借 5 分钟</string>
+    <string name="usage_borrow_granted">今晚还剩 %1$d 分钟 · 本周还剩 %2$d 分钟</string>
+    <string name="usage_borrow_denied">今晚额度已用完</string>
+    <string name="borrow_title">借 5 分钟</string>
+    <string name="borrow_hint">答对这道题，就再给你 5 分钟。</string>
+    <string name="borrow_current_app">当前 App：%1$s</string>
+    <string name="borrow_question">%1$d + %2$d = ?</string>
+    <string name="borrow_wrong">不对，换一道再试</string>
+    <string name="borrow_cancel">不借了，去睡</string>
+    <string name="borrow_denied">今晚额度已经用完了。该睡了。</string>
+    <string name="borrow_close">关闭</string>
+    <string name="usage_budget_title">借时额度</string>
+    <string name="usage_budget_tonight">今晚</string>
+    <string name="usage_budget_week">本周</string>
+    <string name="usage_budget_remaining">剩余 %1$d 分钟</string>
+    <string name="usage_budget_used_up">已用完</string>
+    <string name="usage_allowance_night">每晚额度</string>
+    <string name="usage_allowance_week">每周额度</string>
+    <string name="usage_hard_friction">借用前答题</string>
+    <string name="usage_hard_friction_desc">借 5 分钟前先答对一道算术题（默认关闭）</string>
+    <string name="usage_recap_title">本周回顾</string>
+    <string name="usage_recap_empty">本周还没有回执</string>
+    <string name="usage_recap_summary">%1$d 次回执 · 借出 %2$d 分钟</string>
+    <string name="usage_recap_top_app">最常被点名：%1$s</string>
+    <string name="usage_recap_busiest">高峰时段：%1$d 点</string>
+    <string name="usage_recap_clear">清空记录</string>
+    <string name="ritual_adjust">调整</string>
+    <string name="ritual_adjust_title">调整时间</string>
+    <string name="ritual_earlier_15">提前 15 分钟</string>
+    <string name="ritual_later_15">推迟 15 分钟</string>
+    <string name="ritual_reset_default">恢复默认</string>
+    <string name="ritual_current_offset">当前：熄灯前 %1$s</string>
+    <string name="action_done">完成</string>
+
+    <!-- 诊断日志：仅本地、默认关闭、用户主动分享 -->
+    <string name="settings_diagnostics">诊断日志</string>
+    <string name="diagnostics_enabled">收集诊断日志</string>
+    <string name="diagnostics_enabled_desc">只写入本机；默认关闭，随时可改。</string>
+    <string name="diagnostics_location">保存位置</string>
+    <string name="diagnostics_location_default">应用私有目录</string>
+    <string name="diagnostics_choose">选择文件夹</string>
+    <string name="diagnostics_share">分享日志…</string>
+    <string name="diagnostics_clear">清空日志</string>
+    <string name="diagnostics_privacy">日志不会自动离开手机——只有你主动分享时才会。没有遥测、没有上传，App 也没有网络权限。</string>
 </resources>

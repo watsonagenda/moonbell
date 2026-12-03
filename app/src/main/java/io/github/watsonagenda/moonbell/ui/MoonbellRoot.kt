@@ -165,6 +165,10 @@ fun MoonbellRoot(
                     onToggleWatched = { pkg, watched ->
                         scope.launch { repo.setWatchedPackage(pkg, watched) }
                     },
+                    onNightlyAllowanceChange = { scope.launch { repo.setNightlyBorrowMinutes(it) } },
+                    onWeeklyAllowanceChange = { scope.launch { repo.setWeeklyBorrowMinutes(it) } },
+                    onHardFrictionChange = { scope.launch { repo.setHardFrictionEnabled(it) } },
+                    onClearEvents = { scope.launch { repo.clearUsageEvents() } },
                 )
             }
 
@@ -180,6 +184,9 @@ fun MoonbellRoot(
                             },
                             onEditBedtime = { scope.launch { repo.setBedtime(it) } },
                             onEditWake = { scope.launch { repo.setWakeTime(it) } },
+                            onOffsetChange = { key, minutes ->
+                                scope.launch { repo.setStepOffset(key, minutes) }
+                            },
                         )
                         else -> SettingsScreen(
                             ui = ui,

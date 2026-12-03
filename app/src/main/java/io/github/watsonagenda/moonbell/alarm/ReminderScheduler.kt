@@ -9,6 +9,7 @@ import io.github.watsonagenda.moonbell.MainActivity
 import io.github.watsonagenda.moonbell.data.SettingsRepository
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.UsageMonitor
+import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
@@ -43,11 +44,18 @@ class ReminderScheduler(
                 zone = now.zone,
                 specs = WindDownProtocol.steps,
                 enabledKeys = enabled,
+                offsetOverrides = settings.stepOffsets,
             )
             plan.steps.forEachIndexed { index, step ->
                 if (step.at.isAfter(now)) scheduleStep(nightOf, index, step)
             }
         }
+        Diagnostics.log(
+            appContext,
+            "Alarms",
+            "reseed bedtime=${settings.bedtime} enabledSteps=${enabled.size} " +
+                "usageEnabled=${settings.usageNudgesEnabled}",
+        )
     }
 
     private fun scheduleStep(nightOf: LocalDate, stepIndex: Int, step: PlannedStep) {
@@ -55,6 +63,7 @@ class ReminderScheduler(
             action = ReminderReceiver.ACTION_STEP
             putExtra(ReminderReceiver.EXTRA_STEP_KEY, step.spec.key)
             putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+            putExtra(ReminderReceiver.EXTRA_TRIGGER_AT_MS, step.at.toInstant().toEpochMilli())
         }
         val pi = PendingIntent.getBroadcast(
             appContext,
@@ -93,6 +102,7 @@ class ReminderScheduler(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         setExact(next.toInstant().toEpochMilli(), pending)
+        Diagnostics.log(appContext, "Usage", "next check at $next")
     }
 
     private fun cancelUsageCheck() {

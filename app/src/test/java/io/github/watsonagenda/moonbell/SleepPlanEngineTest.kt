@@ -92,6 +92,22 @@ class SleepPlanEngineTest {
     }
 
     @Test
+    fun `offset overrides re-time steps and keep the order`() {
+        val specs = listOf(spec("early", -120), spec("late", -30), spec("bed", 0))
+        val plan = SleepPlanEngine.planFor(
+            nightOf = LocalDate.of(2026, 12, 2),
+            bedtime = LocalTime.of(21, 0),
+            zone = zone,
+            specs = specs,
+            enabledKeys = setOf("early", "late", "bed"),
+            offsetOverrides = mapOf("early" to -60, "late" to -90),
+        )
+        assertEquals(listOf("late", "early", "bed"), plan.steps.map { it.spec.key })
+        assertEquals(LocalTime.of(19, 30), plan.steps[0].at.toLocalTime())
+        assertEquals(LocalTime.of(20, 0), plan.steps[1].at.toLocalTime())
+    }
+
+    @Test
     fun `escalation offsets are increasing and stop at 45 minutes`() {
         val offsets = Escalation.offsetsMinutes
         assertEquals(offsets.sorted(), offsets)

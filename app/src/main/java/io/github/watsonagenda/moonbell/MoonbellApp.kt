@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.os.Build
 import androidx.core.content.ContextCompat
 import io.github.watsonagenda.moonbell.data.AppLanguage
+import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +52,18 @@ class MoonbellApp : Application() {
         }
 
         appScope.launch {
+            val version = runCatching {
+                packageManager.getPackageInfo(packageName, 0).versionName
+            }.getOrNull()
+            Diagnostics.log(this@MoonbellApp, "App", "start v$version sdk=${Build.VERSION.SDK_INT}")
+            val settings = container.settingsRepository.settingsSnapshot()
+            Diagnostics.log(
+                this@MoonbellApp,
+                "App",
+                "bedtime=${settings.bedtime} wake=${settings.wakeTime} strict=${settings.strictMode} " +
+                    "usageEnabled=${settings.usageNudgesEnabled} interval=${settings.usageIntervalMinutes} " +
+                    "watched=${settings.watchedPackages.size} nightlyBudget=${settings.nightlyBorrowMinutes}",
+            )
             container.settingsRepository.settings.collect { settings ->
                 container.reminderScheduler.rescheduleAll(settings)
             }

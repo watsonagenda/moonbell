@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.InstalledApp
 import io.github.watsonagenda.moonbell.data.UsageMonitor
+import io.github.watsonagenda.moonbell.domain.UsageLedger
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.Permissions
@@ -84,6 +85,10 @@ fun UsageScreen(
     onStartChange: (LocalTime) -> Unit,
     onIntervalChange: (Int) -> Unit,
     onToggleWatched: (String, Boolean) -> Unit,
+    onNightlyAllowanceChange: (Int) -> Unit,
+    onWeeklyAllowanceChange: (Int) -> Unit,
+    onHardFrictionChange: (Boolean) -> Unit,
+    onClearEvents: () -> Unit,
 ) {
     val context = LocalContext.current
     val settings = ui.settings
@@ -103,6 +108,14 @@ fun UsageScreen(
     var search by rememberSaveable { mutableStateOf("") }
     var showStartPicker by remember { mutableStateOf(false) }
     var showIntervalDialog by remember { mutableStateOf(false) }
+    var showNightlyDialog by remember { mutableStateOf(false) }
+    var showWeeklyDialog by remember { mutableStateOf(false) }
+    val weekStart = remember(ui.now) { UsageLedger.weekStart(ui.now.toLocalDate()) }
+    val remainingTonight = UsageLedger.remainingTonight(settings, ui.nightOf)
+    val remainingWeek = UsageLedger.remainingThisWeek(settings, weekStart)
+    val recap = remember(settings.usageEvents, ui.now, weekStart) {
+        UsageLedger.recap(settings.usageEvents, ui.now, weekStart)
+    }
     val filteredApps = remember(apps, search) {
         if (search.isBlank()) {
             apps
@@ -203,6 +216,108 @@ fun UsageScreen(
         }
         item {
             Column(Modifier.padding(top = 4.dp)) {
+                SectionLabel(stringResource(R.string.usage_budget_title), Modifier.padding(start = 4.dp))
+            }
+        }
+        item {
+            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                Column {
+                    SettingRow(
+                        title = stringResource(R.string.usage_budget_tonight),
+                        valueText = stringResource(
+                            if (remainingTonight > 0) R.string.usage_budget_remaining else R.string.usage_budget_used_up,
+                            remainingTonight,
+                        ),
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.usage_budget_week),
+                        valueText = stringResource(
+                            if (remainingWeek > 0) R.string.usage_budget_remaining else R.string.usage_budget_used_up,
+                            remainingWeek,
+                        ),
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.usage_allowance_night),
+                        valueText = stringResource(R.string.usage_minutes_short, settings.nightlyBorrowMinutes),
+                        onClick = { showNightlyDialog = true },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.usage_allowance_week),
+                        valueText = stringResource(R.string.usage_minutes_short, settings.weeklyBorrowMinutes),
+                        onClick = { showWeeklyDialog = true },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.usage_hard_friction),
+                        subtitle = stringResource(R.string.usage_hard_friction_desc),
+                        trailing = {
+                            Switch(
+                                checked = settings.hardFrictionEnabled,
+                                onCheckedChange = onHardFrictionChange,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                    checkedThumbColor = MoonCream,
+                                ),
+                            )
+                        },
+                    )
+                }
+            }
+        }
+        item {
+            Column(Modifier.padding(top = 4.dp)) {
+                SectionLabel(stringResource(R.string.usage_recap_title), Modifier.padding(start = 4.dp))
+            }
+        }
+        item {
+            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                Column(Modifier.padding(16.dp)) {
+                    if (recap.totalReplies == 0) {
+                        Text(
+                            text = stringResource(R.string.usage_recap_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextTertiary,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(
+                                R.string.usage_recap_summary,
+                                recap.totalReplies,
+                                recap.borrowedMinutes,
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        if (recap.topApp != null) {
+                            Text(
+                                text = stringResource(R.string.usage_recap_top_app, recap.topApp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary,
+                            )
+                        }
+                        if (recap.busiestHour != null) {
+                            Text(
+                                text = stringResource(R.string.usage_recap_busiest, recap.busiestHour),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary,
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        DividerLine()
+                        SettingRow(
+                            title = stringResource(R.string.usage_recap_clear),
+                            onClick = onClearEvents,
+                        )
+                    }
+                }
+            }
+        }
+        item {
+            Column(Modifier.padding(top = 4.dp)) {
                 SectionLabel(stringResource(R.string.usage_apps_title), Modifier.padding(start = 4.dp))
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -286,6 +401,30 @@ fun UsageScreen(
             },
         )
     }
+    if (showNightlyDialog) {
+        MinutesDialog(
+            titleRes = R.string.usage_allowance_night,
+            options = listOf(5, 10, 15, 20, 30),
+            current = settings.nightlyBorrowMinutes,
+            onDismiss = { showNightlyDialog = false },
+            onSelect = {
+                showNightlyDialog = false
+                onNightlyAllowanceChange(it)
+            },
+        )
+    }
+    if (showWeeklyDialog) {
+        MinutesDialog(
+            titleRes = R.string.usage_allowance_week,
+            options = listOf(30, 60, 90, 120),
+            current = settings.weeklyBorrowMinutes,
+            onDismiss = { showWeeklyDialog = false },
+            onSelect = {
+                showWeeklyDialog = false
+                onWeeklyAllowanceChange(it)
+            },
+        )
+    }
 }
 
 @Composable
@@ -353,6 +492,51 @@ private fun AppRow(
             )
         }
     }
+}
+
+@Composable
+private fun MinutesDialog(
+    titleRes: Int,
+    options: List<Int>,
+    current: Int,
+    onDismiss: () -> Unit,
+    onSelect: (Int) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = NightDeep,
+        titleContentColor = TextPrimary,
+        title = { Text(stringResource(titleRes)) },
+        text = {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                options.forEach { minutes ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onSelect(minutes) }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.usage_minutes_short, minutes),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (minutes == current) MoonCream else TextPrimary,
+                        )
+                        Spacer(Modifier.weight(1f))
+                        if (minutes == current) {
+                            Icon(Icons.Outlined.Check, contentDescription = null, tint = MoonCream)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel), color = TextPrimary)
+            }
+        },
+    )
 }
 
 @Composable

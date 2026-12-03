@@ -6,6 +6,7 @@ import android.content.Intent
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.AppLanguage
+import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
@@ -27,8 +28,11 @@ class UsageCheckReceiver : BroadcastReceiver() {
             try {
                 val settings = app.container.settingsRepository.settingsSnapshot()
                 val now = ZonedDateTime.now()
+                val inWindow = UsageSchedule.isInWindow(now, settings.bedtime, settings.usageStart)
+                var foreground: String? = null
+                var nudged = false
                 if (shouldNudge(context, settings, now)) {
-                    val foreground = UsageMonitor.foregroundPackage(
+                    foreground = UsageMonitor.foregroundPackage(
                         context,
                         settings.usageIntervalMinutes.toLong() + 5,
                     )
@@ -37,13 +41,28 @@ class UsageCheckReceiver : BroadcastReceiver() {
                         val minutes = (usageMs / 60_000L).toInt()
                         val usageText = AppLanguage.wrap(context)
                             .getString(R.string.usage_minutes_short, minutes)
+                        val nightOf = io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+                            .currentNight(now, settings.bedtime)
+                        val weekStart = io.github.watsonagenda.moonbell.domain.UsageLedger
+                            .weekStart(now.toLocalDate())
+                        val borrowAvailable = io.github.watsonagenda.moonbell.domain.UsageLedger
+                            .canBorrow(settings, nightOf, weekStart)
                         MoonbellNotifications.showUsageNudge(
                             context,
+                            settings,
                             UsageMonitor.appLabel(context, foreground),
                             usageText,
+                            borrowAvailable,
                         )
+                        nudged = true
                     }
                 }
+                Diagnostics.log(
+                    context,
+                    "Usage",
+                    "check inWindow=$inWindow fg=$foreground nudged=$nudged " +
+                        "snoozeUntil=${settings.usageSnoozeUntilEpochMs}",
+                )
                 app.container.reminderScheduler.scheduleNextUsageCheck(settings)
             } finally {
                 pending.finish()
