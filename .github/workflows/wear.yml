@@ -33,13 +33,22 @@ jobs:
       - name: Assemble Wear APK
         run: ./gradlew --no-daemon :wear:assembleDebug
 
+      - name: List AVD device profiles
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          AVDMANAGER="$(find "$SDK_ROOT" -type f -name avdmanager 2>/dev/null | head -n 1)"
+          echo "avdmanager: $AVDMANAGER"
+          if [ -n "$AVDMANAGER" ]; then
+            "$AVDMANAGER" list device | tee avd-devices.txt || true
+            grep -i -A8 -B2 wear avd-devices.txt || true
+          fi
+
       - name: Launch on Wear OS emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: android-wear
           arch: x86_64
-          profile: wear_round
           disable-animations: true
           script: |
             adb install -r wear/build/outputs/apk/debug/wear-debug.apk
@@ -57,4 +66,5 @@ jobs:
           path: |
             wear-home.png
             wear-ui.xml
+            avd-devices.txt
           if-no-files-found: warn
