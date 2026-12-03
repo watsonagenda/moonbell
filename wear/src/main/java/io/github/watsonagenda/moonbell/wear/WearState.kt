@@ -40,6 +40,7 @@ object WearStateStore {
             .putInt(KEY_STREAK, data.getInt("streak", 0))
             .putLong(KEY_UPDATED_AT, data.getLong("updatedAt", 0L))
             .apply()
+        MoonbellTileService.requestUpdate(context)
     }
 
     fun load(context: Context): WearState {

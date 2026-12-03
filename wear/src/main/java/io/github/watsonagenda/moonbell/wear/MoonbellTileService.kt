@@ -1,0 +1,52 @@
+package io.github.watsonagenda.moonbell.wear
+
+import android.content.Context
+import androidx.wear.protolayout.TimelineBuilders.Timeline
+import androidx.wear.protolayout.layout.column
+import androidx.wear.protolayout.material3.MaterialScope
+import androidx.wear.protolayout.material3.Typography.BODY_MEDIUM
+import androidx.wear.protolayout.material3.Typography.DISPLAY_SMALL
+import androidx.wear.protolayout.material3.Typography.LABEL_MEDIUM
+import androidx.wear.protolayout.material3.primaryLayout
+import androidx.wear.protolayout.material3.text
+import androidx.wear.protolayout.types.layoutString
+import androidx.wear.tiles.Material3TileService
+import androidx.wear.tiles.RequestBuilders.TileRequest
+import androidx.wear.tiles.TileBuilders.Tile
+import androidx.wear.tiles.TileService
+import androidx.wear.tiles.tile
+import androidx.wear.protolayout.DimensionBuilders.expand
+
+class MoonbellTileService : Material3TileService() {
+    override suspend fun MaterialScope.tileResponse(requestParams: TileRequest): Tile {
+        val state = WearStateStore.load(this@MoonbellTileService)
+        val bedtime = state.bedtime.ifBlank { "--:--" }
+        val next = when {
+            state.acked && state.streak > 0 -> "已确认上床 · ${state.streak} 晚连续"
+            state.acked -> "已确认上床 · 晚安"
+            state.nextTitle.isNotBlank() -> state.nextTitle
+            else -> "打开手机晚钟同步"
+        }
+        val layout = primaryLayout(
+            titleSlot = {
+                text("晚钟".layoutString, typography = LABEL_MEDIUM)
+            },
+            mainSlot = {
+                column(
+                    text(bedtime.layoutString, typography = DISPLAY_SMALL),
+                    text(next.layoutString, typography = BODY_MEDIUM),
+                    width = expand(),
+                )
+            },
+        )
+        return tile(Timeline.fromLayoutElement(layout))
+    }
+
+    companion object {
+        fun requestUpdate(context: Context) {
+            runCatching {
+                TileService.getUpdater(context).requestUpdate(MoonbellTileService::class.java)
+            }
+        }
+    }
+}
