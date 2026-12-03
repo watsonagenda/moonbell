@@ -1,0 +1,1 @@
+v1.0.0: stable release. Adds a background/alarm health-check screen with a real test alarm, a Chinese-ROM survival guide, improved accessibility for the bedtime hold action, F-Droid metadata, and reproducible-build settings. No accounts, cloud, ads or INTERNET permission.

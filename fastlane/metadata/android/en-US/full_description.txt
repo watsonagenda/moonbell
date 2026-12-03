@@ -1,0 +1,10 @@
+Moonbell is a local-first bedtime companion. It stages a 12-step, evidence-graded wind-down routine backwards from your bedtime, then keeps an exact-alarm bedtime reminder going until you confirm you are in bed.
+
+- 12-step wind-down ritual with citations
+- Escalating bedtime alarm and full-screen strict mode
+- Optional usage awareness with interval nudges and four one-tap replies
+- Nightly and weekly snooze budgets, optional math friction, weekly recap
+- Android 16 Live Updates wind-down card; a 2x2 home widget
+- Wear OS companion: countdown, next step and confirm-in-bed over nearby Bluetooth
+- Optional local rain audio synthesized on the phone
+- Local-only opt-in diagnostics; no account, no cloud, no ads, no INTERNET permission

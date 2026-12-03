@@ -25,8 +25,8 @@ android {
         applicationId = "io.github.watsonagenda.moonbell"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.5.1"
+        versionCode = 7
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -43,6 +43,12 @@ android {
         }
     }
 
+    dependenciesInfo {
+        // Keep dependency metadata out of the APK so F-Droid can reproduce it.
+        includeInApk = false
+        includeInBundle = false
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -50,6 +56,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            // F-Droid rebuilds from a tagged tree; a VCS stamp would make the APK
+            // non-reproducible across checkouts.
+            vcsInfo {
+                include = false
+            }
             // The release workflow writes keystore.properties from repository
             // secrets. Local builds without it produce an unsigned APK so
             // F-Droid and other distributors can sign it themselves.
