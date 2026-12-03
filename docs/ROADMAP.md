@@ -96,17 +96,31 @@ the lights-out escalation stays strict and does not offer loans.
 - **Documentation:** [docs/DOMESTIC.md](DOMESTIC.md) records exactly what works on each
   domestic ROM, band and watch, and what does not.
 
-## v0.5 — Wearables & ambient (next)
+## v0.5 — Wear OS companion ✅ (released 2026-12-03)
 
-- **Wear OS companion** (`:wear` module, same package/signature): countdown, next step,
-  tile, and a nearby-node "我在床上" that confirms bedtime on the phone (Data Layer over
-  Bluetooth; the base APK keeps its no-network contract). Targets Wear OS 3+ watches,
-  including Xiaomi Watch 2/2 Pro and Watch 5, OPPO Watch X2/X3, OnePlus, Samsung and
-  Pixel — global SKUs with GMS.
-- **Wearable notification layer:** keep short, clearable step notifications for all bands
-  (Mi Band/Huawei/OPPO/vivo/HONOR mirror text only); explore Xiaomi focus-notification
-  bridging only if Xiaomi grants the private permission.
-- **Widget** (2×2 countdown + next step) and optional **local wind-down audio**.
+**What it is:** the first native wearable companion, built as `:wear` in this repository.
+
+- **Watch app** (same `applicationId` and signing key as the phone): lights-out countdown,
+  the next ritual step and its time, tonight's confirmation state, and a single
+  **我上床了 / I'm in bed** button.
+- **Phone bridge:** `WearBridgeService` accepts the watch confirmation, routes it through
+  the existing strict-mode acknowledgement path (streak, cancel notifications and
+  escalation, dismiss the full-screen bedtime screen), and pushes the refreshed plan back
+  to the watch. State also pushes on every settings change.
+- **Nearby nodes only:** Data Layer messages go over the paired Bluetooth connection to
+  nodes with `isNearby == true`; the phone APK still has **no INTERNET permission**, and CI
+  fails the build if one ever appears. No accounts, no cloud relay, no telemetry.
+- **Install:** `moonbell-v0.5.0.apk` on the phone plus `moonbell-wear-v0.5.0.apk` on the
+  watch. Both are debug-signed in the same way; sideload the watch APK over ADB.
+- **Targets:** global Wear OS 3+ watches with Google Play services — Xiaomi Watch 2/2 Pro
+  and Watch 5, OPPO Watch X2/X3, OnePlus, Samsung Galaxy Watch and Pixel Watch. Chinese
+  Vela/HarmonyOS/RTOS bands still only mirror phone notifications.
+
+**What you see:** a dark, round watch screen with the bedtime clock, "距离熄灯 …", the
+next step, and one large confirm button; once confirmed it reads "已确认上床 · N 晚连续".
+
+**Not in this release:** the watch tile, the 2×2 phone widget and local wind-down audio.
+They move to v0.5.x so the companion itself could ship and be tested first.
 
 ## v0.6 — HarmonyOS edition (in this repo) 🧪 alpha
 
@@ -141,8 +155,8 @@ listing, and — only after an entitlement — a Live View (实况窗) wind-down
 
 ## v1.x — Ambient
 
-Wear OS tile/companion (countdown, confirm "in bed" from the watch), quick-settings
-tile to start tonight's wind-down. Same local-first rules.
+Wear OS tile, quick-settings tile to start tonight's wind-down, and the 2×2 phone
+widget. Same local-first rules.
 
 ## v2.0 — Insights (directional)
 

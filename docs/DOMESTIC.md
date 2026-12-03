@@ -55,8 +55,8 @@ clearable notifications, while the ongoing capsule is a separate card for phones
 
 | Device family | Platform | App support | Moonbell plan |
 |---|---|---|---|
-| Xiaomi Watch 2 / 2 Pro, Xiaomi Watch 5 | Wear OS 5/6 (global SKUs) | Full Wear OS apps | **Native companion (v0.5)** |
-| OPPO Watch X2 / X3, OnePlus Watch, Samsung Galaxy Watch, Pixel Watch | Wear OS 5/6/7 | Full Wear OS apps | **Native companion (v0.5)** |
+| Xiaomi Watch 2 / 2 Pro, Xiaomi Watch 5 | Wear OS 5/6 (global SKUs) | Full Wear OS apps | **Native companion (v0.5)** ✅ |
+| OPPO Watch X2 / X3, OnePlus Watch, Samsung Galaxy Watch, Pixel Watch | Wear OS 5/6/7 | Full Wear OS apps | **Native companion (v0.5)** ✅ |
 | Xiaomi Smart Band 8 Pro–11, Watch S3/S4/S5, REDMI Watch 5 | Vela / HyperOS watch | Vela JS quick apps, partner-gated install | Notification mirroring; optional Xiaomi focus bridge if Xiaomi grants permission |
 | Huawei Watch 5/6/Ultimate | HarmonyOS 5+ watch | Curated AppGallery apps (review required) | Notification mirroring; native app deferred |
 | Huawei Watch GT/Fit/Band | HarmonyOS lite | Curated only | Notification mirroring |
@@ -69,15 +69,21 @@ pinning is enabled; Huawei can mute band alerts while the phone is in use. Moonb
 step notifications are designed to stay short, clearable and emoji-independent where it
 matters.
 
-### Planned Wear OS companion (v0.5)
+### Wear OS companion (v0.5, shipped)
 
-- A `:wear` app + tile: countdown to lights-out, next ritual step, and a press-and-hold
-  **"我在床上"** that sends a nearby-node message to the phone and stops the escalation.
-- Phone bridge in `:app` accepts the watch confirmation and routes it into the existing
-  strict-mode acknowledge path. Messages are restricted to nearby nodes (Bluetooth), so
-  the base APK keeps its no-network contract; otherwise the bridge ships in an optional
-  flavor.
-- Same package/signature as the phone app; `:wear:assembleDebug` runs on GitHub Actions.
+- A separate `:wear` APK (`moonbell-wear-v0.5.0.apk`) with the lights-out countdown, the
+  next ritual step and one **我上床了 / I'm in bed** button. Same `applicationId` and
+  signing key as the phone APK; install both.
+- Phone bridge in `:app` accepts the confirmation and routes it through the existing
+  strict-mode acknowledge path (streak, cancel notifications + escalation, dismiss the
+  full-screen bedtime screen). State is pushed to the watch on launch, on request and on
+  every settings change.
+- Only nodes with `isNearby == true` are addressed, so messages use the paired Bluetooth
+  connection. The phone APK keeps **no INTERNET permission**; CI checks the merged manifest
+  and fails if one appears.
+- The watch tile, phone widget and local wind-down audio are **not** in v0.5.0; they are
+  follow-ups. Global Wear OS watches with GMS only — Chinese Vela/HarmonyOS/RTOS bands
+  remain notification-mirroring only.
 
 ## 3. HarmonyOS
 

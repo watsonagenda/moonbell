@@ -1,9 +1,11 @@
 package io.github.watsonagenda.moonbell.wear
 
 import android.content.Context
+import android.content.Intent
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.DataMap
 import com.google.android.gms.wearable.Wearable
+import io.github.watsonagenda.moonbell.BedtimeActivity
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.AppLanguage
@@ -121,6 +123,9 @@ object WearSync {
         app.container.settingsRepository.acknowledgeBedtime(night)
         MoonbellNotifications.cancelAll(context)
         app.container.reminderScheduler.cancelEscalations(night)
+        context.sendBroadcast(
+            Intent(BedtimeActivity.ACTION_CLOSE_BEDTIME).setPackage(context.packageName),
+        )
         // The settings flow also pushes; this makes the watch update even when only
         // the bridge service is alive.
         app.appScope.launch { pushState(context) }

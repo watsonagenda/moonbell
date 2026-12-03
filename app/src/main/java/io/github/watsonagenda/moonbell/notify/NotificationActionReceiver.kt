@@ -3,6 +3,7 @@ package io.github.watsonagenda.moonbell.notify
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import io.github.watsonagenda.moonbell.BedtimeActivity
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
@@ -37,6 +38,10 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 Diagnostics.log(context, "Action", "ack bedtime night=$night")
                 MoonbellNotifications.cancelAll(context)
                 app.container.reminderScheduler.cancelEscalations(night)
+                context.sendBroadcast(
+                    android.content.Intent(BedtimeActivity.ACTION_CLOSE_BEDTIME)
+                        .setPackage(context.packageName),
+                )
             } finally {
                 pending.finish()
             }

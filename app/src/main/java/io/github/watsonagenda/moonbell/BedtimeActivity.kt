@@ -1,6 +1,9 @@
 package io.github.watsonagenda.moonbell
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -17,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
@@ -30,12 +34,24 @@ import kotlinx.coroutines.launch
 
 class BedtimeActivity : ComponentActivity() {
 
+    private val closeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            finish()
+        }
+    }
+
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppLanguage.wrap(base))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ContextCompat.registerReceiver(
+            this,
+            closeReceiver,
+            IntentFilter(ACTION_CLOSE_BEDTIME),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -92,7 +108,13 @@ class BedtimeActivity : ComponentActivity() {
         }
     }
 
+    override fun onDestroy() {
+        unregisterReceiver(closeReceiver)
+        super.onDestroy()
+    }
+
     companion object {
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
+        const val ACTION_CLOSE_BEDTIME = "io.github.watsonagenda.moonbell.action.CLOSE_BEDTIME"
     }
 }
