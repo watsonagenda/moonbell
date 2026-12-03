@@ -18,9 +18,13 @@ English | [简体中文](README.zh-CN.md)
 |---|---|---|
 | ![今晚](docs/screenshots/tonight-zh.jpg) | ![Tonight](docs/screenshots/tonight-en.jpg) | ![Usage awareness](docs/screenshots/usage-zh.jpg) |
 
-| Ritual | Settings | Bedtime screen |
+| Usage · budget & recap | Ritual | Settings |
 |---|---|---|
-| ![Ritual](docs/screenshots/ritual-zh.jpg) | ![Settings](docs/screenshots/settings-zh.jpg) | ![Bedtime](docs/screenshots/bedtime-zh.jpg) |
+| ![Budget & recap](docs/screenshots/usage-more-zh.jpg) | ![Ritual](docs/screenshots/ritual-zh.jpg) | ![Settings](docs/screenshots/settings-zh.jpg) |
+
+| Settings · diagnostics | Bedtime screen | |
+|---|---|---|
+| ![Diagnostics](docs/screenshots/settings-more-zh.jpg) | ![Bedtime](docs/screenshots/bedtime-zh.jpg) | |
 
 ## Why Moonbell exists
 

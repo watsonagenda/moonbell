@@ -18,9 +18,13 @@
 |---|---|---|
 | ![今晚](docs/screenshots/tonight-zh.jpg) | ![Tonight](docs/screenshots/tonight-en.jpg) | ![使用感知](docs/screenshots/usage-zh.jpg) |
 
-| 仪式 | 设置 | 睡前全屏页 |
+| 使用感知 · 额度与回顾 | 仪式 | 设置 |
 |---|---|---|
-| ![仪式](docs/screenshots/ritual-zh.jpg) | ![设置](docs/screenshots/settings-zh.jpg) | ![睡前](docs/screenshots/bedtime-zh.jpg) |
+| ![额度与回顾](docs/screenshots/usage-more-zh.jpg) | ![仪式](docs/screenshots/ritual-zh.jpg) | ![设置](docs/screenshots/settings-zh.jpg) |
+
+| 设置 · 诊断日志 | 睡前全屏页 | |
+|---|---|---|
+| ![诊断日志](docs/screenshots/settings-more-zh.jpg) | ![睡前](docs/screenshots/bedtime-zh.jpg) | |
 
 ## 为什么会有晚钟
 
