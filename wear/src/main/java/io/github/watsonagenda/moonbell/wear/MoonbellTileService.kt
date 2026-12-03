@@ -1,8 +1,10 @@
 package io.github.watsonagenda.moonbell.wear
 
 import android.content.Context
+import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.TimelineBuilders.Timeline
 import androidx.wear.protolayout.layout.column
+import androidx.wear.protolayout.modifiers.clickable
 import androidx.wear.protolayout.material3.MaterialScope
 import androidx.wear.protolayout.material3.Typography.BODY_MEDIUM
 import androidx.wear.protolayout.material3.Typography.DISPLAY_SMALL
@@ -27,10 +29,21 @@ class MoonbellTileService : Material3TileService() {
             state.nextTitle.isNotBlank() -> state.nextTitle
             else -> "打开手机晚钟同步"
         }
+        val openApp = clickable(
+            ActionBuilders.LaunchAction.Builder()
+                .setAndroidActivity(
+                    ActionBuilders.AndroidActivity.Builder()
+                        .setPackageName(packageName)
+                        .setClassName(WearMainActivity::class.java.name)
+                        .build(),
+                )
+                .build(),
+        )
         val layout = primaryLayout(
             titleSlot = {
                 text("晚钟".layoutString, typography = LABEL_MEDIUM)
             },
+            onClick = openApp,
             mainSlot = {
                 column(
                     text(bedtime.layoutString, typography = DISPLAY_SMALL),
