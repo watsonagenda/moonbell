@@ -94,10 +94,11 @@ class BedtimeActivity : ComponentActivity() {
                         bedtime = bedtime,
                         onConfirm = {
                             lifecycleScope.launch {
-                                repo.acknowledgeBedtime(resolvedNight)
-                                MoonbellNotifications.cancelAll(context)
-                                app.container.reminderScheduler.cancelEscalations(resolvedNight)
-                                io.github.watsonagenda.moonbell.audio.WindDownAudioService.stop(context)
+                                io.github.watsonagenda.moonbell.notify.BedtimeActions.acknowledge(
+                                    context,
+                                    "bedtime-screen",
+                                    resolvedNight,
+                                )
                                 finish()
                             }
                         },

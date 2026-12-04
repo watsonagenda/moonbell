@@ -6,13 +6,13 @@ Android APKs, so no Kotlin code is reused.
 
 ## Status
 
-- **v0.3.0 alpha**: a 2×2 home-screen service card, per-step on/off switches and
+- **v0.3.1 alpha**: a 2×2 home-screen service card, per-step on/off switches and
   15-minute offset editing for the wind-down ritual, staged reminders that follow those
   choices, an alarm-channel bedtime reminder with snooze/close actions, in-app “I’m in bed”
   confirmation with streaks, nightly + weekly snooze ledger with a weekly recap,
   local-only diagnostics with system-share export/clear, Simplified Chinese + English.
 - **Builds in GitHub Actions** (`.github/workflows/harmony.yml`, unsigned HAP artifact;
-  see the `harmony-v0.3.0-alpha1` preview release). Huawei signing is required before
+  see the `harmony-v0.3.1-alpha1` preview release). Huawei signing is required before
   installing on a device; signing and on-device testing are deferred until a HarmonyOS
   device is available. AppGallery is optional and not a current goal.
 - **Not available on HarmonyOS**: usage awareness / app-aware escalation (system-only
@@ -25,9 +25,9 @@ Android APKs, so no Kotlin code is reused.
 
 The 2×2 card shows the lights-out time, a countdown, the next wind-down step and the
 current streak. It is an ArkTS form (`EntryFormAbility` + `WidgetCard.ets`) with no
-network access. The system refreshes it every 30 minutes (`updateDuration: 1`) and on
-form events; tapping it opens the app. Refreshing it immediately after an in-app change
-is still on the roadmap.
+network access. The app refreshes every live card immediately after settings, borrowing
+or bed confirmation change (`formProvider.updateForm`), and the system also refreshes it
+every 30 minutes (`updateDuration: 1`) as a fallback. Tapping it opens the app.
 
 ## Build from source
 
@@ -74,7 +74,6 @@ No internet permission.
 
 1. Harden reminder scheduling and device testing (Huawei capability review for
    `PUBLISH_AGENT_REMINDER`; the system manages reminders after the app is frozen).
-2. Refresh the service card immediately when settings or the in-app confirmation change.
-3. Live View (实况窗) wind-down capsule once the app has a scenario entitlement.
-4. Optional AppGallery listing, privacy policy and privacy labels — only if distribution
+2. Live View (实况窗) wind-down capsule once the app has a scenario entitlement.
+3. Optional AppGallery listing, privacy policy and privacy labels — only if distribution
    is ever wanted.

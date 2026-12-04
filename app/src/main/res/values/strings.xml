@@ -292,4 +292,56 @@
     <string name="shortcut_ack_long">Confirm you’re in bed and stop tonight’s nudges</string>
     <string name="shortcut_ack_disabled">Shortcut unavailable</string>
     <string name="shortcut_ack_done">Good night — recorded</string>
+
+    <!-- Local insights -->
+    <string name="settings_insights_title">Local insights</string>
+    <string name="settings_insights_desc">Weekly and monthly patterns, computed on this phone</string>
+    <string name="insights_title">Local insights</string>
+    <string name="insights_intro">Your own nights, not a score. Everything is computed on this phone and stays here.</string>
+    <string name="insights_period_week">7 nights</string>
+    <string name="insights_period_month">30 nights</string>
+    <string name="insights_confirmed">%1$d of %2$d nights confirmed</string>
+    <string name="insights_avg_delay">Average confirmation: %1$s</string>
+    <string name="insights_delay_late">%1$d min late</string>
+    <string name="insights_delay_early">%1$d min early</string>
+    <string name="insights_delay_on_time">on time</string>
+    <string name="insights_borrowed">%1$d min borrowed</string>
+    <string name="insights_nudges">%1$d replies</string>
+    <string name="insights_top_app">Most-nudged: %1$s</string>
+    <string name="insights_chart_title">Confirmation delay</string>
+    <string name="insights_chart_desc">Bar chart of confirmation delay across %1$d nights. Average %2$s.</string>
+    <string name="insights_chart_empty">Confirm a few nights and the pattern will appear here.</string>
+    <string name="insights_chart_legend">Above the line = later than lights-out</string>
+    <string name="insights_borrow_title">Borrowed vs not</string>
+    <string name="insights_borrow_text">On nights you borrowed time, you confirmed %1$s on average.</string>
+    <string name="insights_borrow_more">%1$d min later</string>
+    <string name="insights_borrow_less">%1$d min earlier</string>
+    <string name="insights_borrow_same">about the same time</string>
+    <string name="insights_borrow_counts">%1$d borrowed nights · %2$d without</string>
+    <string name="insights_borrow_empty">Not enough confirmed nights with and without borrowing yet.</string>
+    <string name="insights_correlation_note">Small samples show patterns, not causes.</string>
+    <string name="insights_experiment_title">7-day experiment</string>
+    <string name="insights_experiment_desc">Move one ritual step 30 minutes earlier for seven nights, then compare with the seven nights before. One variable at a time.</string>
+    <string name="insights_experiment_choose">Choose one step to move 30 minutes earlier:</string>
+    <string name="insights_experiment_active">Active · %1$d nights left</string>
+    <string name="insights_experiment_finished">Finished</string>
+    <string name="insights_experiment_running">%1$s · 30 minutes earlier</string>
+    <string name="insights_experiment_baseline">Before: %1$s</string>
+    <string name="insights_experiment_during">During: %1$s</string>
+    <string name="insights_experiment_change">Change: %1$s</string>
+    <string name="insights_experiment_change_more">%1$d min later</string>
+    <string name="insights_experiment_change_less">%1$d min earlier</string>
+    <string name="insights_experiment_change_same">about the same</string>
+    <string name="insights_experiment_waiting">Keep confirming nights; the comparison appears after a few nights.</string>
+    <string name="insights_experiment_stop">End experiment and restore the time</string>
+    <string name="insights_experiment_confirm_title">Start the experiment?</string>
+    <string name="insights_experiment_confirm_text">%1$s will move 30 minutes earlier for 7 nights. The 7 nights before are the baseline. You can end it at any time.</string>
+    <string name="insights_experiment_start">Start</string>
+    <string name="insights_export">Export CSV</string>
+    <string name="insights_export_done">CSV saved</string>
+    <string name="insights_export_failed">Could not save the CSV</string>
+    <string name="insights_privacy">The CSV contains only nights and counts from this phone. Nothing is uploaded, and the app has no internet permission.</string>
+    <string name="insights_no_data">No confirmed nights yet. Tap “I’m in bed” tonight, then come back.</string>
+    <string name="ritual_experiment_lock">Experiment in progress: “%1$s” is managed for 7 nights.</string>
+    <string name="ritual_experiment_badge">Experiment</string>
 </resources>

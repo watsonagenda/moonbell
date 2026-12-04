@@ -9,8 +9,14 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.watsonagenda.moonbell.domain.NightLogEntry
+import io.github.watsonagenda.moonbell.domain.RitualExperiment
+import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -60,6 +66,9 @@ data class MoonbellSettings(
     val borrowedThisWeekMinutes: Int = 0,
     val hardFrictionEnabled: Boolean = false,
     val usageEvents: List<UsageEvent> = emptyList(),
+    // Local insights (v2.0)
+    val nightLog: List<NightLogEntry> = emptyList(),
+    val experiment: RitualExperiment? = null,
 ) {
     fun isAckedFor(nightOf: LocalDate): Boolean = ackedNightEpochDay == nightOf.toEpochDay()
 
@@ -104,6 +113,8 @@ class SettingsRepository(private val context: Context) {
             borrowedThisWeekMinutes = prefs[KEY_BORROWED_WEEK] ?: 0,
             hardFrictionEnabled = prefs[KEY_HARD_FRICTION] ?: false,
             usageEvents = parseEvents(prefs[KEY_USAGE_EVENTS]),
+            nightLog = parseNightLog(prefs[KEY_NIGHT_LOG]),
+            experiment = parseExperiment(prefs[KEY_EXPERIMENT]),
         )
     }
 
@@ -136,6 +147,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setStepEnabled(key: String, enabled: Boolean) {
+        if (!enabled && settingsSnapshot().experiment?.stepKey == key) return
         context.moonbellDataStore.edit { prefs ->
             val current = prefs[KEY_DISABLED_STEPS] ?: emptySet()
             prefs[KEY_DISABLED_STEPS] = if (enabled) current - key else current + key
@@ -144,6 +156,9 @@ class SettingsRepository(private val context: Context) {
 
     /** Pass null to restore the protocol's default offset for this step. */
     suspend fun setStepOffset(key: String, offsetMinutes: Int?) {
+        // The active experiment owns its step for the seven days; ending the
+        // experiment in Insights restores the previous value.
+        if (settingsSnapshot().experiment?.stepKey == key) return
         context.moonbellDataStore.edit { prefs ->
             val current = parseOffsets(prefs[KEY_STEP_OFFSETS] ?: emptySet()).toMutableMap()
             if (offsetMinutes == null) current.remove(key) else current[key] = offsetMinutes
@@ -247,15 +262,138 @@ class SettingsRepository(private val context: Context) {
     suspend fun settingsSnapshot(): MoonbellSettings = settings.first()
 
     /** Idempotent: confirming twice for the same night never double-counts the streak. */
-    suspend fun acknowledgeBedtime(nightOf: LocalDate) {
+    suspend fun acknowledgeBedtime(
+        nightOf: LocalDate,
+        ackedAtMs: Long = System.currentTimeMillis(),
+    ) {
+        val snapshot = settingsSnapshot()
+        val bedtimeMs = SleepPlanEngine
+            .bedtimeInstant(nightOf, snapshot.bedtime, ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()
         context.moonbellDataStore.edit { prefs ->
             val night = nightOf.toEpochDay()
-            if (prefs[KEY_ACKED_NIGHT] == night) return@edit
-            val last = prefs[KEY_LAST_ACK_NIGHT]
-            val streak = if (last != null && last == night - 1) (prefs[KEY_STREAK] ?: 0) + 1 else 1
-            prefs[KEY_ACKED_NIGHT] = night
-            prefs[KEY_LAST_ACK_NIGHT] = night
-            prefs[KEY_STREAK] = streak
+            val alreadyAcked = prefs[KEY_ACKED_NIGHT] == night
+            if (!alreadyAcked) {
+                val last = prefs[KEY_LAST_ACK_NIGHT]
+                val streak = if (last != null && last == night - 1) (prefs[KEY_STREAK] ?: 0) + 1 else 1
+                prefs[KEY_ACKED_NIGHT] = night
+                prefs[KEY_LAST_ACK_NIGHT] = night
+                prefs[KEY_STREAK] = streak
+            }
+            val streak = prefs[KEY_STREAK] ?: 0
+            val log = parseNightLog(prefs[KEY_NIGHT_LOG]).toMutableList()
+            val index = log.indexOfFirst { it.nightEpochDay == night }
+            if (index >= 0) {
+                // Keep the first confirmation time; a later duplicate must not rewrite history.
+                if (!alreadyAcked) {
+                    log[index] = NightLogEntry(night, bedtimeMs, ackedAtMs, streak)
+                }
+            } else {
+                log.add(NightLogEntry(night, bedtimeMs, ackedAtMs, streak))
+            }
+            prefs[KEY_NIGHT_LOG] = encodeNightLog(
+                log.sortedBy { it.nightEpochDay }.takeLast(NIGHT_LOG_CAP),
+            )
+        }
+    }
+
+    // --- Local insights & 7-day experiment -------------------------------
+
+    /**
+     * Moves one ritual step earlier for seven nights. The previous override is
+     * stored so [stopExperiment] can restore exactly what the user had before.
+     */
+    suspend fun startExperiment(
+        stepKey: String,
+        deltaMinutes: Int,
+        today: LocalDate,
+    ): RitualExperiment? {
+        val snapshot = settingsSnapshot()
+        if (snapshot.experiment != null) return null
+        val spec = WindDownProtocol.steps.firstOrNull { it.key == stepKey } ?: return null
+        val previous = snapshot.stepOffsets[stepKey]
+        val base = previous ?: spec.offsetMinutes
+        val experiment = RitualExperiment(
+            stepKey = stepKey,
+            deltaMinutes = deltaMinutes.coerceIn(-120, -15),
+            startEpochDay = today.toEpochDay(),
+            endEpochDay = today.plusDays(6).toEpochDay(),
+            previousOffsetMinutes = previous,
+            startedAtEpochMs = System.currentTimeMillis(),
+        )
+        context.moonbellDataStore.edit { prefs ->
+            val offsets = snapshot.stepOffsets.toMutableMap()
+            offsets[stepKey] = base + experiment.deltaMinutes
+            prefs[KEY_STEP_OFFSETS] = offsets.map { (key, value) -> "$key=$value" }.toSet()
+            prefs[KEY_EXPERIMENT] = encodeExperiment(experiment)
+        }
+        return experiment
+    }
+
+    /** Ends the experiment and puts the step back where it was. */
+    suspend fun stopExperiment() {
+        val snapshot = settingsSnapshot()
+        val experiment = snapshot.experiment ?: return
+        context.moonbellDataStore.edit { prefs ->
+            val offsets = snapshot.stepOffsets.toMutableMap()
+            val previous = experiment.previousOffsetMinutes
+            if (previous == null) {
+                offsets.remove(experiment.stepKey)
+            } else {
+                offsets[experiment.stepKey] = previous
+            }
+            prefs[KEY_STEP_OFFSETS] = offsets.map { (key, value) -> "$key=$value" }.toSet()
+            prefs.remove(KEY_EXPERIMENT)
+        }
+    }
+
+    /**
+     * Debug-only fixture for the emulator screenshot job. Release builds never
+     * call this; it writes realistic local records so the chart and experiment
+     * cards can be checked visually.
+     */
+    suspend fun seedDemoInsights(now: ZonedDateTime) {
+        val today = now.toLocalDate()
+        val zone = now.zone
+        val delays = listOf(18L, 42L, 25L, 12L, 55L, 30L, 20L, 65L, 15L, 35L, 48L, 10L)
+        val entries = (0 until 12).map { index ->
+            val night = today.minusDays((11 - index).toLong())
+            val bedtime = SleepPlanEngine.bedtimeInstant(night, LocalTime.of(21, 30), zone)
+            NightLogEntry(
+                nightEpochDay = night.toEpochDay(),
+                bedtimeEpochMs = bedtime.toInstant().toEpochMilli(),
+                ackedAtEpochMs = bedtime.plusMinutes(delays[index]).toInstant().toEpochMilli(),
+                streak = index + 1,
+            )
+        }
+        val events = buildList {
+            entries.forEachIndexed { index, entry ->
+                val night = LocalDate.ofEpochDay(entry.nightEpochDay)
+                val base = SleepPlanEngine.bedtimeInstant(night, LocalTime.of(21, 30), zone)
+                if (index % 3 == 0) {
+                    add(
+                        UsageEvent(
+                            epochMs = base.plusMinutes(40).toInstant().toEpochMilli(),
+                            appLabel = "抖音",
+                            reply = "borrow",
+                        ),
+                    )
+                }
+                if (index % 2 == 0) {
+                    add(
+                        UsageEvent(
+                            epochMs = base.plusMinutes(25).toInstant().toEpochMilli(),
+                            appLabel = if (index % 4 == 0) "抖音" else "微信",
+                            reply = if (index % 4 == 0) "video" else "chat",
+                        ),
+                    )
+                }
+            }
+        }
+        context.moonbellDataStore.edit { prefs ->
+            prefs[KEY_NIGHT_LOG] = encodeNightLog(entries)
+            prefs[KEY_USAGE_EVENTS] = encodeEvents(events)
         }
     }
 
@@ -309,6 +447,74 @@ class SettingsRepository(private val context: Context) {
         return array.toString()
     }
 
+    private fun parseNightLog(raw: String?): List<NightLogEntry> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val array = JSONArray(raw)
+            buildList {
+                for (index in 0 until array.length()) {
+                    val obj = array.optJSONObject(index) ?: continue
+                    val night = obj.optLong("n", 0L)
+                    val ackedAt = obj.optLong("t", 0L)
+                    if (night != 0L && ackedAt > 0L) {
+                        add(
+                            NightLogEntry(
+                                nightEpochDay = night,
+                                bedtimeEpochMs = obj.optLong("b", 0L),
+                                ackedAtEpochMs = ackedAt,
+                                streak = obj.optInt("s", 0),
+                            ),
+                        )
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun encodeNightLog(entries: List<NightLogEntry>): String {
+        val array = JSONArray()
+        entries.forEach { entry ->
+            array.put(
+                JSONObject()
+                    .put("n", entry.nightEpochDay)
+                    .put("b", entry.bedtimeEpochMs)
+                    .put("t", entry.ackedAtEpochMs)
+                    .put("s", entry.streak),
+            )
+        }
+        return array.toString()
+    }
+
+    private fun parseExperiment(raw: String?): RitualExperiment? {
+        if (raw.isNullOrBlank()) return null
+        return try {
+            val obj = JSONObject(raw)
+            val stepKey = obj.optString("step")
+            if (stepKey.isBlank()) return null
+            RitualExperiment(
+                stepKey = stepKey,
+                deltaMinutes = obj.optInt("delta", -30),
+                startEpochDay = obj.optLong("start", 0L),
+                endEpochDay = obj.optLong("end", 0L),
+                previousOffsetMinutes = if (obj.isNull("previous")) null else obj.optInt("previous"),
+                startedAtEpochMs = obj.optLong("created", 0L),
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun encodeExperiment(experiment: RitualExperiment): String = JSONObject()
+        .put("step", experiment.stepKey)
+        .put("delta", experiment.deltaMinutes)
+        .put("start", experiment.startEpochDay)
+        .put("end", experiment.endEpochDay)
+        .put("previous", experiment.previousOffsetMinutes ?: JSONObject.NULL)
+        .put("created", experiment.startedAtEpochMs)
+        .toString()
+
     private companion object {
         val KEY_BEDTIME_MINUTES = intPreferencesKey("bedtime_minutes")
         val KEY_WAKE_MINUTES = intPreferencesKey("wake_minutes")
@@ -337,6 +543,8 @@ class SettingsRepository(private val context: Context) {
         val KEY_BORROWED_WEEK = intPreferencesKey("borrowed_week_minutes")
         val KEY_HARD_FRICTION = booleanPreferencesKey("hard_friction")
         val KEY_USAGE_EVENTS = stringPreferencesKey("usage_events")
+        val KEY_NIGHT_LOG = stringPreferencesKey("night_log")
+        val KEY_EXPERIMENT = stringPreferencesKey("experiment")
         const val DEFAULT_BEDTIME_MINUTES = 21 * 60 + 30
         const val DEFAULT_WAKE_MINUTES = 6 * 60 + 30
         const val DEFAULT_USAGE_START_MINUTES = 19 * 60
@@ -344,5 +552,6 @@ class SettingsRepository(private val context: Context) {
         const val DEFAULT_NIGHTLY_BORROW = 15
         const val DEFAULT_WEEKLY_BORROW = 60
         const val REPLY_BORROW = "borrow"
+        const val NIGHT_LOG_CAP = 400
     }
 }

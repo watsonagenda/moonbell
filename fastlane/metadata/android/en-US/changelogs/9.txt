@@ -1,0 +1,1 @@
+v2.0.0 local insights: a 7/30-night confirmation-delay report, borrowed-vs-not comparison, CSV export, and a 7-day single-variable ritual experiment that moves one step 30 minutes earlier and compares it with the previous seven nights. Everything is computed on the phone; no account, no upload, no internet permission.

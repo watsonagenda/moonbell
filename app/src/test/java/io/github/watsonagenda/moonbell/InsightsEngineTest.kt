@@ -1,0 +1,152 @@
+package io.github.watsonagenda.moonbell
+
+import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.UsageEvent
+import io.github.watsonagenda.moonbell.domain.InsightsEngine
+import io.github.watsonagenda.moonbell.domain.NightLogEntry
+import io.github.watsonagenda.moonbell.domain.RitualExperiment
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class InsightsEngineTest {
+
+    private val zone: ZoneId = ZoneId.of("Asia/Shanghai")
+    private val bedtime = LocalTime.of(21, 30)
+
+    private fun at(night: LocalDate, time: LocalTime): Long =
+        ZonedDateTime.of(night, time, zone).toInstant().toEpochMilli()
+
+    private fun nightLog(vararg pairs: Pair<LocalDate, LocalTime>): List<NightLogEntry> =
+        pairs.mapIndexed { index, (night, ackTime) ->
+            NightLogEntry(nightEpochDay = night.toEpochDay(), ackedAtEpochMs = at(night, ackTime), streak = index + 1)
+        }
+
+    @Test
+    fun reportComputesDelaysBorrowsAndNudges() {
+        val end = LocalDate.of(2026, 12, 7)
+        val nights = nightLog(
+            end.minusDays(2) to LocalTime.of(21, 50), // +20
+            end.minusDays(1) to LocalTime.of(22, 20), // +50
+            end to LocalTime.of(21, 0), // -30
+        )
+        val events = listOf(
+            UsageEvent(at(end.minusDays(1), LocalTime.of(21, 45)), "抖音", "video"),
+            UsageEvent(at(end.minusDays(1), LocalTime.of(22, 5)), "抖音", "borrow"),
+            UsageEvent(at(end, LocalTime.of(20, 55)), "微信", "chat"),
+        )
+        val settings = MoonbellSettings(
+            bedtime = bedtime,
+            nightLog = nights,
+            usageEvents = events,
+        )
+
+        val report = InsightsEngine.report(
+            settings = settings,
+            now = ZonedDateTime.of(end, LocalTime.of(9, 0), zone),
+            periodDays = 7,
+        )
+
+        assertEquals(3, report.confirmedNights)
+        assertEquals(13.333, report.averageDelayMinutes!!, 0.01)
+        assertEquals(5, report.borrowedMinutes)
+        assertEquals(2, report.nudgeCount)
+        assertEquals("抖音", report.topApp)
+        assertEquals(1, report.borrowComparison!!.borrowedNights)
+        assertEquals(2, report.borrowComparison!!.plainNights)
+        assertEquals(50.0, report.borrowComparison!!.borrowedAverageDelay, 0.01)
+        assertEquals(-5.0, report.borrowComparison!!.plainAverageDelay, 0.01)
+        assertNull(report.experiment)
+    }
+
+    @Test
+    fun reportClampsPeriodAndReturnsEmptyState() {
+        val now = ZonedDateTime.of(LocalDate.of(2026, 12, 7), LocalTime.NOON, zone)
+        val report = InsightsEngine.report(MoonbellSettings(bedtime = bedtime), now, 0)
+
+        assertEquals(1, report.periodDays)
+        assertEquals(0, report.confirmedNights)
+        assertNull(report.averageDelayMinutes)
+        assertNull(report.borrowComparison)
+        assertNull(report.latestNight)
+    }
+
+    @Test
+    fun experimentComparesSevenNightsBeforeAndDuring() {
+        val start = LocalDate.of(2026, 12, 1)
+        val baseline = (0L until 7L).map { offset ->
+            val night = start.minusDays(7).plusDays(offset)
+            NightLogEntry(nightEpochDay = night.toEpochDay(), ackedAtEpochMs = at(night, LocalTime.of(22, 30)), streak = offset.toInt() + 1)
+        }
+        val during = (0L until 7L).map { offset ->
+            val night = start.plusDays(offset)
+            NightLogEntry(nightEpochDay = night.toEpochDay(), ackedAtEpochMs = at(night, LocalTime.of(22, 0)), streak = offset.toInt() + 8)
+        }
+        val experiment = RitualExperiment(
+            stepKey = "caffeine_cutoff",
+            deltaMinutes = -30,
+            startEpochDay = start.toEpochDay(),
+            endEpochDay = start.plusDays(6).toEpochDay(),
+            previousOffsetMinutes = null,
+            startedAtEpochMs = at(start, LocalTime.of(9, 0)),
+        )
+        val settings = MoonbellSettings(
+            bedtime = bedtime,
+            nightLog = baseline + during,
+            experiment = experiment,
+        )
+
+        val comparison = InsightsEngine.experimentComparison(
+            settings,
+            ZonedDateTime.of(start.plusDays(7), LocalTime.of(9, 0), zone),
+        )
+
+        assertNotNull(comparison)
+        assertEquals(7, comparison!!.baselineNights)
+        assertEquals(7, comparison.experimentNights)
+        assertEquals(60.0, comparison.baselineAverageDelay!!, 0.01)
+        assertEquals(30.0, comparison.experimentAverageDelay!!, 0.01)
+        assertEquals(-30.0, comparison.differenceMinutes!!, 0.01)
+        assertEquals(true, comparison.finished)
+        assertEquals(0L, comparison.daysLeft)
+    }
+
+    @Test
+    fun experimentUsesOnlyNightsWithAckTimestamps() {
+        val start = LocalDate.of(2026, 12, 1)
+        val experiment = RitualExperiment(
+            stepKey = "phone_away",
+            deltaMinutes = -30,
+            startEpochDay = start.toEpochDay(),
+            endEpochDay = start.plusDays(6).toEpochDay(),
+            previousOffsetMinutes = -45,
+            startedAtEpochMs = 0L,
+        )
+        val settings = MoonbellSettings(
+            bedtime = bedtime,
+            nightLog = listOf(
+                NightLogEntry(nightEpochDay = start.minusDays(8).toEpochDay(), ackedAtEpochMs = at(start, LocalTime.of(9, 0)), streak = 1),
+                NightLogEntry(nightEpochDay = start.toEpochDay(), ackedAtEpochMs = 0L, streak = 2),
+            ),
+            experiment = experiment,
+        )
+
+        val comparison = InsightsEngine.experimentComparison(
+            settings,
+            ZonedDateTime.of(start.plusDays(2), LocalTime.of(9, 0), zone),
+        )
+
+        assertNotNull(comparison)
+        assertEquals(0, comparison!!.baselineNights)
+        assertEquals(0, comparison.experimentNights)
+        assertNull(comparison.baselineAverageDelay)
+        assertNull(comparison.experimentAverageDelay)
+        assertEquals(true, comparison.active)
+        assertEquals(4L, comparison.daysLeft)
+    }
+}

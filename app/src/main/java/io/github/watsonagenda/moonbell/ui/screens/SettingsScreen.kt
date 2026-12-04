@@ -72,6 +72,7 @@ fun SettingsScreen(
     onStrictChange: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
     onOpenUsage: () -> Unit,
+    onOpenInsights: () -> Unit,
     onOpenReliability: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -197,6 +198,15 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_usage_title),
                     subtitle = stringResource(R.string.settings_usage_desc),
                     onClick = onOpenUsage,
+                )
+            }
+        }
+        item {
+            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                SettingRow(
+                    title = stringResource(R.string.settings_insights_title),
+                    subtitle = stringResource(R.string.settings_insights_desc),
+                    onClick = onOpenInsights,
                 )
             }
         }

@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
         }
         val forceHome = debuggable &&
             (debugScreen != null || intent.getBooleanExtra("skip_onboarding", false))
+        val seedInsights = debuggable && intent.getBooleanExtra("seed_insights", false)
         val heroHaze = debuggable && intent.getStringExtra("hero") == "haze"
 
         setContent {
@@ -57,6 +58,8 @@ class MainActivity : ComponentActivity() {
                         heroHaze = heroHaze,
                         initialUsage = debugScreen == "usage",
                         initialReliability = debugScreen == "reliability",
+                        initialInsights = debugScreen == "insights",
+                        seedInsights = seedInsights,
                     )
                 }
             }

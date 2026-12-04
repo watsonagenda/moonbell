@@ -6,14 +6,14 @@ Android APKs, so no Kotlin code is reused.
 
 ## Status
 
-- **v0.3.0 alpha**: a 2×2 home-screen service card (lights-out, countdown, next step,
+- **v0.3.1 alpha**: a 2×2 home-screen service card (lights-out, countdown, next step,
   tap to open), per-step on/off switches and 15-minute offset editing for the wind-down
   ritual, staged reminders that follow those choices, the alarm-channel bedtime reminder
   with snooze/close actions, in-app “I’m in bed” confirmation with streaks, nightly +
   weekly snooze ledger with a weekly recap, local-only diagnostics with system-share
   export/clear, Simplified Chinese + English.
 - **Builds in GitHub Actions** (`.github/workflows/harmony.yml`, unsigned HAP artifact;
-  see the `harmony-v0.3.0-alpha1` preview release). Huawei signing is required before
+  see the `harmony-v0.3.1-alpha1` preview release). Huawei signing is required before
   installing on a device; signing and device testing are deferred until a HarmonyOS device is available.
 - **Not available on HarmonyOS**: usage awareness / app-aware escalation (system-only
   APIs) and full-screen lock-screen takeover (reserved API). The Android edition keeps
@@ -54,7 +54,7 @@ No internet permission.
 | Android feature | HarmonyOS edition |
 |---|---|
 | 12-step wind-down timeline | ✅ daily proxy alarm reminders; each step can be switched off or moved ±60 min in 15-minute steps |
-| 2×2 home widget | ✅ ArkTS service card with bedtime, countdown, next step and streak; refreshes every 30 min and on system form updates |
+| 2×2 home widget | ✅ ArkTS service card with bedtime, countdown, next step and streak; refreshed immediately by the app and every 30 min as a fallback |
 | Escalating +10/+20/+30 chain | ⚠️ one alarm-channel reminder ringing up to 30 min with snooze, instead of a text escalation chain |
 | Full-screen bedtime takeover | ❌ impossible for third-party apps (`maxScreenWantAgent` is reserved) |
 | In-app “I’m in bed” + streak | ✅ |
@@ -67,7 +67,5 @@ No internet permission.
 
 1. Harden reminder scheduling and device testing (Huawei capability review for
    `PUBLISH_AGENT_REMINDER`; the system manages reminders after the app is frozen).
-2. Refresh the service card immediately when settings or the in-app confirmation change
-   (currently it waits for the system’s periodic form update).
-3. Live View (实况窗) wind-down capsule once the app has a scenario entitlement.
-4. Optional AppGallery listing, privacy policy and privacy labels — only if distribution is ever wanted.
+2. Live View (实况窗) wind-down capsule once the app has a scenario entitlement.
+3. Optional AppGallery listing, privacy policy and privacy labels — only if distribution is ever wanted.

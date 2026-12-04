@@ -77,6 +77,11 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
             adb exec-out screencap -p > screenshots/03c-reliability-zh.png
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen insights --ez seed_insights true
+            sleep 10
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
+            sleep 1
+            adb exec-out screencap -p > screenshots/03d-insights-zh.png
 
             adb shell appops set io.github.watsonagenda.moonbell GET_USAGE_STATS allow
             adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen usage

@@ -65,6 +65,7 @@ import io.github.watsonagenda.moonbell.ui.components.AuroraBackground
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.screens.OnboardingScreen
 import io.github.watsonagenda.moonbell.ui.screens.ReliabilityScreen
+import io.github.watsonagenda.moonbell.ui.screens.InsightsScreen
 import io.github.watsonagenda.moonbell.ui.screens.RitualScreen
 import io.github.watsonagenda.moonbell.ui.screens.SettingsScreen
 import io.github.watsonagenda.moonbell.ui.screens.TonightScreen
@@ -82,6 +83,8 @@ fun MoonbellRoot(
     heroHaze: Boolean = false,
     initialUsage: Boolean = false,
     initialReliability: Boolean = false,
+    initialInsights: Boolean = false,
+    seedInsights: Boolean = false,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MoonbellApp
@@ -96,6 +99,12 @@ fun MoonbellRoot(
         while (true) {
             delay(20_000)
             now = ZonedDateTime.now()
+        }
+    }
+
+    LaunchedEffect(seedInsights) {
+        if (seedInsights) {
+            repo.seedDemoInsights(ZonedDateTime.now())
         }
     }
 
@@ -120,8 +129,13 @@ fun MoonbellRoot(
     val hazeState: HazeState? = if (heroHaze) rememberHazeState() else null
     var showUsage by rememberSaveable { mutableStateOf(initialUsage) }
     var showReliability by rememberSaveable { mutableStateOf(initialReliability) }
-    BackHandler(enabled = showUsage || showReliability) {
-        if (showReliability) showReliability = false else showUsage = false
+    var showInsights by rememberSaveable { mutableStateOf(initialInsights) }
+    BackHandler(enabled = showUsage || showReliability || showInsights) {
+        when {
+            showInsights -> showInsights = false
+            showReliability -> showReliability = false
+            else -> showUsage = false
+        }
     }
 
     val notificationLauncher = rememberLauncherForActivityResult(
@@ -165,6 +179,21 @@ fun MoonbellRoot(
 
             showReliability -> {
                 ReliabilityScreen(onBack = { showReliability = false })
+            }
+
+            showInsights -> {
+                InsightsScreen(
+                    ui = ui,
+                    onBack = { showInsights = false },
+                    onStartExperiment = { key, delta ->
+                        scope.launch {
+                            repo.startExperiment(key, delta, ui.now.toLocalDate())
+                        }
+                    },
+                    onStopExperiment = {
+                        scope.launch { repo.stopExperiment() }
+                    },
+                )
             }
 
             showUsage -> {
@@ -225,6 +254,7 @@ fun MoonbellRoot(
                             onStrictChange = { scope.launch { repo.setStrictMode(it) } },
                             onRequestNotifications = requestNotifications,
                             onOpenUsage = { showUsage = true },
+                            onOpenInsights = { showInsights = true },
                             onOpenReliability = { showReliability = true },
                         )
                     }

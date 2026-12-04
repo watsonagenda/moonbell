@@ -19,6 +19,7 @@ import {
 } from '../common/Plan';
 import { Reminders } from '../common/Reminders';
 import { Diagnostics } from '../common/Diagnostics';
+import { CardStore } from '../common/CardStore';
 
 interface StepRow {
   key: string;
@@ -181,6 +182,7 @@ struct Index {
       ? tr('设置已保存，提醒已重排', 'Saved — reminders rescheduled')
       : tr('设置已保存，但提醒排期失败', 'Saved, but scheduling failed');
     Diagnostics.log(context, 'Settings', `saved bedtime=${this.bedtimeText} strict=${this.strictMode}`);
+    CardStore.refresh(context);
     this.syncFromSettings();
     this.refresh();
   }
@@ -221,6 +223,7 @@ struct Index {
     this.reminderStatus = ok
       ? tr('已确认上床，今晚不再催', 'Confirmed — no more nudges tonight')
       : tr('已记录，但提醒重排失败', 'Recorded, but rescheduling failed');
+    CardStore.refresh(context);
     this.syncFromSettings();
     this.refresh();
   }
@@ -255,6 +258,7 @@ struct Index {
       'Ledger',
       `borrowed 5 tonight=${s.borrowedTonight} week=${s.borrowedThisWeek}`
     );
+    CardStore.refresh(context);
     this.syncFromSettings();
     this.refresh();
   }
@@ -266,6 +270,7 @@ struct Index {
     this.reminderStatus = ok
       ? tr('仪式已更新，提醒已重排', 'Ritual updated — reminders rescheduled')
       : tr('仪式已保存，但提醒排期失败', 'Saved, but scheduling failed');
+    CardStore.refresh(context);
     this.syncFromSettings();
     this.refresh();
   }

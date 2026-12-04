@@ -1,0 +1,649 @@
+package io.github.watsonagenda.moonbell.ui.screens
+
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.watsonagenda.moonbell.R
+import io.github.watsonagenda.moonbell.data.InsightsCsv
+import io.github.watsonagenda.moonbell.domain.ExperimentComparison
+import io.github.watsonagenda.moonbell.domain.InsightsEngine
+import io.github.watsonagenda.moonbell.domain.InsightsReport
+import io.github.watsonagenda.moonbell.domain.NightInsight
+import io.github.watsonagenda.moonbell.domain.RitualStepSpec
+import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import io.github.watsonagenda.moonbell.ui.MainUiState
+import io.github.watsonagenda.moonbell.ui.components.GlassPanel
+import io.github.watsonagenda.moonbell.ui.components.GradientButton
+import io.github.watsonagenda.moonbell.ui.components.SectionLabel
+import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
+import io.github.watsonagenda.moonbell.ui.theme.AuroraViolet
+import io.github.watsonagenda.moonbell.ui.theme.MoonCream
+import io.github.watsonagenda.moonbell.ui.theme.NightDeep
+import io.github.watsonagenda.moonbell.ui.theme.Success
+import io.github.watsonagenda.moonbell.ui.theme.TextOnAccent
+import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
+import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
+import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
+import io.github.watsonagenda.moonbell.ui.theme.Warning
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.roundToLong
+
+private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("M/d")
+
+@Composable
+fun InsightsScreen(
+    ui: MainUiState,
+    onBack: () -> Unit,
+    onStartExperiment: (String, Int) -> Unit,
+    onStopExperiment: () -> Unit,
+) {
+    val context = LocalContext.current
+    var periodDays by rememberSaveable { mutableIntStateOf(7) }
+    var pendingExperiment by remember { mutableStateOf<String?>(null) }
+    val report = remember(ui.settings, ui.now, periodDays) {
+        InsightsEngine.report(ui.settings, ui.now, periodDays)
+    }
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val ok = runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { output ->
+                output.write(InsightsCsv.render(report).toByteArray(Charsets.UTF_8))
+            } != null
+        }.getOrDefault(false)
+        Toast.makeText(
+            context,
+            if (ok) R.string.insights_export_done else R.string.insights_export_failed,
+            Toast.LENGTH_SHORT,
+        ).show()
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 36.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item {
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = stringResource(R.string.action_back),
+                        tint = TextPrimary,
+                    )
+                }
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.insights_title),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = TextPrimary,
+                )
+            }
+        }
+        item {
+            Text(
+                text = stringResource(R.string.insights_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary,
+            )
+        }
+        item {
+            PeriodSelector(
+                periodDays = periodDays,
+                onSelect = { periodDays = it },
+            )
+        }
+        item {
+            SummaryCard(report)
+        }
+        item {
+            SectionLabel(stringResource(R.string.insights_chart_title), Modifier.padding(start = 4.dp))
+        }
+        item {
+            ChartCard(report)
+        }
+        item {
+            SectionLabel(stringResource(R.string.insights_borrow_title), Modifier.padding(start = 4.dp))
+        }
+        item {
+            BorrowCard(report)
+        }
+        item {
+            SectionLabel(stringResource(R.string.insights_experiment_title), Modifier.padding(start = 4.dp))
+        }
+        item {
+            ExperimentCard(
+                report = report,
+                settings = ui.settings,
+                onChoose = { pendingExperiment = it },
+                onStop = onStopExperiment,
+            )
+        }
+        item {
+            GradientButton(
+                text = stringResource(R.string.insights_export),
+                onClick = {
+                    exportLauncher.launch("moonbell-insights-${report.end}.csv")
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item {
+            Text(
+                text = stringResource(R.string.insights_privacy),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextTertiary,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+            )
+        }
+    }
+
+    pendingExperiment?.let { key ->
+        val spec = WindDownProtocol.steps.firstOrNull { it.key == key }
+        if (spec != null) {
+            AlertDialog(
+                onDismissRequest = { pendingExperiment = null },
+                containerColor = NightDeep,
+                titleContentColor = TextPrimary,
+                title = { Text(stringResource(R.string.insights_experiment_confirm_title)) },
+                text = {
+                    Text(
+                        text = stringResource(
+                            R.string.insights_experiment_confirm_text,
+                            stringResource(spec.titleRes),
+                        ),
+                        color = TextSecondary,
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pendingExperiment = null
+                        onStartExperiment(key, -30)
+                    }) {
+                        Text(stringResource(R.string.insights_experiment_start), color = MoonCream)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingExperiment = null }) {
+                        Text(stringResource(R.string.action_cancel), color = TextPrimary)
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PeriodSelector(periodDays: Int, onSelect: (Int) -> Unit) {
+    val options = listOf(
+        7 to R.string.insights_period_week,
+        30 to R.string.insights_period_month,
+    )
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color.White.copy(alpha = 0.05f))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        options.forEach { (days, labelRes) ->
+            val selected = periodDays == days
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(if (selected) Color.White.copy(alpha = 0.12f) else Color.Transparent)
+                    .selectable(
+                        selected = selected,
+                        onClick = { onSelect(days) },
+                        role = Role.Tab,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(labelRes),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (selected) MoonCream else TextSecondary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryCard(report: InsightsReport) {
+    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
+        Column(Modifier.padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Outlined.BarChart,
+                    contentDescription = null,
+                    tint = AuroraViolet,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(
+                        R.string.insights_confirmed,
+                        report.confirmedNights,
+                        report.periodDays,
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TextPrimary,
+                )
+            }
+            report.averageDelayMinutes?.let { average ->
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(
+                        R.string.insights_avg_delay,
+                        delayLabel(average.roundToLong()),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatTile(
+                    value = stringResource(R.string.insights_borrowed, report.borrowedMinutes),
+                    modifier = Modifier.weight(1f),
+                )
+                StatTile(
+                    value = stringResource(R.string.insights_nudges, report.nudgeCount),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            report.topApp?.let {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = stringResource(R.string.insights_top_app, it),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextTertiary,
+                )
+            }
+            if (report.confirmedNights == 0) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.insights_no_data),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextTertiary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatTile(value: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White.copy(alpha = 0.05f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            color = TextSecondary,
+        )
+    }
+}
+
+@Composable
+private fun ChartCard(report: InsightsReport) {
+    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            if (report.nights.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.insights_chart_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextTertiary,
+                )
+            } else {
+                DelayChart(report.nights)
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .width(14.dp)
+                            .height(2.dp)
+                            .background(Color.White.copy(alpha = 0.3f)),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.insights_chart_legend),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextTertiary,
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        text = SHORT_DATE.format(report.nights.first().night),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextTertiary,
+                    )
+                    Text(
+                        text = SHORT_DATE.format(report.nights.last().night),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextTertiary,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DelayChart(nights: List<NightInsight>) {
+    val average = nights.map { it.delayMinutes.toDouble() }.average().roundToLong()
+    val description = stringResource(
+        R.string.insights_chart_desc,
+        nights.size,
+        delayLabel(average),
+    )
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .height(132.dp)
+            .semantics { contentDescription = description },
+    ) {
+        val baselineY = size.height * 0.62f
+        val maxAbs = max(45f, nights.maxOf { abs(it.delayMinutes).toFloat() })
+        val slot = size.width / nights.size
+        val barWidth = (slot * 0.62f).coerceAtMost(18.dp.toPx()).coerceAtLeast(2.dp.toPx())
+        val radius = barWidth / 2f
+        drawLine(
+            color = Color.White.copy(alpha = 0.18f),
+            start = Offset(0f, baselineY),
+            end = Offset(size.width, baselineY),
+            strokeWidth = 1.dp.toPx(),
+        )
+        nights.forEachIndexed { index, night ->
+            val value = night.delayMinutes.toFloat()
+            val up = baselineY - 8.dp.toPx()
+            val down = size.height - baselineY - 8.dp.toPx()
+            val height = (abs(value) / maxAbs) * if (value >= 0f) down else up
+            val top = if (value >= 0f) baselineY else baselineY - height
+            val color = when {
+                value > 2f -> MoonCream
+                value < -2f -> AuroraTeal
+                else -> TextTertiary
+            }
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(index * slot + (slot - barWidth) / 2f, top),
+                size = Size(barWidth, max(2.dp.toPx(), height)),
+                cornerRadius = CornerRadius(radius, radius),
+            )
+        }
+    }
+}
+
+@Composable
+private fun BorrowCard(report: InsightsReport) {
+    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            val comparison = report.borrowComparison
+            if (comparison == null) {
+                Text(
+                    text = stringResource(R.string.insights_borrow_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextTertiary,
+                )
+            } else {
+                Text(
+                    text = stringResource(
+                        R.string.insights_borrow_counts,
+                        comparison.borrowedNights,
+                        comparison.plainNights,
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextTertiary,
+                )
+                Spacer(Modifier.height(6.dp))
+                val diff = comparison.differenceMinutes
+                val phrase = when {
+                    abs(diff) < 2 -> stringResource(R.string.insights_borrow_same)
+                    diff > 0 -> stringResource(R.string.insights_borrow_more, diff.roundToLong())
+                    else -> stringResource(R.string.insights_borrow_less, abs(diff).roundToLong())
+                }
+                Text(
+                    text = stringResource(R.string.insights_borrow_text, phrase),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (diff > 2) Warning else Success,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.insights_correlation_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextTertiary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExperimentCard(
+    report: InsightsReport,
+    settings: io.github.watsonagenda.moonbell.data.MoonbellSettings,
+    onChoose: (String) -> Unit,
+    onStop: () -> Unit,
+) {
+    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            val comparison = report.experiment
+            if (comparison == null) {
+                Text(
+                    text = stringResource(R.string.insights_experiment_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = stringResource(R.string.insights_experiment_choose),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextTertiary,
+                )
+                val options = listOf("caffeine_cutoff", "phone_away", "dim_lights")
+                    .filter { it !in settings.disabledStepKeys }
+                options.forEach { key ->
+                    val spec = WindDownProtocol.steps.firstOrNull { it.key == key }
+                    if (spec != null) {
+                        ExperimentOption(spec = spec, onClick = { onChoose(key) })
+                    }
+                }
+            } else {
+                ExperimentResult(comparison, onStop)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExperimentOption(spec: RitualStepSpec, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.05f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Outlined.Science,
+            contentDescription = null,
+            tint = AuroraTeal,
+            modifier = Modifier.size(17.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = stringResource(spec.titleRes),
+            style = MaterialTheme.typography.titleSmall,
+            color = TextPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = "−30",
+            style = MaterialTheme.typography.labelMedium,
+            color = AuroraTeal,
+        )
+    }
+}
+
+@Composable
+private fun ExperimentResult(comparison: ExperimentComparison, onStop: () -> Unit) {
+    val spec = WindDownProtocol.steps.firstOrNull { it.key == comparison.experiment.stepKey }
+    if (spec != null) {
+        Text(
+            text = stringResource(
+                R.string.insights_experiment_running,
+                stringResource(spec.titleRes),
+            ),
+            style = MaterialTheme.typography.titleMedium,
+            color = TextPrimary,
+        )
+    }
+    Spacer(Modifier.height(2.dp))
+    Text(
+        text = when {
+            comparison.active -> stringResource(
+                R.string.insights_experiment_active,
+                comparison.daysLeft,
+            )
+            comparison.finished -> stringResource(R.string.insights_experiment_finished)
+            else -> stringResource(R.string.insights_experiment_finished)
+        },
+        style = MaterialTheme.typography.labelMedium,
+        color = if (comparison.active) AuroraTeal else TextTertiary,
+    )
+    Spacer(Modifier.height(10.dp))
+    val baseline = comparison.baselineAverageDelay
+    val during = comparison.experimentAverageDelay
+    if (baseline == null || during == null) {
+        Text(
+            text = stringResource(R.string.insights_experiment_waiting),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextTertiary,
+        )
+    } else {
+        Text(
+            text = stringResource(
+                R.string.insights_experiment_baseline,
+                delayLabel(baseline.roundToLong()),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = TextSecondary,
+        )
+        Text(
+            text = stringResource(
+                R.string.insights_experiment_during,
+                delayLabel(during.roundToLong()),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = TextSecondary,
+        )
+        val diff = comparison.differenceMinutes
+        if (diff != null) {
+            val phrase = when {
+                abs(diff) < 2 -> stringResource(R.string.insights_experiment_change_same)
+                diff > 0 -> stringResource(
+                    R.string.insights_experiment_change_more,
+                    diff.roundToLong(),
+                )
+                else -> stringResource(
+                    R.string.insights_experiment_change_less,
+                    abs(diff).roundToLong(),
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.insights_experiment_change, phrase),
+                style = MaterialTheme.typography.titleSmall,
+                color = if (diff > 2) Warning else Success,
+            )
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(
+        text = stringResource(R.string.insights_correlation_note),
+        style = MaterialTheme.typography.labelSmall,
+        color = TextTertiary,
+    )
+    Spacer(Modifier.height(6.dp))
+    TextButton(onClick = onStop) {
+        Text(
+            text = stringResource(R.string.insights_experiment_stop),
+            color = MoonCream,
+        )
+    }
+}
+
+@Composable
+private fun delayLabel(minutes: Long): String = when {
+    abs(minutes) <= 2 -> stringResource(R.string.insights_delay_on_time)
+    minutes > 0 -> stringResource(R.string.insights_delay_late, minutes)
+    else -> stringResource(R.string.insights_delay_early, abs(minutes))
+}

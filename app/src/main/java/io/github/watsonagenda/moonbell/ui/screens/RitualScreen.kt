@@ -10,12 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -63,6 +67,10 @@ fun RitualScreen(
     val context = LocalContext.current
     var picker by remember { mutableStateOf<String?>(null) }
     var editingSpec by remember { mutableStateOf<RitualStepSpec?>(null) }
+    val activeExperiment = ui.settings.experiment?.takeIf { it.isActive(ui.now.toLocalDate()) }
+    val lockedSpec = activeExperiment?.let { experiment ->
+        WindDownProtocol.steps.firstOrNull { it.key == experiment.stepKey }
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -86,6 +94,32 @@ fun RitualScreen(
                 )
             }
         }
+        if (lockedSpec != null) {
+            item {
+                GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
+                    Row(
+                        Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Outlined.Science,
+                            contentDescription = null,
+                            tint = AuroraTeal,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = stringResource(
+                                R.string.ritual_experiment_lock,
+                                stringResource(lockedSpec.titleRes),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary,
+                        )
+                    }
+                }
+            }
+        }
         item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
                 Column {
@@ -105,12 +139,14 @@ fun RitualScreen(
         }
         items(WindDownProtocol.steps) { spec ->
             val effectiveOffset = ui.settings.stepOffsets[spec.key] ?: spec.offsetMinutes
+            val locked = spec.key == lockedSpec?.key
             RitualSpecCard(
                 spec = spec,
                 effectiveOffset = effectiveOffset,
                 enabled = spec.key !in ui.settings.disabledStepKeys,
-                onToggle = { onToggleStep(spec.key, it) },
-                onEdit = if (spec.key == "lights_out") null else ({ editingSpec = spec }),
+                locked = locked,
+                onToggle = if (locked) null else ({ onToggleStep(spec.key, it) }),
+                onEdit = if (spec.key == "lights_out" || locked) null else ({ editingSpec = spec }),
             )
         }
     }
@@ -205,7 +241,8 @@ private fun RitualSpecCard(
     spec: RitualStepSpec,
     effectiveOffset: Int,
     enabled: Boolean,
-    onToggle: (Boolean) -> Unit,
+    locked: Boolean,
+    onToggle: ((Boolean) -> Unit)?,
     onEdit: (() -> Unit)?,
 ) {
     val context = LocalContext.current
@@ -245,10 +282,16 @@ private fun RitualSpecCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = TextTertiary,
                     )
+                } else if (locked || onToggle == null) {
+                    Text(
+                        text = stringResource(R.string.ritual_experiment_badge),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = AuroraTeal,
+                    )
                 } else {
                     Switch(
                         checked = enabled,
-                        onCheckedChange = onToggle,
+                        onCheckedChange = { onToggle?.invoke(it) },
                         colors = SwitchDefaults.colors(
                             checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
                             checkedThumbColor = MoonCream,

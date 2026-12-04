@@ -138,8 +138,8 @@ next step, and one large confirm button; once confirmed it reads "已确认上�
 The user preferred one repository and one releases page, so the native edition lives in
 `harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
 
-**Status:** 0.3.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
-published as an **unsigned** HAP in the `harmony-v0.3.0-alpha1` preview release. Debug HAP
+**Status:** 0.3.1 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
+published as an **unsigned** HAP in the `harmony-v0.3.1-alpha1` preview release. Debug HAP
 signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
 AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buildable artifact and signing/device testing wait.
 
@@ -193,11 +193,30 @@ Android APK.
 Richer watch-face complications, and a tile that can also start the wind-down.
 The watch tile and 2×2 phone widget shipped in v0.5.1.
 
-## v2.0 — Insights (directional)
+## v2.0 — Local insights ✅ (released 2026-12-04)
 
-A fully local weekly/monthly report connecting usage and bedtime behavior, CSV export,
-and one-variable habit experiments (e.g., move caffeine cutoff 30 minutes for a week
-and compare). Still no cloud, no accounts.
+**What it is:** the local report the earlier versions were collecting data for.
+
+- **7/30-night report:** confirmed nights, average confirmation delay (early/late),
+  borrow minutes, nudge replies, most-nudged app, and a per-night delay bar chart
+  drawn with Compose primitives (no chart library).
+- **Borrowed vs plain nights:** average confirmation delay on nights with borrowing
+  compared with nights without, with an explicit “patterns, not causes” caveat.
+- **CSV export:** one row per confirmed night through the system file picker
+  (`ActivityResultContracts.CreateDocument`); escaped and BOM-prefixed for spreadsheets.
+  Nothing leaves the phone unless the user picks a destination.
+- **7-day single-variable experiment:** choose caffeine cutoff, phone-away or dim-lights,
+  move it 30 minutes earlier for seven nights, and compare confirmation delay with the
+  seven nights before. The previous step offset is stored and restored when the experiment
+  ends; the active step is locked in the ritual screen.
+- **Night log:** `SettingsRepository` stores a capped (400 nights) local record of
+  planned lights-out, actual confirmation timestamp and streak. The confirmation
+  timestamp is frozen at ack time, so later schedule edits do not rewrite history.
+- No new permissions, no network. The report engine is pure JVM code covered by unit tests.
+
+## v2.x — Next
+
+More local experiments, ambient surfaces and richer watch complications. Still no cloud.
 
 ---
 

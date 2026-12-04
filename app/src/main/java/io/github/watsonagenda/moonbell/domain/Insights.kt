@@ -1,0 +1,227 @@
+package io.github.watsonagenda.moonbell.domain
+
+import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.UsageEvent
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+/** Persisted per-night confirmation, kept local for the weekly/monthly report. */
+data class NightLogEntry(
+    val nightEpochDay: Long,
+    /** Planned lights-out for this night, frozen so later schedule edits do not rewrite history. */
+    val bedtimeEpochMs: Long = 0L,
+    val ackedAtEpochMs: Long,
+    val streak: Int,
+)
+
+/** One confirmed night, reduced to the numbers the report needs. */
+data class NightInsight(
+    val night: LocalDate,
+    val ackedAt: ZonedDateTime,
+    /** Positive = confirmed after lights-out, negative = before it. */
+    val delayMinutes: Long,
+    val borrowedMinutes: Int,
+    val nudgeCount: Int,
+    val topApp: String?,
+)
+
+data class BorrowComparison(
+    val borrowedNights: Int,
+    val plainNights: Int,
+    val borrowedAverageDelay: Double,
+    val plainAverageDelay: Double,
+) {
+    val differenceMinutes: Double get() = borrowedAverageDelay - plainAverageDelay
+}
+
+data class ExperimentComparison(
+    val experiment: RitualExperiment,
+    val baselineNights: Int,
+    val experimentNights: Int,
+    val baselineAverageDelay: Double?,
+    val experimentAverageDelay: Double?,
+    val active: Boolean,
+    val finished: Boolean,
+    val daysLeft: Long,
+) {
+    val differenceMinutes: Double?
+        get() {
+            val base = baselineAverageDelay ?: return null
+            val during = experimentAverageDelay ?: return null
+            return during - base
+        }
+}
+
+data class InsightsReport(
+    val start: LocalDate,
+    val end: LocalDate,
+    val periodDays: Int,
+    val nights: List<NightInsight>,
+    val confirmedNights: Int,
+    val averageDelayMinutes: Double?,
+    val borrowedMinutes: Int,
+    val nudgeCount: Int,
+    val topApp: String?,
+    val borrowComparison: BorrowComparison?,
+    val experiment: ExperimentComparison?,
+    val latestNight: NightInsight?,
+)
+
+/**
+ * Pure local analytics: no network, no identifiers, only the settings file the
+ * app already owns. Every public input is explicit so the JVM tests can run
+ * without Android.
+ */
+object InsightsEngine {
+
+    const val BORROW_REPLY = "borrow"
+
+    fun report(
+        settings: MoonbellSettings,
+        now: ZonedDateTime,
+        periodDays: Int,
+    ): InsightsReport {
+        val days = periodDays.coerceIn(1, 90)
+        val end = now.toLocalDate()
+        val start = end.minusDays(days - 1L)
+        val eventMap = usageByNight(settings, now.zone)
+        val nights = confirmedNights(settings, eventMap, now.zone, start, end)
+
+        val periodEvents = eventMap
+            .filterKeys { !it.isBefore(start) && !it.isAfter(end) }
+            .values
+            .flatten()
+        val borrowEvents = periodEvents.count { it.reply == BORROW_REPLY }
+        val nudgeEvents = periodEvents.filter { it.reply != BORROW_REPLY }
+
+        return InsightsReport(
+            start = start,
+            end = end,
+            periodDays = days,
+            nights = nights,
+            confirmedNights = nights.size,
+            averageDelayMinutes = nights
+                .map { it.delayMinutes.toDouble() }
+                .takeIf { it.isNotEmpty() }
+                ?.average(),
+            borrowedMinutes = borrowEvents * UsageLedger.BORROW_STEP_MINUTES,
+            nudgeCount = nudgeEvents.size,
+            topApp = topApp(nudgeEvents),
+            borrowComparison = borrowComparison(nights),
+            experiment = experimentComparison(settings, now),
+            latestNight = nights.maxByOrNull { it.night },
+        )
+    }
+
+    fun experimentComparison(
+        settings: MoonbellSettings,
+        now: ZonedDateTime,
+    ): ExperimentComparison? {
+        val experiment = settings.experiment ?: return null
+        val eventMap = usageByNight(settings, now.zone)
+        val allNights = confirmedNights(
+            settings,
+            eventMap,
+            now.zone,
+            experiment.baselineStart,
+            experiment.end,
+        )
+        val baseline = allNights.filter {
+            !it.night.isBefore(experiment.baselineStart) && !it.night.isAfter(experiment.baselineEnd)
+        }
+        val during = allNights.filter {
+            !it.night.isBefore(experiment.start) && !it.night.isAfter(experiment.end)
+        }
+        return ExperimentComparison(
+            experiment = experiment,
+            baselineNights = baseline.size,
+            experimentNights = during.size,
+            baselineAverageDelay = baseline.map { it.delayMinutes.toDouble() }
+                .takeIf { it.isNotEmpty() }
+                ?.average(),
+            experimentAverageDelay = during.map { it.delayMinutes.toDouble() }
+                .takeIf { it.isNotEmpty() }
+                ?.average(),
+            active = experiment.isActive(now.toLocalDate()),
+            finished = experiment.isFinished(now.toLocalDate()),
+            daysLeft = experiment.daysLeft(now.toLocalDate()),
+        )
+    }
+
+    private fun confirmedNights(
+        settings: MoonbellSettings,
+        eventMap: Map<LocalDate, List<UsageEvent>>,
+        zone: ZoneId,
+        start: LocalDate,
+        end: LocalDate,
+    ): List<NightInsight> {
+        return settings.nightLog
+            .asSequence()
+            .filter { it.ackedAtEpochMs > 0 }
+            .map { it to LocalDate.ofEpochDay(it.nightEpochDay) }
+            .filter { (_, night) -> !night.isBefore(start) && !night.isAfter(end) }
+            .distinctBy { it.second }
+            .sortedBy { it.second }
+            .map { (record, night) -> insight(settings, record, night, eventMap, zone) }
+            .toList()
+    }
+
+    private fun insight(
+        settings: MoonbellSettings,
+        record: NightLogEntry,
+        night: LocalDate,
+        eventMap: Map<LocalDate, List<UsageEvent>>,
+        zone: ZoneId,
+    ): NightInsight {
+        val bedtime = if (record.bedtimeEpochMs > 0L) {
+            Instant.ofEpochMilli(record.bedtimeEpochMs).atZone(zone)
+        } else {
+            SleepPlanEngine.bedtimeInstant(night, settings.bedtime, zone)
+        }
+        val ackedAt = Instant.ofEpochMilli(record.ackedAtEpochMs).atZone(zone)
+        val events = eventMap[night].orEmpty()
+        return NightInsight(
+            night = night,
+            ackedAt = ackedAt,
+            delayMinutes = Duration.between(bedtime, ackedAt).toMinutes(),
+            borrowedMinutes = events.count { it.reply == BORROW_REPLY } *
+                UsageLedger.BORROW_STEP_MINUTES,
+            nudgeCount = events.count { it.reply != BORROW_REPLY },
+            topApp = topApp(events.filter { it.reply != BORROW_REPLY }),
+        )
+    }
+
+    private fun usageByNight(
+        settings: MoonbellSettings,
+        zone: ZoneId,
+    ): Map<LocalDate, List<UsageEvent>> {
+        return settings.usageEvents
+            .filter { it.epochMs > 0 }
+            .groupBy { event ->
+                val at = Instant.ofEpochMilli(event.epochMs).atZone(zone)
+                SleepPlanEngine.currentNight(at, settings.bedtime)
+            }
+    }
+
+    private fun topApp(events: List<UsageEvent>): String? = events
+        .filter { it.appLabel.isNotBlank() }
+        .groupingBy { it.appLabel }
+        .eachCount()
+        .maxByOrNull { it.value }
+        ?.key
+
+    private fun borrowComparison(nights: List<NightInsight>): BorrowComparison? {
+        val borrowed = nights.filter { it.borrowedMinutes > 0 }
+        val plain = nights.filter { it.borrowedMinutes == 0 }
+        if (borrowed.isEmpty() || plain.isEmpty()) return null
+        return BorrowComparison(
+            borrowedNights = borrowed.size,
+            plainNights = plain.size,
+            borrowedAverageDelay = borrowed.map { it.delayMinutes.toDouble() }.average(),
+            plainAverageDelay = plain.map { it.delayMinutes.toDouble() }.average(),
+        )
+    }
+}
