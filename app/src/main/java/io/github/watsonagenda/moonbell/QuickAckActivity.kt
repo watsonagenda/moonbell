@@ -26,10 +26,10 @@ class QuickAckActivity : ComponentActivity() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scope.launch {
             try {
-                BedtimeActions.acknowledge(this@QuickAckActivity, "shortcut")
+                val recorded = BedtimeActions.acknowledge(this@QuickAckActivity, "shortcut")
                 Toast.makeText(
                     this@QuickAckActivity,
-                    R.string.shortcut_ack_done,
+                    if (recorded) R.string.shortcut_ack_done else R.string.shortcut_ack_too_early,
                     Toast.LENGTH_SHORT,
                 ).show()
             } finally {

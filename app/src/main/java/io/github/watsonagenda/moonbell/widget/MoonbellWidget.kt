@@ -42,6 +42,7 @@ import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.audio.WindDownAudioService
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.domain.ACK_EARLY_WINDOW_MINUTES
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
@@ -84,6 +85,9 @@ class MoonbellWidget : GlanceAppWidget() {
         val next = plan.nextStep(now)
         val acked = settings.isAckedFor(night)
         val minutes = Duration.between(now, plan.bedtime).toMinutes()
+        // The button shares the repository's ack window; outside it a tap would
+        // be rejected, so don't offer one that cannot do anything.
+        val canAck = !acked && minutes <= ACK_EARLY_WINDOW_MINUTES
         val countdown = when {
             acked -> strings.getString(R.string.home_goodnight_title)
             minutes >= 0 -> strings.getString(
@@ -145,7 +149,7 @@ class MoonbellWidget : GlanceAppWidget() {
                 ),
                 maxLines = 1,
             )
-            if (!acked) {
+            if (canAck) {
                 Spacer(GlanceModifier.height(4.dp))
                 Box(
                     modifier = GlanceModifier

@@ -90,13 +90,13 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 ## Install
 
-1. Grab the latest phone APK (`moonbell-v2.0.0.apk`) from [Releases](../../releases).
+1. Grab the latest phone APK (`moonbell-v2.0.1.apk`) from [Releases](../../releases).
 2. Allow installing apps from this source when Android asks.
 3. Open Moonbell, pick your bedtime and wake time, and grant notifications + exact alarms.
 
-**Wear OS watch (optional):** install `moonbell-wear-v2.0.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile from the Wear OS tile carousel. No extra download.
+**Wear OS watch (optional):** install `moonbell-wear-v2.0.1.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile from the Wear OS tile carousel. No extra download.
 
-F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.0.0); later releases update in place. F-Droid will re-sign its own builds.
+F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.0.1); later releases update in place. F-Droid will re-sign its own builds.
 
 **HarmonyOS:** the Android APK runs on HarmonyOS 4.x and earlier. HarmonyOS 5/6/7 ("NEXT") cannot install APKs, so this repository also contains a native ArkTS/ArkUI edition in [`harmony/`](harmony/README.md). It is an experimental 0.3.1 alpha (reminder-only): GitHub Actions compiles it, and the [HarmonyOS preview release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.3.1-alpha1) carries an **unsigned** HAP for developers/testers. The 0.3.1 alpha adds a 2×2 service card plus per-step switches and 15-minute offsets. Huawei signing and device testing are deferred until a HarmonyOS device is available; AppGallery is optional and not a current goal.
 

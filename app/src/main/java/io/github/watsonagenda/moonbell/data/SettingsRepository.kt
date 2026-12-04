@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.watsonagenda.moonbell.domain.ACK_EARLY_WINDOW_MINUTES
 import io.github.watsonagenda.moonbell.domain.NightLogEntry
 import io.github.watsonagenda.moonbell.domain.RitualExperiment
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
@@ -231,52 +232,75 @@ class SettingsRepository(private val context: Context) {
         weekStart: LocalDate,
         nowMs: Long = System.currentTimeMillis(),
     ): BorrowResult {
-        val snapshot = settingsSnapshot()
-        val tonightUsed = if (snapshot.ledgerNightEpochDay == nightOf.toEpochDay()) {
-            snapshot.borrowedTonightMinutes
-        } else {
-            0
-        }
-        val weekUsed = if (snapshot.ledgerWeekStartEpochDay == weekStart.toEpochDay()) {
-            snapshot.borrowedThisWeekMinutes
-        } else {
-            0
-        }
-        val remainingTonight = (snapshot.nightlyBorrowMinutes - tonightUsed).coerceAtLeast(0)
-        val remainingWeek = (snapshot.weeklyBorrowMinutes - weekUsed).coerceAtLeast(0)
-        if (minutes > remainingTonight || minutes > remainingWeek) {
-            return BorrowResult(false, remainingTonight, remainingWeek)
-        }
+        // Read-check-write happens inside the serialized edit: two quick taps
+        // must not both pass the budget check and lose an increment.
+        var result = BorrowResult(false, 0, 0)
         context.moonbellDataStore.edit { prefs ->
+            val nightlyAllowance = prefs[KEY_NIGHTLY_BORROW] ?: DEFAULT_NIGHTLY_BORROW
+            val weeklyAllowance = prefs[KEY_WEEKLY_BORROW] ?: DEFAULT_WEEKLY_BORROW
+            val tonightUsed = if (prefs[KEY_LEDGER_NIGHT] == nightOf.toEpochDay()) {
+                prefs[KEY_BORROWED_TONIGHT] ?: 0
+            } else {
+                0
+            }
+            val weekUsed = if (prefs[KEY_LEDGER_WEEK] == weekStart.toEpochDay()) {
+                prefs[KEY_BORROWED_WEEK] ?: 0
+            } else {
+                0
+            }
+            val remainingTonight = (nightlyAllowance - tonightUsed).coerceAtLeast(0)
+            val remainingWeek = (weeklyAllowance - weekUsed).coerceAtLeast(0)
+            if (minutes > remainingTonight || minutes > remainingWeek) {
+                result = BorrowResult(false, remainingTonight, remainingWeek)
+                return@edit
+            }
             prefs[KEY_LEDGER_NIGHT] = nightOf.toEpochDay()
             prefs[KEY_BORROWED_TONIGHT] = tonightUsed + minutes
             prefs[KEY_LEDGER_WEEK] = weekStart.toEpochDay()
             prefs[KEY_BORROWED_WEEK] = weekUsed + minutes
             prefs[KEY_USAGE_SNOOZE_UNTIL] = nowMs + minutes * 60_000L
             appendEvent(prefs, UsageEvent(nowMs, appLabel, REPLY_BORROW))
+            result = BorrowResult(true, remainingTonight - minutes, remainingWeek - minutes)
         }
-        return BorrowResult(true, remainingTonight - minutes, remainingWeek - minutes)
+        return result
     }
 
     /** Synchronous-ish snapshot for broadcast receivers and schedulers. */
     suspend fun settingsSnapshot(): MoonbellSettings = settings.first()
 
-    /** Idempotent: confirming twice for the same night never double-counts the streak. */
+    /**
+     * Idempotent: confirming twice for the same night never double-counts the
+     * streak. Returns false when the tap is outside the night's ack window, so
+     * the caller can tell the user instead of silently silencing the evening.
+     */
     suspend fun acknowledgeBedtime(
         nightOf: LocalDate,
         ackedAtMs: Long = System.currentTimeMillis(),
-    ) {
+    ): Boolean {
         val snapshot = settingsSnapshot()
         val bedtimeMs = SleepPlanEngine
             .bedtimeInstant(nightOf, snapshot.bedtime, ZoneId.systemDefault())
             .toInstant()
             .toEpochMilli()
+        // The in-app button appears 15 minutes before lights-out; the tile and
+        // shortcut are allowed to act earlier. Reject taps from the rest of the
+        // day so a stray shortcut tap cannot mark a future night confirmed and
+        // suppress every reminder that evening.
+        if (ackedAtMs < bedtimeMs - ACK_EARLY_WINDOW_MINUTES * 60_000L) {
+            return false
+        }
         context.moonbellDataStore.edit { prefs ->
             val night = nightOf.toEpochDay()
-            val alreadyAcked = prefs[KEY_ACKED_NIGHT] == night
-            if (!alreadyAcked) {
-                val last = prefs[KEY_LAST_ACK_NIGHT]
-                val streak = if (last != null && last == night - 1) (prefs[KEY_STREAK] ?: 0) + 1 else 1
+            val last = prefs[KEY_LAST_ACK_NIGHT]
+            // Acknowledgements may arrive out of order (timezone changes, a
+            // stale notification). Only the newest night may move the pointers
+            // and streak forward; older nights are still recorded in the log.
+            if (last == null || night > last) {
+                val streak = if (last != null && last == night - 1) {
+                    (prefs[KEY_STREAK] ?: 0) + 1
+                } else {
+                    1
+                }
                 prefs[KEY_ACKED_NIGHT] = night
                 prefs[KEY_LAST_ACK_NIGHT] = night
                 prefs[KEY_STREAK] = streak
@@ -284,18 +308,16 @@ class SettingsRepository(private val context: Context) {
             val streak = prefs[KEY_STREAK] ?: 0
             val log = parseNightLog(prefs[KEY_NIGHT_LOG]).toMutableList()
             val index = log.indexOfFirst { it.nightEpochDay == night }
-            if (index >= 0) {
-                // Keep the first confirmation time; a later duplicate must not rewrite history.
-                if (!alreadyAcked) {
-                    log[index] = NightLogEntry(night, bedtimeMs, ackedAtMs, streak)
-                }
-            } else {
+            // Keep the first confirmation time and frozen lights-out; a later
+            // duplicate must not rewrite history.
+            if (index < 0) {
                 log.add(NightLogEntry(night, bedtimeMs, ackedAtMs, streak))
             }
             prefs[KEY_NIGHT_LOG] = encodeNightLog(
                 log.sortedBy { it.nightEpochDay }.takeLast(NIGHT_LOG_CAP),
             )
         }
+        return true
     }
 
     // --- Local insights & 7-day experiment -------------------------------

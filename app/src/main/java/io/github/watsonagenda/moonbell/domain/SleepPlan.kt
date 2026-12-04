@@ -6,6 +6,14 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
+/**
+ * How early an "I'm in bed" confirmation may arrive before lights-out. The
+ * Quick Settings tile already opens the app within three hours; the shortcut,
+ * widget and watch share this same window so none of them can mark tonight as
+ * confirmed in the middle of the afternoon.
+ */
+const val ACK_EARLY_WINDOW_MINUTES: Long = 180
+
 /** Which glyph the UI should show for a ritual step. */
 enum class StepIcon { COFFEE, WINE, DINNER, DUMBBELL, LIGHT, LAPTOP, BATH, PHONE, BED, BRAIN, BOOK, MOON, SUN }
 

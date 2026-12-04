@@ -20,11 +20,15 @@ import java.time.ZonedDateTime
  */
 object BedtimeActions {
 
-    suspend fun acknowledge(context: Context, source: String, night: LocalDate? = null) {
-        val app = context.applicationContext as? MoonbellApp ?: return
+    suspend fun acknowledge(context: Context, source: String, night: LocalDate? = null): Boolean {
+        val app = context.applicationContext as? MoonbellApp ?: return false
         val settings = app.container.settingsRepository.settingsSnapshot()
         val targetNight = night ?: SleepPlanEngine.currentNight(ZonedDateTime.now(), settings.bedtime)
-        app.container.settingsRepository.acknowledgeBedtime(targetNight)
+        val accepted = app.container.settingsRepository.acknowledgeBedtime(targetNight)
+        if (!accepted) {
+            Diagnostics.log(context, "AckRejected", "$source night=$targetNight")
+            return false
+        }
         Diagnostics.log(context, "Ack", "$source night=$targetNight")
         MoonbellNotifications.cancelAll(context)
         app.container.reminderScheduler.cancelEscalations(targetNight)
@@ -34,5 +38,6 @@ object BedtimeActions {
         )
         runCatching { MoonbellWidget().updateAll(context) }
         runCatching { WearSync.pushState(context) }
+        return true
     }
 }

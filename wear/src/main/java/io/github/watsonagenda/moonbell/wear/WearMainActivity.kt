@@ -172,34 +172,49 @@ private fun WearHome() {
                     textAlign = TextAlign.Center,
                 )
             } else {
-                Button(
-                    onClick = {
-                        if (sending) return@Button
-                        sending = true
-                        status = "发送中…"
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                WearMessenger.confirmInBed(context) { sent ->
-                                    sending = false
-                                    status = if (sent > 0) "已告诉手机：我在床上" else "未连接手机"
+                val minutesToBed = if (state.bedtimeEpochMs > 0L) {
+                    (state.bedtimeEpochMs - System.currentTimeMillis()) / 60_000L
+                } else {
+                    0L
+                }
+                val canConfirm = state.bedtimeEpochMs <= 0L || minutesToBed <= 180L
+                if (canConfirm) {
+                    Button(
+                        onClick = {
+                            if (sending) return@Button
+                            sending = true
+                            status = "发送中…"
+                            scope.launch {
+                                withContext(Dispatchers.IO) {
+                                    WearMessenger.confirmInBed(context) { sent ->
+                                        sending = false
+                                        status = if (sent > 0) "已告诉手机：我在床上" else "未连接手机"
+                                    }
                                 }
                             }
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth(0.8f)
-                        .height(44.dp),
-                    enabled = !sending,
-                    shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF8B7CF6),
-                        contentColor = Color(0xFF0B0A18),
-                    ),
-                ) {
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth(0.8f)
+                            .height(44.dp),
+                        enabled = !sending,
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF8B7CF6),
+                            contentColor = Color(0xFF0B0A18),
+                        ),
+                    ) {
+                        Text(
+                            text = if (sending) "发送中…" else "我上床了",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                } else {
                     Text(
-                        text = if (sending) "发送中…" else "我上床了",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = "还没到睡前窗口",
+                        fontSize = 12.sp,
+                        color = Color(0xFFA9A5CC),
+                        textAlign = TextAlign.Center,
                     )
                 }
             }

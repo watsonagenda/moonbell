@@ -90,13 +90,13 @@
 
 ## 安装
 
-1. 从 [Releases](../../releases) 下载手机端 `moonbell-v2.0.0.apk`；
+1. 从 [Releases](../../releases) 下载手机端 `moonbell-v2.0.1.apk`；
 2. Android 提示时允许“安装未知来源应用”；
 3. 打开晚钟，选好就寝与起床时间，授予通知和精确闹钟权限。
 
-**Wear OS 手表（可选）：** 在手表上安装 `moonbell-wear-v2.0.0.apk`，手机端 APK 保持安装。两者使用同一包名与签名，Wear Data Layer 才能配对。手表需开启开发者选项，通过 ADB（蓝牙或 Wi-Fi 调试）侧载。表端只通过已配对的附近连接与手机通信，不会打开网络套接字。仅支持带 Google Play 服务的全球版 Wear OS 手表。长按手机桌面可添加 2×2 晚钟小组件；手表磁贴从表盘磁贴列表添加，无需额外下载。
+**Wear OS 手表（可选）：** 在手表上安装 `moonbell-wear-v2.0.1.apk`，手机端 APK 保持安装。两者使用同一包名与签名，Wear Data Layer 才能配对。手表需开启开发者选项，通过 ADB（蓝牙或 Wi-Fi 调试）侧载。表端只通过已配对的附近连接与手机通信，不会打开网络套接字。仅支持带 Google Play 服务的全球版 Wear OS 手表。长按手机桌面可添加 2×2 晚钟小组件；手表磁贴从表盘磁贴列表添加，无需额外下载。
 
-F-Droid 元数据已经放进仓库，但尚未进入 F-Droid 索引；在此之前请使用 Releases。从 v0.5.0 起，Release APK 使用晚钟的稳定发布密钥（`CN=Moonbell`）签名，手机与手表 APK 共用同一签名（CI 会校验）。如果你装过 v0.4.0 或更早的 debug 签名版本，需要先卸载一次——Android 不接受签名变更——再安装最新版（v2.0.0）；之后的版本可以原地升级。F-Droid 会用其自己的密钥重新签名。
+F-Droid 元数据已经放进仓库，但尚未进入 F-Droid 索引；在此之前请使用 Releases。从 v0.5.0 起，Release APK 使用晚钟的稳定发布密钥（`CN=Moonbell`）签名，手机与手表 APK 共用同一签名（CI 会校验）。如果你装过 v0.4.0 或更早的 debug 签名版本，需要先卸载一次——Android 不接受签名变更——再安装最新版（v2.0.1）；之后的版本可以原地升级。F-Droid 会用其自己的密钥重新签名。
 
 **鸿蒙：** APK 可以在 HarmonyOS 4.x 及更早（安卓内核）设备上运行；HarmonyOS 5/6/7（NEXT）无法安装 APK，所以同一仓库新增了原生 ArkTS/ArkUI 版（[`harmony/`](harmony/README.md)）。目前是实验性的 0.3.1 alpha（提醒版）：GitHub Actions 已能编译，并在 [HarmonyOS 预览 Release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.3.1-alpha1) 提供**未签名** HAP 供开发者自签测试。0.3.1 增加 2×2 服务卡片、每步仪式的开关与 15 分钟时间偏移；保存设置、确认上床或借时后卡片会立即刷新。华为签名与真机测试等有鸿蒙设备后再做；AppGallery 上架不是当前目标。
 

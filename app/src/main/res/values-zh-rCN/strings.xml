@@ -292,6 +292,7 @@
     <string name="shortcut_ack_long">确认今晚已上床，停止提醒</string>
     <string name="shortcut_ack_disabled">快捷方式不可用</string>
     <string name="shortcut_ack_done">晚安，已记录</string>
+    <string name="shortcut_ack_too_early">还没到睡前窗口，晚上再来确认</string>
 
     <!-- 本地洞察 -->
     <string name="settings_insights_title">本地洞察</string>
@@ -343,5 +344,6 @@
     <string name="insights_privacy">CSV 只包含本机的夜晚与计数，不会上传；App 也没有网络权限。</string>
     <string name="insights_no_data">还没有确认记录。今晚点“我上床了”，明天再来看。</string>
     <string name="ritual_experiment_lock">实验进行中：“%1$s”的这 7 晚由实验管理。</string>
+    <string name="ritual_experiment_finished_lock">实验已结束：“%1$s”仍由实验管理，去本地洞察结束实验即可恢复原时间。</string>
     <string name="ritual_experiment_badge">实验中</string>
 </resources>

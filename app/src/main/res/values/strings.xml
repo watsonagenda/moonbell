@@ -292,6 +292,7 @@
     <string name="shortcut_ack_long">Confirm you’re in bed and stop tonight’s nudges</string>
     <string name="shortcut_ack_disabled">Shortcut unavailable</string>
     <string name="shortcut_ack_done">Good night — recorded</string>
+    <string name="shortcut_ack_too_early">Not close to bedtime yet — try again this evening</string>
 
     <!-- Local insights -->
     <string name="settings_insights_title">Local insights</string>
@@ -343,5 +344,6 @@
     <string name="insights_privacy">The CSV contains only nights and counts from this phone. Nothing is uploaded, and the app has no internet permission.</string>
     <string name="insights_no_data">No confirmed nights yet. Tap “I’m in bed” tonight, then come back.</string>
     <string name="ritual_experiment_lock">Experiment in progress: “%1$s” is managed for 7 nights.</string>
+    <string name="ritual_experiment_finished_lock">Experiment finished: “%1$s” is still managed by it. End the experiment in Local insights to restore the original time.</string>
     <string name="ritual_experiment_badge">Experiment</string>
 </resources>

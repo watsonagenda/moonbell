@@ -67,9 +67,14 @@ fun RitualScreen(
     val context = LocalContext.current
     var picker by remember { mutableStateOf<String?>(null) }
     var editingSpec by remember { mutableStateOf<RitualStepSpec?>(null) }
-    val activeExperiment = ui.settings.experiment?.takeIf { it.isActive(ui.now.toLocalDate()) }
-    val lockedSpec = activeExperiment?.let { experiment ->
-        WindDownProtocol.steps.firstOrNull { it.key == experiment.stepKey }
+    val today = ui.now.toLocalDate()
+    val experiment = ui.settings.experiment
+    val experimentActive = experiment?.isActive(today) == true
+    // The step stays locked while an experiment record exists — active or
+    // finished — because the repository still owns its offset until the user
+    // ends the experiment in Insights.
+    val lockedSpec = experiment?.let { stored ->
+        WindDownProtocol.steps.firstOrNull { it.key == stored.stepKey }
     }
 
     LazyColumn(
@@ -110,7 +115,11 @@ fun RitualScreen(
                         Spacer(Modifier.width(10.dp))
                         Text(
                             text = stringResource(
-                                R.string.ritual_experiment_lock,
+                                if (experimentActive) {
+                                    R.string.ritual_experiment_lock
+                                } else {
+                                    R.string.ritual_experiment_finished_lock
+                                },
                                 stringResource(lockedSpec.titleRes),
                             ),
                             style = MaterialTheme.typography.bodySmall,

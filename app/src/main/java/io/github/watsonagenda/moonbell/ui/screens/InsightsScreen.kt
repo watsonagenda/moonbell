@@ -422,8 +422,8 @@ private fun DelayChart(nights: List<NightInsight>) {
             val value = night.delayMinutes.toFloat()
             val up = baselineY - 8.dp.toPx()
             val down = size.height - baselineY - 8.dp.toPx()
-            val height = (abs(value) / maxAbs) * if (value >= 0f) down else up
-            val top = if (value >= 0f) baselineY else baselineY - height
+            val height = (abs(value) / maxAbs) * if (value >= 0f) up else down
+            val top = if (value >= 0f) baselineY - height else baselineY
             val color = when {
                 value > 2f -> MoonCream
                 value < -2f -> AuroraTeal
