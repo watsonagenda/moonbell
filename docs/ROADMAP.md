@@ -138,15 +138,17 @@ next step, and one large confirm button; once confirmed it reads "已确认上�
 The user preferred one repository and one releases page, so the native edition lives in
 `harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
 
-**Status:** 0.2.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
-published as an **unsigned** HAP in the `harmony-v0.2.0-alpha1` preview release. Debug HAP
+**Status:** 0.3.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
+published as an **unsigned** HAP in the `harmony-v0.3.0-alpha1` preview release. Debug HAP
 signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
 AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buildable artifact and signing/device testing wait.
 
-Implemented in the alpha: 12-step proxy reminders (agent-powered reminders), an
-alarm-channel bedtime reminder (up to 30 min ring, snooze/close actions), in-app
-"I'm in bed" confirmation with streak, nightly + weekly snooze ledger with a weekly recap,
-local-only diagnostics with system-share export/clear, Simplified Chinese + English.
+Implemented in the alpha: a 2×2 ArkTS service card (lights-out, countdown, next step,
+streak, tap to open), per-step on/off switches and 15-minute offset editing, 12-step proxy
+reminders that follow those choices, an alarm-channel bedtime reminder (up to 30 min ring,
+snooze/close actions), in-app "I'm in bed" confirmation with streak, nightly + weekly snooze
+ledger with a weekly recap, local-only diagnostics with system-share export/clear,
+Simplified Chinese + English.
 
 Deliberately absent on HarmonyOS NEXT: usage awareness / app-aware escalation (no public
 third-party API) and full-screen lock-screen takeover (reserved API).
@@ -173,10 +175,23 @@ Android APK.
   press-and-hold; the bottom tabs expose a selected Tab role and 48dp touch targets.
 - Release APKs remain signed with the stable `CN=Moonbell` key; no behavior removed.
 
-## v1.x — Ambient
+## v1.1 — Ambient entry points ✅ (released 2026-12-04)
 
-Quick-settings tile to start tonight's wind-down, plus richer watch-face complications.
-The watch tile and 2×2 phone widget shipped in v0.5.1. Same local-first rules.
+**What it is:** the countdown and the “I’m in bed” action reachable without opening the app.
+
+- **Quick Settings tile:** shows the lights-out countdown (or “past lights-out” / “confirmed”)
+  and opens Moonbell on tap. It re-reads the plan whenever the panel opens.
+- **Launcher shortcut:** long-press the app icon → “我上床了” records the same acknowledgement
+  as the in-app button and disappears.
+- **One acknowledgement path:** app, notification action, widget, watch and shortcut now share
+  `BedtimeActions`, so every entry point stops the same escalations, audio and full-screen page,
+  refreshes Glance widgets and pushes fresh state to the watch.
+- Same local-first rules: no new permissions, no network.
+
+## v1.x — Next ambient work
+
+Richer watch-face complications, and a tile that can also start the wind-down.
+The watch tile and 2×2 phone widget shipped in v0.5.1.
 
 ## v2.0 — Insights (directional)
 
