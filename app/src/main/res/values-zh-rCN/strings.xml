@@ -285,4 +285,11 @@
     <string name="reliability_open_battery_optimization">申请电池优化豁免</string>
     <string name="test_notification_title">测试提醒</string>
     <string name="test_notification_text">看到这条说明通知正常。这是一次 10 秒测试闹钟。</string>
+    <string name="tile_countdown">距熄灯 %1$s</string>
+    <string name="tile_past">已到熄灯时间</string>
+    <string name="tile_acked">今晚已确认 · 晚安</string>
+    <string name="shortcut_ack_short">我上床了</string>
+    <string name="shortcut_ack_long">确认今晚已上床，停止提醒</string>
+    <string name="shortcut_ack_disabled">快捷方式不可用</string>
+    <string name="shortcut_ack_done">晚安，已记录</string>
 </resources>

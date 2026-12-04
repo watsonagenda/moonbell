@@ -1,22 +1,18 @@
 package io.github.watsonagenda.moonbell.wear
 
 import android.content.Context
-import android.content.Intent
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.DataMap
 import com.google.android.gms.wearable.Wearable
-import io.github.watsonagenda.moonbell.BedtimeActivity
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
-import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.launch
 
 /**
  * Phone half of the Wear OS companion. State is pushed over the Wear Data Layer
@@ -116,19 +112,6 @@ object WearSync {
 
     /** Called by the bridge service after the user confirms from the watch. */
     suspend fun acknowledgeFromWatch(context: Context) {
-        val app = context.applicationContext as? MoonbellApp ?: return
-        val settings = app.container.settingsRepository.settingsSnapshot()
-        val now = ZonedDateTime.now()
-        val night = SleepPlanEngine.currentNight(now, settings.bedtime)
-        app.container.settingsRepository.acknowledgeBedtime(night)
-        MoonbellNotifications.cancelAll(context)
-        app.container.reminderScheduler.cancelEscalations(night)
-        io.github.watsonagenda.moonbell.audio.WindDownAudioService.stop(context)
-        context.sendBroadcast(
-            Intent(BedtimeActivity.ACTION_CLOSE_BEDTIME).setPackage(context.packageName),
-        )
-        // The settings flow also pushes; this makes the watch update even when only
-        // the bridge service is alive.
-        app.appScope.launch { pushState(context) }
+        io.github.watsonagenda.moonbell.notify.BedtimeActions.acknowledge(context, "watch")
     }
 }

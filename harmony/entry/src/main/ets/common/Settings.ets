@@ -19,11 +19,34 @@ export class MoonbellSettings {
   weeklyBudget: number = 60;
   weekBorrowCount: number = 0;
   weekConfirmCount: number = 0;
+  /** Comma-separated ritual step keys the user has switched off. */
+  disabledSteps: string = '';
+  /** Comma-separated key=offset overrides in minutes relative to lights-out. */
+  stepOffsets: string = '';
 }
 
 export class SettingsStore {
   private static prefs: preferences.Preferences | null = null;
   static current: MoonbellSettings = new MoonbellSettings();
+
+  /** Synchronous read for the service card, which must answer in a single call. */
+  static peek(context: common.Context): MoonbellSettings {
+    const s = new MoonbellSettings();
+    try {
+      const store = preferences.getPreferencesSync(context, { name: 'moonbell' });
+      s.bedtimeHour = store.getSync('bedtimeHour', 21) as number;
+      s.bedtimeMinute = store.getSync('bedtimeMinute', 30) as number;
+      s.wakeHour = store.getSync('wakeHour', 6) as number;
+      s.wakeMinute = store.getSync('wakeMinute', 30) as number;
+      s.ackedDate = store.getSync('ackedDate', '') as string;
+      s.streak = store.getSync('streak', 0) as number;
+      s.disabledSteps = store.getSync('disabledSteps', '') as string;
+      s.stepOffsets = store.getSync('stepOffsets', '') as string;
+    } catch (error) {
+      // First launch or an unreadable store: defaults are the right fallback.
+    }
+    return s;
+  }
 
   static async load(context: common.UIAbilityContext): Promise<void> {
     if (SettingsStore.prefs === null) {
@@ -51,6 +74,8 @@ export class SettingsStore {
     s.weeklyBudget = await store.get('weeklyBudget', 60) as number;
     s.weekBorrowCount = await store.get('weekBorrowCount', 0) as number;
     s.weekConfirmCount = await store.get('weekConfirmCount', 0) as number;
+    s.disabledSteps = await store.get('disabledSteps', '') as string;
+    s.stepOffsets = await store.get('stepOffsets', '') as string;
   }
 
   static async save(context: common.UIAbilityContext): Promise<void> {
@@ -79,6 +104,8 @@ export class SettingsStore {
     await store.put('weeklyBudget', s.weeklyBudget);
     await store.put('weekBorrowCount', s.weekBorrowCount);
     await store.put('weekConfirmCount', s.weekConfirmCount);
+    await store.put('disabledSteps', s.disabledSteps);
+    await store.put('stepOffsets', s.stepOffsets);
     await store.flush();
   }
 }

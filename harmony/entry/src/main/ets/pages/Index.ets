@@ -6,11 +6,16 @@ import {
   bedtimeForDisplay,
   dateKey,
   formatDuration,
+  isStepEnabled,
   minutesBetween,
   nextStep,
   pad2,
+  setStepEnabled,
+  stepOffset,
   stepTime,
-  weekStartKey
+  weekStartKey,
+  withStepOffset,
+  withoutStepOffset
 } from '../common/Plan';
 import { Reminders } from '../common/Reminders';
 import { Diagnostics } from '../common/Diagnostics';
@@ -22,6 +27,9 @@ interface StepRow {
   body: string;
   past: boolean;
   isNext: boolean;
+  enabled: boolean;
+  offsetMinutes: number;
+  defaultOffset: number;
 }
 
 @Entry
@@ -42,6 +50,7 @@ struct Index {
   @State nextTitle: string = '';
   @State nextTimeText: string = '';
   @State rows: StepRow[] = [];
+  @State ritualRows: StepRow[] = [];
   @State reminderStatus: string = '';
   @State notificationsEnabled: boolean = false;
   @State borrowedTonight: number = 0;
@@ -114,23 +123,34 @@ struct Index {
     } else {
       this.countdownText = tr('已过熄灯时间', 'Past lights-out');
     }
-    const upcoming = nextStep(now, bedtime);
+    const upcoming = nextStep(now, bedtime, s);
     this.nextTitle = upcoming === null ? tr('准备上床', 'Get into bed') : stepTitle(upcoming);
-    this.nextTimeText = upcoming === null ? '' : this.timeText(stepTime(bedtime, upcoming.offsetMinutes));
+    this.nextTimeText = upcoming === null ? '' : this.timeText(stepTime(bedtime, stepOffset(s, upcoming)));
     const list: StepRow[] = [];
+    const ritual: StepRow[] = [];
     for (let index = 0; index < RITUAL_STEPS.length; index++) {
       const step = RITUAL_STEPS[index];
-      const at = stepTime(bedtime, step.offsetMinutes);
-      list.push({
+      const offset = stepOffset(s, step);
+      const at = stepTime(bedtime, offset);
+      const enabled = isStepEnabled(s, step.key);
+      const row: StepRow = {
         key: step.key,
         time: this.timeText(at),
         title: stepTitle(step),
         body: stepBody(step),
         past: at.getTime() < now.getTime(),
-        isNext: upcoming !== null && upcoming.key === step.key
-      });
+        isNext: upcoming !== null && upcoming.key === step.key,
+        enabled: enabled,
+        offsetMinutes: offset,
+        defaultOffset: step.offsetMinutes
+      };
+      ritual.push(row);
+      if (enabled) {
+        list.push(row);
+      }
     }
     this.rows = list;
+    this.ritualRows = ritual;
     this.ackedToday = s.ackedDate === dateKey(now);
     this.streak = s.streak;
     const today = dateKey(now);
@@ -239,6 +259,48 @@ struct Index {
     this.refresh();
   }
 
+  private async persistRitual(): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    await SettingsStore.save(context);
+    const ok = await Reminders.publishAll(context, false);
+    this.reminderStatus = ok
+      ? tr('仪式已更新，提醒已重排', 'Ritual updated — reminders rescheduled')
+      : tr('仪式已保存，但提醒排期失败', 'Saved, but scheduling failed');
+    this.syncFromSettings();
+    this.refresh();
+  }
+
+  private async toggleStep(key: string, enabled: boolean): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    setStepEnabled(SettingsStore.current, key, enabled);
+    Diagnostics.log(context, 'Ritual', `step ${key} enabled=${enabled}`);
+    await this.persistRitual();
+  }
+
+  private async shiftStep(key: string, delta: number): Promise<void> {
+    const s = SettingsStore.current;
+    for (let index = 0; index < RITUAL_STEPS.length; index++) {
+      const step = RITUAL_STEPS[index];
+      if (step.key !== key) {
+        continue;
+      }
+      const current = stepOffset(s, step);
+      const next = Math.max(
+        step.offsetMinutes - 60,
+        Math.min(step.offsetMinutes + 60, current + delta)
+      );
+      s.stepOffsets = withStepOffset(s.stepOffsets, key, next);
+      break;
+    }
+    await this.persistRitual();
+  }
+
+  private async resetStep(key: string): Promise<void> {
+    SettingsStore.current.stepOffsets =
+      withoutStepOffset(SettingsStore.current.stepOffsets, key);
+    await this.persistRitual();
+  }
+
   private async shareLog(): Promise<void> {
     const context = getContext(this) as common.UIAbilityContext;
     const shared = await Diagnostics.share(context);
@@ -251,6 +313,15 @@ struct Index {
     const context = getContext(this) as common.UIAbilityContext;
     Diagnostics.clear(context);
     this.logMessage = tr('日志已清空', 'Log cleared');
+  }
+
+  private offsetLabel(row: StepRow): string {
+    const diff = row.offsetMinutes - row.defaultOffset;
+    if (diff === 0) {
+      return tr('默认时间', 'Default time');
+    }
+    const sign = diff > 0 ? '+' : '';
+    return tr(`偏移 ${sign}${diff} 分钟`, `Offset ${sign}${diff} min`);
   }
 
   @Builder
@@ -445,28 +516,85 @@ struct Index {
         .fontSize(28)
         .fontColor('#F5F3FF')
         .width('100%')
-      Text(tr('每一步都从熄灯时间倒推而来。', 'Every step is timed backwards from lights-out.'))
-        .fontSize(13)
-        .fontColor('#A9A5CC')
-        .width('100%')
-      ForEach(this.rows, (row: StepRow) => {
-        Column() {
+      Text(tr(
+        '每一步都从熄灯时间倒推而来。可以关掉不需要的步骤，或把时间前后移动 15 分钟。',
+        'Every step is timed backwards from lights-out. Turn off what you do not need, or move a step by 15 minutes.'
+      ))
+      .fontSize(13)
+      .fontColor('#A9A5CC')
+      .width('100%')
+      ForEach(this.ritualRows, (row: StepRow) => {
+        Column({ space: 8 }) {
           Row() {
-            Text(row.time).fontSize(11).fontColor('#6E6A93').width(52)
-            Text(row.title).fontSize(15).fontColor('#F5F3FF').layoutWeight(1)
-            Text(tr('熄灯前', 'before bed')).fontSize(9).fontColor('#6E6A93')
+            Column() {
+              Row() {
+                Text(row.time).fontSize(11).fontColor('#6E6A93').width(52)
+                Text(row.title)
+                  .fontSize(15)
+                  .fontColor(row.enabled ? '#F5F3FF' : '#6E6A93')
+                  .layoutWeight(1)
+              }
+              .width('100%')
+              Text(row.body)
+                .fontSize(12)
+                .fontColor(row.enabled ? '#A9A5CC' : '#514E6E')
+                .margin({ top: 4, left: 52 })
+                .width('100%')
+            }
+            .layoutWeight(1)
+            .alignItems(HorizontalAlign.Start)
+
+            if (row.key !== 'lightsout') {
+              Toggle({ type: ToggleType.Switch, isOn: row.enabled })
+                .onChange((isOn: boolean): void => {
+                  this.toggleStep(row.key, isOn);
+                })
+            }
           }
           .width('100%')
-          Text(row.body)
-            .fontSize(12)
-            .fontColor('#A9A5CC')
-            .margin({ top: 4, left: 52 })
+
+          if (row.key !== 'lightsout' && row.enabled) {
+            Row({ space: 6 }) {
+              Text(this.offsetLabel(row))
+                .fontSize(10)
+                .fontColor('#6E6A93')
+              Blank()
+              Button('−15')
+                .height(28)
+                .fontSize(11)
+                .fontColor('#F5F3FF')
+                .backgroundColor('#1AFFFFFF')
+                .enabled(row.offsetMinutes > row.defaultOffset - 60)
+                .onClick((): void => {
+                  this.shiftStep(row.key, -15);
+                })
+              Button('+15')
+                .height(28)
+                .fontSize(11)
+                .fontColor('#F5F3FF')
+                .backgroundColor('#1AFFFFFF')
+                .enabled(row.offsetMinutes < row.defaultOffset + 60)
+                .onClick((): void => {
+                  this.shiftStep(row.key, 15);
+                })
+              if (row.offsetMinutes !== row.defaultOffset) {
+                Button(tr('恢复', 'Reset'))
+                  .height(28)
+                  .fontSize(11)
+                  .fontColor('#F7E8C2')
+                  .backgroundColor('#00000000')
+                  .onClick((): void => {
+                    this.resetStep(row.key);
+                  })
+              }
+            }
             .width('100%')
+          }
         }
         .width('100%')
         .padding(14)
         .borderRadius(20)
-        .backgroundColor('#12FFFFFF')
+        .backgroundColor(row.enabled ? '#12FFFFFF' : '#0AFFFFFF')
       }, (row: StepRow) => row.key)
     }
     .width('100%')

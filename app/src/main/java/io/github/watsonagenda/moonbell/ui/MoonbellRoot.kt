@@ -137,10 +137,7 @@ fun MoonbellRoot(
 
     val onAck: () -> Unit = {
         scope.launch {
-            repo.acknowledgeBedtime(ui.nightOf)
-            MoonbellNotifications.cancelAll(context)
-            app.container.reminderScheduler.cancelEscalations(ui.nightOf)
-            WindDownAudioService.stop(context)
+            io.github.watsonagenda.moonbell.notify.BedtimeActions.acknowledge(context, "app")
         }
     }
 

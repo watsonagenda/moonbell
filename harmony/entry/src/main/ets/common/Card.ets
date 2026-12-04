@@ -1,0 +1,40 @@
+import { MoonbellSettings } from './Settings';
+import { stepTitle, tr } from './Protocol';
+import { bedtimeForDisplay, dateKey, formatDuration, minutesBetween, nextStep, pad2 } from './Plan';
+
+/** Flat, string-only payload consumed by the ArkTS service card. */
+export class CardFields {
+  bedtime: string = '21:30';
+  countdown: string = '';
+  nextTitle: string = '';
+  acked: boolean = false;
+  streak: string = '';
+  lightsOut: string = '';
+  openHint: string = '';
+}
+
+export function cardFields(settings: MoonbellSettings, now: Date): CardFields {
+  const fields = new CardFields();
+  const bedtime = bedtimeForDisplay(now, settings);
+  fields.bedtime = `${pad2(settings.bedtimeHour)}:${pad2(settings.bedtimeMinute)}`;
+  fields.acked = settings.ackedDate === dateKey(now);
+  const minutes = minutesBetween(now, bedtime);
+  if (fields.acked) {
+    fields.countdown = tr('今晚已确认 · 晚安', 'Confirmed · good night');
+  } else if (minutes > 0) {
+    fields.countdown = tr(
+      `距熄灯 ${formatDuration(minutes)}`,
+      `${formatDuration(minutes)} to lights-out`
+    );
+  } else {
+    fields.countdown = tr('已到熄灯时间', 'Past lights-out');
+  }
+  const upcoming = nextStep(now, bedtime, settings);
+  fields.nextTitle = upcoming === null ? tr('准备上床', 'Get into bed') : stepTitle(upcoming);
+  fields.streak = settings.streak > 0
+    ? tr(`${settings.streak} 晚连续`, `${settings.streak}-night streak`)
+    : tr('今晚早点睡', 'Wind down tonight');
+  fields.lightsOut = tr('熄灯', 'LIGHTS OUT');
+  fields.openHint = tr('点按打开晚钟', 'Tap to open Moonbell');
+  return fields;
+}

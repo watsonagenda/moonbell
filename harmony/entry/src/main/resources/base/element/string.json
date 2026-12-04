@@ -2,6 +2,8 @@
   "string": [
     { "name": "module_desc", "value": "晚钟睡前提醒" },
     { "name": "entry_desc", "value": "晚钟：科学睡前流程与就寝提醒" },
-    { "name": "app_name", "value": "晚钟" }
+    { "name": "app_name", "value": "晚钟" },
+    { "name": "widget_display_name", "value": "晚钟 · 今晚" },
+    { "name": "widget_desc", "value": "熄灯时间、倒计时与下一项睡前仪式" }
   ]
 }

@@ -185,15 +185,7 @@ class AckAction : ActionCallback {
             app.container.settingsRepository.settingsSnapshot()
         }
         val night = SleepPlanEngine.currentNight(ZonedDateTime.now(), settings.bedtime)
-        withContext(Dispatchers.IO) {
-            app.container.settingsRepository.acknowledgeBedtime(night)
-        }
-        MoonbellNotifications.cancelAll(context)
-        app.container.reminderScheduler.cancelEscalations(night)
-        WindDownAudioService.stop(context)
-        context.sendBroadcast(
-            Intent(BedtimeActivity.ACTION_CLOSE_BEDTIME).setPackage(context.packageName),
-        )
+        io.github.watsonagenda.moonbell.notify.BedtimeActions.acknowledge(context, "widget", night)
         MoonbellWidget().update(context, glanceId)
     }
 }

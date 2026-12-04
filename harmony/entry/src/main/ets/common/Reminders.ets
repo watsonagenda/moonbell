@@ -4,7 +4,7 @@ import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { SettingsStore } from './Settings';
 import { RITUAL_STEPS, stepBody, stepTitle, tr } from './Protocol';
-import { bedtimeHourMinute, dateKey, nextBedtime, pad2 } from './Plan';
+import { bedtimeHourMinute, dateKey, isStepEnabled, nextBedtime, pad2, stepOffset } from './Plan';
 import { Diagnostics } from './Diagnostics';
 
 export class Reminders {
@@ -31,9 +31,14 @@ export class Reminders {
       await reminderAgentManager.cancelAllReminders();
       const settings = SettingsStore.current;
 
+      let stepCount = 0;
       for (let index = 0; index < RITUAL_STEPS.length; index++) {
         const step = RITUAL_STEPS[index];
-        const hm = bedtimeHourMinute(settings, step.offsetMinutes);
+        if (!isStepEnabled(settings, step.key)) {
+          continue;
+        }
+        const offset = stepOffset(settings, step);
+        const hm = bedtimeHourMinute(settings, offset);
         const alarm: reminderAgentManager.ReminderRequestAlarm = {
           reminderType: reminderAgentManager.ReminderType.REMINDER_TYPE_ALARM,
           hour: hm[0],
@@ -47,6 +52,7 @@ export class Reminders {
           wantAgent: Reminders.wantAgent()
         };
         await reminderAgentManager.publishReminder(alarm);
+        stepCount += 1;
       }
 
       const now = new Date();
@@ -107,7 +113,7 @@ export class Reminders {
 
       settings.lastPublishDate = dateKey(new Date());
       await SettingsStore.save(context);
-      Diagnostics.log(context, 'Reminders', 'published steps=12 bedtime=7 morning=1');
+      Diagnostics.log(context, 'Reminders', `published steps=${stepCount} bedtime=7 morning=1`);
       return true;
     } catch (error) {
       const failure = error as BusinessError;

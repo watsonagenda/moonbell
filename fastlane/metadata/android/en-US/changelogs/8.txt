@@ -1,0 +1,1 @@
+v1.1.0 ambient release: a Quick Settings tile shows the lights-out countdown without opening the app, and a long-press launcher shortcut confirms "I'm in bed". Every acknowledgement now goes through one shared path that stops the same alarms, audio and full-screen page.

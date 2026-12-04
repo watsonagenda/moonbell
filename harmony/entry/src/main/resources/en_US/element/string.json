@@ -2,6 +2,8 @@
   "string": [
     { "name": "module_desc", "value": "Moonbell bedtime reminders" },
     { "name": "entry_desc", "value": "Moonbell: evidence-based wind-down and bedtime reminders" },
-    { "name": "app_name", "value": "Moonbell" }
+    { "name": "app_name", "value": "Moonbell" },
+    { "name": "widget_display_name", "value": "Moonbell · tonight" },
+    { "name": "widget_desc", "value": "Bedtime, countdown and the next wind-down step" }
   ]
 }

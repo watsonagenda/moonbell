@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile"
+        android:shortcutDisabledMessage="@string/shortcut_ack_disabled"
+        android:shortcutId="ack"
+        android:shortcutLongLabel="@string/shortcut_ack_long"
+        android:shortcutShortLabel="@string/shortcut_ack_short">
+        <intent
+            android:action="io.github.watsonagenda.moonbell.action.QUICK_ACK"
+            android:targetClass="io.github.watsonagenda.moonbell.QuickAckActivity"
+            android:targetPackage="io.github.watsonagenda.moonbell" />
+    </shortcut>
+</shortcuts>

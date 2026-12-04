@@ -34,16 +34,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     val settings = app.container.settingsRepository.settingsSnapshot()
                     SleepPlanEngine.currentNight(ZonedDateTime.now(), settings.bedtime)
                 }
-                app.container.settingsRepository.acknowledgeBedtime(night)
-                Diagnostics.log(context, "Action", "ack bedtime night=$night")
-                MoonbellNotifications.cancelAll(context)
-                app.container.reminderScheduler.cancelEscalations(night)
-                io.github.watsonagenda.moonbell.audio.WindDownAudioService.stop(context)
-                context.sendBroadcast(
-                    android.content.Intent(BedtimeActivity.ACTION_CLOSE_BEDTIME)
-                        .setPackage(context.packageName),
-                )
-            } finally {
+                BedtimeActions.acknowledge(context, "notification", night)            } finally {
                 pending.finish()
             }
         }
