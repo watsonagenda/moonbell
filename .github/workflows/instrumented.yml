@@ -82,8 +82,19 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
             adb exec-out screencap -p > screenshots/03d-insights-zh.png
+            adb shell input swipe 540 1900 540 700 300
+            sleep 1
+            adb shell input swipe 540 1900 540 700 300
+            sleep 1
+            adb shell input swipe 540 1900 540 700 300
+            sleep 2
+            adb exec-out screencap -p > screenshots/03d2-insights-history-zh.png
             adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen ambient
             sleep 8
+            # First immersive entry shows Android's "Viewing full screen" education
+            # overlay; dismiss it so the screenshot shows the bedside screen itself.
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "Got it" && adb shell input tap 929 634 || true
+            sleep 2
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
             adb exec-out screencap -p > screenshots/03e-ambient-zh.png
