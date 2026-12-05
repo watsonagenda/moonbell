@@ -57,6 +57,7 @@ import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.InsightsCsv
 import io.github.watsonagenda.moonbell.domain.ExperimentComparison
 import io.github.watsonagenda.moonbell.domain.InsightsEngine
+import io.github.watsonagenda.moonbell.domain.ExperimentArchive
 import io.github.watsonagenda.moonbell.domain.InsightsReport
 import io.github.watsonagenda.moonbell.domain.NightInsight
 import io.github.watsonagenda.moonbell.domain.RitualStepSpec
@@ -89,6 +90,7 @@ fun InsightsScreen(
     onBack: () -> Unit,
     onStartExperiment: (String, Int) -> Unit,
     onStopExperiment: () -> Unit,
+    onClearHistory: () -> Unit,
 ) {
     val context = LocalContext.current
     var periodDays by rememberSaveable { mutableIntStateOf(7) }
@@ -177,6 +179,7 @@ fun InsightsScreen(
                     pendingExperiment = it
                 },
                 onStop = onStopExperiment,
+                onClearHistory = onClearHistory,
             )
         }
         item {
@@ -507,6 +510,7 @@ private fun ExperimentCard(
     settings: io.github.watsonagenda.moonbell.data.MoonbellSettings,
     onChoose: (String) -> Unit,
     onStop: () -> Unit,
+    onClearHistory: () -> Unit,
 ) {
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
         Column(Modifier.padding(16.dp)) {
@@ -528,6 +532,38 @@ private fun ExperimentCard(
                 }
                 options.forEach { spec ->
                     ExperimentOption(spec = spec, onClick = { onChoose(spec.key) })
+                }
+                if (report.experimentHistory.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Color.White.copy(alpha = 0.06f)),
+                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.insights_history_title),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = TextTertiary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = onClearHistory) {
+                            Text(
+                                text = stringResource(R.string.insights_history_clear),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = TextTertiary,
+                            )
+                        }
+                    }
+                    report.experimentHistory
+                        .sortedByDescending { it.startEpochDay }
+                        .forEach { record ->
+                            ExperimentHistoryRow(record)
+                        }
                 }
             } else {
                 ExperimentResult(comparison, onStop)
@@ -689,6 +725,75 @@ private fun ExperimentResult(comparison: ExperimentComparison, onStop: () -> Uni
             text = stringResource(R.string.insights_experiment_stop),
             color = MoonCream,
         )
+    }
+}
+
+@Composable
+private fun ExperimentHistoryRow(record: ExperimentArchive) {
+    val spec = WindDownProtocol.steps.firstOrNull { it.key == record.stepKey } ?: return
+    val baseline = record.baselineAverageDelay
+    val during = record.experimentAverageDelay
+    val diff = record.differenceMinutes
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp),
+    ) {
+        Text(
+            text = stringResource(
+                R.string.insights_history_entry,
+                stringResource(spec.titleRes),
+                abs(record.deltaMinutes),
+            ),
+            style = MaterialTheme.typography.titleSmall,
+            color = TextPrimary,
+        )
+        Text(
+            text = stringResource(
+                R.string.insights_history_span,
+                SHORT_DATE.format(record.start),
+                SHORT_DATE.format(record.end),
+                record.baselineNights,
+                record.experimentNights,
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = TextTertiary,
+        )
+        if (baseline != null && during != null) {
+            Text(
+                text = stringResource(
+                    R.string.insights_history_result,
+                    delayLabel(baseline.roundToLong()),
+                    delayLabel(during.roundToLong()),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary,
+            )
+            if (diff != null) {
+                val phrase = when {
+                    abs(diff) < 2 -> stringResource(R.string.insights_experiment_change_same)
+                    diff > 0 -> stringResource(
+                        R.string.insights_experiment_change_more,
+                        diff.roundToLong(),
+                    )
+                    else -> stringResource(
+                        R.string.insights_experiment_change_less,
+                        abs(diff).roundToLong(),
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.insights_experiment_change, phrase),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (diff > 2) Warning else Success,
+                )
+            }
+        } else {
+            Text(
+                text = stringResource(R.string.insights_history_no_result),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextTertiary,
+            )
+        }
     }
 }
 

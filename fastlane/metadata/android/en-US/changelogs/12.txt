@@ -1,0 +1,1 @@
+v2.2.0: bedside mode now hides the status and navigation bars (restored on exit); the Tonight screen gains a ritual progress bar; ending a 7-day experiment freezes its result, and the insights page lists past experiment records with an optional clear. HarmonyOS 0.4.1 alpha matches: immersive bedside mode and a ritual progress bar.

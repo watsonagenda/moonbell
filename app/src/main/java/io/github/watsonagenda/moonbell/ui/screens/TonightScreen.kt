@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -174,7 +175,9 @@ private fun HeroCard(ui: MainUiState, hazeState: HazeState?) {
             )
             Spacer(Modifier.height(14.dp))
             CountdownChip(ui)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
+            RitualProgress(ui)
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = stringResource(
                     R.string.home_sleep_window,
@@ -212,6 +215,56 @@ private fun CountdownChip(ui: MainUiState) {
     ) {
         Box(Modifier.size(6.dp).clip(CircleShape).background(tint))
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = tint)
+    }
+}
+
+@Composable
+private fun RitualProgress(ui: MainUiState) {
+    val total = ui.plan.steps.size
+    if (total <= 0) return
+    val done = if (ui.acked) {
+        total
+    } else {
+        ui.plan.steps.count { !it.at.isAfter(ui.now) }
+    }
+    val complete = done >= total
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.home_ritual_progress),
+                style = MaterialTheme.typography.labelSmall,
+                color = TextTertiary,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(R.string.home_ritual_progress_count, done, total),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (complete) Success else TextSecondary,
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.08f)),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(done.toFloat() / total)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(if (complete) Success.copy(alpha = 0.8f) else MoonCream.copy(alpha = 0.7f)),
+            )
+        }
     }
 }
 

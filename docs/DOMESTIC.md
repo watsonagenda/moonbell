@@ -128,8 +128,8 @@ usage-awareness, no over-lock-screen takeover.
   Proxy-reminder capability review takes about 8 working days; Live View review about 7.
 - Plan/status: the edition lives in **`harmony/` in this repository** (one repo, one
   releases page, per the user's preference) rather than a separate project. Version
-  0.4.0 alpha compiles in GitHub Actions and is published as an **unsigned** HAP in the
-  `harmony-v0.4.0-alpha1` preview release; Huawei signing, device testing and AppGallery
+  0.4.1 alpha compiles in GitHub Actions and is published as an **unsigned** HAP in the
+  `harmony-v0.4.1-alpha1` preview release; Huawei signing, device testing and AppGallery
   listing are next. Live View 实况窗 remains a later entitlement-gated enhancement (a
   wind-down countdown capsule), not the alarm mechanism.
 

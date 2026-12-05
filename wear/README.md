@@ -38,12 +38,12 @@ trusts the pair.
 
 ## Install
 
-1. Install `moonbell-v2.1.0.apk` on the phone as usual.
+1. Install `moonbell-v2.2.0.apk` on the phone as usual.
 2. On the watch, enable developer options, then sideload the watch APK over ADB (Bluetooth
    or Wi-Fi debugging):
 
    ```bash
-   adb install -r moonbell-wear-v2.1.0.apk
+   adb install -r moonbell-wear-v2.2.0.apk
    ```
 
 3. Open Moonbell on the watch. If the phone app is installed and paired, the watch shows

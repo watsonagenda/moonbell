@@ -41,6 +41,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
@@ -102,6 +105,21 @@ fun AmbientScreen(
         }
     }
 
+    // Bedside mode is a clock on a nightstand: hide the status and navigation
+    // bars (swipe to reveal them temporarily) and put them back on exit.
+    DisposableEffect(Unit) {
+        val window = (context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        if (controller != null) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose {
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
     val minutesToBed = ChronoUnit.MINUTES.between(now, ui.bedtime)
     val nearOrPast = !now.isBefore(ui.bedtime.minusMinutes(15))
     val next = ui.plan.nextStep(now)
@@ -120,7 +138,7 @@ fun AmbientScreen(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
-                .padding(top = 4.dp, end = 8.dp),
+                .padding(top = 10.dp, end = 12.dp),
         ) {
             Icon(
                 Icons.Outlined.Close,

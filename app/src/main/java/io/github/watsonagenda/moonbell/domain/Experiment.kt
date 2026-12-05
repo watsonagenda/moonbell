@@ -32,3 +32,49 @@ data class RitualExperiment(
     val baselineStart: LocalDate get() = start.minusDays(7)
     val baselineEnd: LocalDate get() = start.minusDays(1)
 }
+
+/**
+ * A finished experiment, kept so the insights page can show what the user has
+ * already tried. The averages are frozen at the moment the experiment ended;
+ * later nights never rewrite the record.
+ */
+data class ExperimentArchive(
+    val stepKey: String,
+    val deltaMinutes: Int,
+    val startEpochDay: Long,
+    val endEpochDay: Long,
+    val baselineNights: Int,
+    val experimentNights: Int,
+    val baselineAverageDelay: Double?,
+    val experimentAverageDelay: Double?,
+    val endedAtEpochMs: Long,
+) {
+    val start: LocalDate get() = LocalDate.ofEpochDay(startEpochDay)
+    val end: LocalDate get() = LocalDate.ofEpochDay(endEpochDay)
+
+    /** Positive = confirmed later than the baseline, negative = earlier. */
+    val differenceMinutes: Double?
+        get() {
+            val base = baselineAverageDelay ?: return null
+            val during = experimentAverageDelay ?: return null
+            return during - base
+        }
+
+    companion object {
+        fun of(
+            experiment: RitualExperiment,
+            comparison: ExperimentComparison,
+            endedAtEpochMs: Long,
+        ): ExperimentArchive = ExperimentArchive(
+            stepKey = experiment.stepKey,
+            deltaMinutes = experiment.deltaMinutes,
+            startEpochDay = experiment.startEpochDay,
+            endEpochDay = experiment.endEpochDay,
+            baselineNights = comparison.baselineNights,
+            experimentNights = comparison.experimentNights,
+            baselineAverageDelay = comparison.baselineAverageDelay,
+            experimentAverageDelay = comparison.experimentAverageDelay,
+            endedAtEpochMs = endedAtEpochMs,
+        )
+    }
+}

@@ -67,6 +67,7 @@ data class InsightsReport(
     val topApp: String?,
     val borrowComparison: BorrowComparison?,
     val experiment: ExperimentComparison?,
+    val experimentHistory: List<ExperimentArchive> = emptyList(),
     val latestNight: NightInsight?,
 )
 
@@ -112,6 +113,7 @@ object InsightsEngine {
             topApp = topApp(nudgeEvents),
             borrowComparison = borrowComparison(nights),
             experiment = experimentComparison(settings, now),
+            experimentHistory = settings.experimentHistory,
             latestNight = nights.maxByOrNull { it.night },
         )
     }

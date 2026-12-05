@@ -66,6 +66,8 @@ struct Index {
   @State ambient: boolean = false;
   @State ambientTime: string = '';
   @State ambientDate: string = '';
+  @State ritualDone: number = 0;
+  @State ritualTotal: number = 0;
   private timerId: number = -1;
 
   aboutToAppear(): void {
@@ -169,6 +171,20 @@ struct Index {
     this.ritualRows = ritual;
     this.ackedToday = s.ackedDate === dateKey(now);
     this.streak = s.streak;
+    let total = 0;
+    let done = 0;
+    for (let index = 0; index < RITUAL_STEPS.length; index++) {
+      const step = RITUAL_STEPS[index];
+      if (!isStepEnabled(s, step.key)) {
+        continue;
+      }
+      total += 1;
+      if (stepTime(bedtime, stepOffset(s, step)).getTime() <= now.getTime()) {
+        done += 1;
+      }
+    }
+    this.ritualTotal = total;
+    this.ritualDone = this.ackedToday ? total : done;
     const today = dateKey(now);
     this.borrowedTonight = s.borrowDate === today ? s.borrowedTonight : 0;
     const week = weekStartKey(now);
@@ -250,11 +266,28 @@ struct Index {
     this.ambient = true;
     this.refresh();
     await this.applyAmbientWindow(!this.ackedToday);
+    await this.applyAmbientBars(true);
   }
 
   private async exitAmbient(): Promise<void> {
     this.ambient = false;
     await this.applyAmbientWindow(false);
+    await this.applyAmbientBars(false);
+  }
+
+  /** Bedside mode hides the status and navigation bars; leaving puts them back. */
+  private async applyAmbientBars(hidden: boolean): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    try {
+      const win = await window.getLastWindow(context);
+      if (hidden) {
+        await win.setWindowSystemBarEnable([]);
+      } else {
+        await win.setWindowSystemBarEnable(['status', 'navigation']);
+      }
+    } catch (error) {
+      // System bars are best-effort; the dark overlay still covers the screen.
+    }
   }
 
   /** Bedside mode dims the panel and holds it awake until the night is confirmed. */
@@ -418,6 +451,20 @@ struct Index {
         Text(this.countdownText)
           .fontSize(14)
           .fontColor('#F7E8C2')
+        Row() {
+          Text(tr('仪式进度', 'Ritual progress')).fontSize(10).fontColor('#6E6A93')
+          Blank()
+          Text(`${this.ritualDone}/${this.ritualTotal}`)
+            .fontSize(10)
+            .fontColor(this.ritualDone >= this.ritualTotal ? '#69E6B1' : '#A9A5CC')
+        }
+        .width('86%')
+        Progress({ value: this.ritualDone, total: Math.max(1, this.ritualTotal), type: ProgressType.Linear })
+          .width('86%')
+          .height(8)
+          .color(this.ritualDone >= this.ritualTotal ? '#69E6B1' : '#F7E8C2')
+          .backgroundColor('#22FFFFFF')
+          .style({ strokeWidth: 3 })
         Text(tr(
           `睡眠窗口 ${this.bedtimeText} → ${pad2(this.wakeHour)}:${pad2(this.wakeMinute)}`,
           `Sleep window ${this.bedtimeText} → ${pad2(this.wakeHour)}:${pad2(this.wakeMinute)}`

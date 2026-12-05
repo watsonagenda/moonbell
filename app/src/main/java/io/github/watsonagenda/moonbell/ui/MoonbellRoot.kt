@@ -201,7 +201,10 @@ fun MoonbellRoot(
                         }
                     },
                     onStopExperiment = {
-                        scope.launch { repo.stopExperiment() }
+                        scope.launch { repo.stopExperiment(ui.now) }
+                    },
+                    onClearHistory = {
+                        scope.launch { repo.clearExperimentHistory() }
                     },
                 )
             }

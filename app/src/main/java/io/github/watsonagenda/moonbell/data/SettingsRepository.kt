@@ -10,6 +10,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.watsonagenda.moonbell.domain.ACK_EARLY_WINDOW_MINUTES
+import io.github.watsonagenda.moonbell.domain.ExperimentArchive
+import io.github.watsonagenda.moonbell.domain.InsightsEngine
 import io.github.watsonagenda.moonbell.domain.NightLogEntry
 import io.github.watsonagenda.moonbell.domain.RitualExperiment
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
@@ -70,6 +72,7 @@ data class MoonbellSettings(
     // Local insights (v2.0)
     val nightLog: List<NightLogEntry> = emptyList(),
     val experiment: RitualExperiment? = null,
+    val experimentHistory: List<ExperimentArchive> = emptyList(),
 ) {
     fun isAckedFor(nightOf: LocalDate): Boolean = ackedNightEpochDay == nightOf.toEpochDay()
 
@@ -116,6 +119,7 @@ class SettingsRepository(private val context: Context) {
             usageEvents = parseEvents(prefs[KEY_USAGE_EVENTS]),
             nightLog = parseNightLog(prefs[KEY_NIGHT_LOG]),
             experiment = parseExperiment(prefs[KEY_EXPERIMENT]),
+            experimentHistory = parseExperimentHistory(prefs[KEY_EXPERIMENT_HISTORY]),
         )
     }
 
@@ -354,10 +358,16 @@ class SettingsRepository(private val context: Context) {
         return experiment
     }
 
-    /** Ends the experiment and puts the step back where it was. */
-    suspend fun stopExperiment() {
+    /**
+     * Ends the experiment and puts the step back where it was. The result is
+     * frozen into the experiment history so the user can revisit it later.
+     */
+    suspend fun stopExperiment(now: ZonedDateTime = ZonedDateTime.now()): ExperimentArchive? {
         val snapshot = settingsSnapshot()
-        val experiment = snapshot.experiment ?: return
+        val experiment = snapshot.experiment ?: return null
+        val archive = InsightsEngine.experimentComparison(snapshot, now)?.let {
+            ExperimentArchive.of(experiment, it, System.currentTimeMillis())
+        }
         context.moonbellDataStore.edit { prefs ->
             val offsets = snapshot.stepOffsets.toMutableMap()
             val previous = experiment.previousOffsetMinutes
@@ -368,6 +378,22 @@ class SettingsRepository(private val context: Context) {
             }
             prefs[KEY_STEP_OFFSETS] = offsets.map { (key, value) -> "$key=$value" }.toSet()
             prefs.remove(KEY_EXPERIMENT)
+            if (archive != null) {
+                val history = parseExperimentHistory(prefs[KEY_EXPERIMENT_HISTORY])
+                    .toMutableList()
+                history.add(archive)
+                prefs[KEY_EXPERIMENT_HISTORY] = encodeExperimentHistory(
+                    history.sortedBy { it.startEpochDay }.takeLast(EXPERIMENT_HISTORY_CAP),
+                )
+            }
+        }
+        return archive
+    }
+
+    /** Removes every archived experiment result; nothing leaves the device. */
+    suspend fun clearExperimentHistory() {
+        context.moonbellDataStore.edit { prefs ->
+            prefs.remove(KEY_EXPERIMENT_HISTORY)
         }
     }
 
@@ -417,6 +443,32 @@ class SettingsRepository(private val context: Context) {
         context.moonbellDataStore.edit { prefs ->
             prefs[KEY_NIGHT_LOG] = encodeNightLog(entries)
             prefs[KEY_USAGE_EVENTS] = encodeEvents(events)
+            prefs[KEY_EXPERIMENT_HISTORY] = encodeExperimentHistory(
+                listOf(
+                    ExperimentArchive(
+                        stepKey = "phone_away",
+                        deltaMinutes = -30,
+                        startEpochDay = today.minusDays(20).toEpochDay(),
+                        endEpochDay = today.minusDays(14).toEpochDay(),
+                        baselineNights = 7,
+                        experimentNights = 7,
+                        baselineAverageDelay = 41.0,
+                        experimentAverageDelay = 33.0,
+                        endedAtEpochMs = now.minusDays(13).toInstant().toEpochMilli(),
+                    ),
+                    ExperimentArchive(
+                        stepKey = "dim_lights",
+                        deltaMinutes = -15,
+                        startEpochDay = today.minusDays(45).toEpochDay(),
+                        endEpochDay = today.minusDays(39).toEpochDay(),
+                        baselineNights = 6,
+                        experimentNights = 7,
+                        baselineAverageDelay = 28.0,
+                        experimentAverageDelay = 27.0,
+                        endedAtEpochMs = now.minusDays(38).toInstant().toEpochMilli(),
+                    ),
+                ),
+            )
         }
     }
 
@@ -538,6 +590,57 @@ class SettingsRepository(private val context: Context) {
         .put("created", experiment.startedAtEpochMs)
         .toString()
 
+    private fun parseExperimentHistory(raw: String?): List<ExperimentArchive> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val array = JSONArray(raw)
+            buildList {
+                for (index in 0 until array.length()) {
+                    val obj = array.optJSONObject(index) ?: continue
+                    val stepKey = obj.optString("step")
+                    if (stepKey.isBlank()) continue
+                    add(
+                        ExperimentArchive(
+                            stepKey = stepKey,
+                            deltaMinutes = obj.optInt("delta", -30),
+                            startEpochDay = obj.optLong("start", 0L),
+                            endEpochDay = obj.optLong("end", 0L),
+                            baselineNights = obj.optInt("bn", 0),
+                            experimentNights = obj.optInt("en", 0),
+                            baselineAverageDelay = optNullableDouble(obj, "bd"),
+                            experimentAverageDelay = optNullableDouble(obj, "ed"),
+                            endedAtEpochMs = obj.optLong("at", 0L),
+                        ),
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun optNullableDouble(obj: JSONObject, key: String): Double? =
+        if (obj.isNull(key)) null else obj.optDouble(key).takeIf { !it.isNaN() }
+
+    private fun encodeExperimentHistory(history: List<ExperimentArchive>): String {
+        val array = JSONArray()
+        history.forEach { record ->
+            array.put(
+                JSONObject()
+                    .put("step", record.stepKey)
+                    .put("delta", record.deltaMinutes)
+                    .put("start", record.startEpochDay)
+                    .put("end", record.endEpochDay)
+                    .put("bn", record.baselineNights)
+                    .put("en", record.experimentNights)
+                    .put("bd", record.baselineAverageDelay ?: JSONObject.NULL)
+                    .put("ed", record.experimentAverageDelay ?: JSONObject.NULL)
+                    .put("at", record.endedAtEpochMs),
+            )
+        }
+        return array.toString()
+    }
+
     private companion object {
         val KEY_BEDTIME_MINUTES = intPreferencesKey("bedtime_minutes")
         val KEY_WAKE_MINUTES = intPreferencesKey("wake_minutes")
@@ -568,6 +671,7 @@ class SettingsRepository(private val context: Context) {
         val KEY_USAGE_EVENTS = stringPreferencesKey("usage_events")
         val KEY_NIGHT_LOG = stringPreferencesKey("night_log")
         val KEY_EXPERIMENT = stringPreferencesKey("experiment")
+        val KEY_EXPERIMENT_HISTORY = stringPreferencesKey("experiment_history")
         const val DEFAULT_BEDTIME_MINUTES = 21 * 60 + 30
         const val DEFAULT_WAKE_MINUTES = 6 * 60 + 30
         const val DEFAULT_USAGE_START_MINUTES = 19 * 60
@@ -576,5 +680,6 @@ class SettingsRepository(private val context: Context) {
         const val DEFAULT_WEEKLY_BORROW = 60
         const val REPLY_BORROW = "borrow"
         const val NIGHT_LOG_CAP = 400
+        const val EXPERIMENT_HISTORY_CAP = 8
     }
 }

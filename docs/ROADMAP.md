@@ -138,13 +138,13 @@ next step, and one large confirm button; once confirmed it reads "已确认上�
 The user preferred one repository and one releases page, so the native edition lives in
 `harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
 
-**Status:** 0.4.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
-published as an **unsigned** HAP in the `harmony-v0.4.0-alpha1` preview release. Debug HAP
+**Status:** 0.4.1 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
+published as an **unsigned** HAP in the `harmony-v0.4.1-alpha1` preview release. Debug HAP
 signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
 AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buildable artifact and signing/device testing wait.
 
-Implemented in the alpha: a bedside mode (keep-screen-on big clock, lights-out countdown,
-next step, in-place confirmation; screen-on released after confirming), a 2×2 ArkTS service
+Implemented in the alpha: an immersive bedside mode (keep-screen-on big clock, hidden system
+bars, lights-out countdown, next step, in-place confirmation; screen-on released after confirming), a 2×2 ArkTS service
 card (lights-out, countdown, next step, streak, tap to open), per-step on/off switches and
 15-minute offset editing, 12-step proxy reminders that follow those choices, an alarm-channel
 bedtime reminder (up to 30 min ring, snooze/close actions), in-app "I'm in bed" confirmation
@@ -233,6 +233,23 @@ is still open.
   restore behaviour are unchanged.
 - Both APKs are version 2.1.0 / versionCode 11.
 
+## v2.2 — Immersive bedside & experiment memory ✅ (released 2026-12-05)
+
+**What it is:** small ambient refinements plus a memory for the local experiments.
+
+- **Immersive bedside mode:** the bedside screen hides the status and navigation bars
+  (`WindowInsetsControllerCompat`, swipe to reveal them temporarily) and restores them when
+  the mode exits; the panel stays dimmed and awake exactly as in v2.1. HarmonyOS 0.4.1 gets
+  the same behaviour through `setWindowSystemBarEnable`.
+- **Ritual progress:** the Tonight hero shows a slim progress bar with `done/total` enabled
+  steps for the current night (confirmation fills it); the HarmonyOS app mirrors it with a
+  linear `Progress`.
+- **Experiment memory:** ending a 7-day experiment (naturally or early) freezes its
+  baseline/during averages into `ExperimentArchive`, stored in a local `experiment_history`
+  list (cap 8). The insights page lists past results — step, earlier amount, date span,
+  both averages and the change — with a local "clear" action. Nothing is uploaded.
+- Both APKs are version 2.2.0 / versionCode 12.
+
 ## v2.x — Next
 
 More local experiments and ambient refinements. Still no cloud.
@@ -248,5 +265,6 @@ More local experiments and ambient refinements. Still no cloud.
 ## Versioning scheme
 
 `v0.x` = fast iterations with real features; `v1.0` = stable signed release with F-Droid-ready metadata;
-`v1.x` = ambient extensions; `v2.0` = local insights; `v2.1` = bedside and watch-face pass. We do
+`v1.x` = ambient extensions; `v2.0` = local insights; `v2.1` = bedside and watch-face pass;
+`v2.2` = immersive bedside and experiment history. We do
 not plan a "V3" until v2 has shipped and earned it.
