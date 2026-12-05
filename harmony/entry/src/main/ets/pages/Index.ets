@@ -1,5 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { notificationManager } from '@kit.NotificationKit';
+import { window } from '@kit.ArkUI';
 import { MoonbellSettings, SettingsStore } from '../common/Settings';
 import { RITUAL_STEPS, RitualStep, stepBody, stepTitle, tr } from '../common/Protocol';
 import {
@@ -251,14 +252,11 @@ struct Index {
   private async applyAmbientWindow(keepAwake: boolean): Promise<void> {
     const context = getContext(this) as common.UIAbilityContext;
     try {
-      await context.window.setWindowKeepScreenOn(keepAwake);
+      const win = await window.getLastWindow(context);
+      await win.setWindowKeepScreenOn(keepAwake);
+      await win.setWindowBrightness(keepAwake ? 0.15 : -1);
     } catch (error) {
-      // Some device profiles do not expose the keep-screen-on switch.
-    }
-    try {
-      await context.window.setWindowBrightness(keepAwake ? 0.15 : -1);
-    } catch (error) {
-      // Brightness control is best-effort; the dark layout still works without it.
+      // Keep-screen-on / brightness are best-effort; the dark layout still works.
     }
   }
 
