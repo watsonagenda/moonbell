@@ -358,7 +358,7 @@
     <string name="ambient_label">Bedside</string>
     <string name="ambient_goodnight">Good night · %1$d-night streak</string>
     <string name="ambient_countdown">%1$s to lights-out</string>
-    <string name="ambient_past">Lights out passed by %1$s</string>
+    <string name="ambient_past">%1$s past lights-out</string>
     <string name="ambient_next">Next: %1$s · %2$s</string>
     <string name="ambient_ready">Get into bed</string>
 </resources>
