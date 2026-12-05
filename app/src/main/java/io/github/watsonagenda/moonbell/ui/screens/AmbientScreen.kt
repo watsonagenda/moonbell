@@ -144,13 +144,17 @@ fun AmbientScreen(
                 letterSpacing = 3.sp,
             )
             Spacer(Modifier.height(10.dp))
+            val clockText = MoonbellFormat.time(context, now.toLocalTime())
+            // An English 12-hour clock ("9:30 PM") is wider than "21:30"; keep it on one line.
+            val clockSize = if (clockText.length > 5) 84.sp else 112.sp
             Text(
-                text = MoonbellFormat.time(context, now.toLocalTime()),
+                text = clockText,
                 style = MaterialTheme.typography.displayLarge.copy(
-                    fontSize = 112.sp,
-                    lineHeight = 116.sp,
+                    fontSize = clockSize,
+                    lineHeight = clockSize + 4.sp,
                 ),
                 color = TextPrimary,
+                maxLines = 1,
             )
             Text(
                 text = MoonbellFormat.dateLabel(now),

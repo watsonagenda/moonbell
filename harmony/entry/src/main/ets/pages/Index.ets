@@ -866,6 +866,8 @@ struct Index {
     .padding({ left: 24, right: 24, top: 16, bottom: 24 })
     .backgroundColor('#FA04040B')
     .alignItems(HorizontalAlign.Center)
+    // Keep taps and swipes from reaching the (invisible) page underneath.
+    .hitTestBehavior(HitTestMode.Block)
   }
 
   @Builder
