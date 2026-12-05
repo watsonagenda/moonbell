@@ -6,7 +6,7 @@ Android APKs, so no Kotlin code is reused.
 
 ## Status
 
-- **v0.4.3 alpha**: an immersive bedside mode (dimmed, keep-screen-on big clock with the
+- **v0.4.4 alpha**: an immersive bedside mode (dimmed, keep-screen-on big clock with the
   lights-out countdown and next step; the status and navigation bars are hidden while it
   is open and restored on exit; screen-on is released after confirming), a Tonight ritual
   progress bar, a 2×2 home-screen service card, per-step on/off switches and 15-minute
@@ -15,9 +15,9 @@ Android APKs, so no Kotlin code is reused.
   confirmation with streaks, nightly + weekly snooze ledger with a weekly recap,
   local-only diagnostics with system-share export/clear, Simplified Chinese + English.
   The night window now matches Android: after midnight the countdown, progress and
-  confirmation stay on the night in progress until eight hours after lights-out. The bedside screen also shows battery level and charging state.
+  confirmation stay on the night in progress until eight hours after lights-out. The bedside screen also shows battery level and charging state, and while the night is in progress it shows the wake time and the time left.
 - **Builds in GitHub Actions** (`.github/workflows/harmony.yml`, unsigned HAP artifact;
-  see the `harmony-v0.4.3-alpha1` preview release). Huawei signing is required before
+  see the `harmony-v0.4.4-alpha1` preview release). Huawei signing is required before
   installing on a device; signing and on-device testing are deferred until a HarmonyOS
   device is available. AppGallery is optional and not a current goal.
 - **Not available on HarmonyOS**: usage awareness / app-aware escalation (system-only

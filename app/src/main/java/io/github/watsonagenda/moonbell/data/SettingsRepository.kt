@@ -390,6 +390,30 @@ class SettingsRepository(private val context: Context) {
         return archive
     }
 
+    /**
+     * Ends the experiment while keeping the tested offset permanently: the step
+     * stays where the experiment put it and the archive records that it was kept.
+     */
+    suspend fun keepExperimentOffset(now: ZonedDateTime = ZonedDateTime.now()): ExperimentArchive? {
+        val snapshot = settingsSnapshot()
+        val experiment = snapshot.experiment ?: return null
+        val archive = InsightsEngine.experimentComparison(snapshot, now)?.let {
+            ExperimentArchive.of(experiment, it, System.currentTimeMillis(), applied = true)
+        }
+        context.moonbellDataStore.edit { prefs ->
+            prefs.remove(KEY_EXPERIMENT)
+            if (archive != null) {
+                val history = parseExperimentHistory(prefs[KEY_EXPERIMENT_HISTORY])
+                    .toMutableList()
+                history.add(archive)
+                prefs[KEY_EXPERIMENT_HISTORY] = encodeExperimentHistory(
+                    history.sortedBy { it.startEpochDay }.takeLast(EXPERIMENT_HISTORY_CAP),
+                )
+            }
+        }
+        return archive
+    }
+
     /** Removes every archived experiment result; nothing leaves the device. */
     suspend fun clearExperimentHistory() {
         context.moonbellDataStore.edit { prefs ->
@@ -455,6 +479,7 @@ class SettingsRepository(private val context: Context) {
                         baselineAverageDelay = 41.0,
                         experimentAverageDelay = 33.0,
                         endedAtEpochMs = now.minusDays(13).toInstant().toEpochMilli(),
+                        applied = true,
                     ),
                     ExperimentArchive(
                         stepKey = "dim_lights",
@@ -469,6 +494,25 @@ class SettingsRepository(private val context: Context) {
                     ),
                 ),
             )
+        }
+    }
+
+    /**
+     * Debug-only fixture: a finished experiment over the seeded fixture nights so
+     * the result card (averages plus keep/restore actions) can be screenshotted.
+     */
+    suspend fun seedFinishedExperiment(now: ZonedDateTime) {
+        val today = now.toLocalDate()
+        val experiment = RitualExperiment(
+            stepKey = "phone_away",
+            deltaMinutes = -30,
+            startEpochDay = today.minusDays(7).toEpochDay(),
+            endEpochDay = today.minusDays(1).toEpochDay(),
+            previousOffsetMinutes = null,
+            startedAtEpochMs = now.minusDays(7).toInstant().toEpochMilli(),
+        )
+        context.moonbellDataStore.edit { prefs ->
+            prefs[KEY_EXPERIMENT] = encodeExperiment(experiment)
         }
     }
 
@@ -610,6 +654,7 @@ class SettingsRepository(private val context: Context) {
                             baselineAverageDelay = optNullableDouble(obj, "bd"),
                             experimentAverageDelay = optNullableDouble(obj, "ed"),
                             endedAtEpochMs = obj.optLong("at", 0L),
+                            applied = obj.optBoolean("ap", false),
                         ),
                     )
                 }
@@ -635,7 +680,8 @@ class SettingsRepository(private val context: Context) {
                     .put("en", record.experimentNights)
                     .put("bd", record.baselineAverageDelay ?: JSONObject.NULL)
                     .put("ed", record.experimentAverageDelay ?: JSONObject.NULL)
-                    .put("at", record.endedAtEpochMs),
+                    .put("at", record.endedAtEpochMs)
+                    .put("ap", record.applied),
             )
         }
         return array.toString()

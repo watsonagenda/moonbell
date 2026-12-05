@@ -91,6 +91,7 @@ fun InsightsScreen(
     onBack: () -> Unit,
     onStartExperiment: (String, Int) -> Unit,
     onStopExperiment: () -> Unit,
+    onKeepExperiment: () -> Unit,
     onClearHistory: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -192,6 +193,7 @@ fun InsightsScreen(
                     pendingExperiment = it
                 },
                 onStop = onStopExperiment,
+                onKeep = onKeepExperiment,
                 onClearHistory = onClearHistory,
             )
         }
@@ -334,6 +336,35 @@ private fun SummaryCard(report: InsightsReport) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary,
                 )
+                val previous = report.previousAverageDelayMinutes
+                if (previous != null) {
+                    val diff = average - previous
+                    val trend = when {
+                        abs(diff) < 2 -> stringResource(
+                            R.string.insights_trend_same,
+                            report.periodDays,
+                        )
+                        diff > 0 -> stringResource(
+                            R.string.insights_trend_more,
+                            report.periodDays,
+                            diff.roundToLong(),
+                        )
+                        else -> stringResource(
+                            R.string.insights_trend_less,
+                            report.periodDays,
+                            abs(diff).roundToLong(),
+                        )
+                    }
+                    Text(
+                        text = trend,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = when {
+                            diff < -2 -> Success
+                            diff > 2 -> Warning
+                            else -> TextTertiary
+                        },
+                    )
+                }
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -634,6 +665,7 @@ private fun ExperimentCard(
     settings: io.github.watsonagenda.moonbell.data.MoonbellSettings,
     onChoose: (String) -> Unit,
     onStop: () -> Unit,
+    onKeep: () -> Unit,
     onClearHistory: () -> Unit,
 ) {
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
@@ -690,7 +722,7 @@ private fun ExperimentCard(
                         }
                 }
             } else {
-                ExperimentResult(comparison, onStop)
+                ExperimentResult(comparison, onStop, onKeep)
             }
         }
     }
@@ -764,7 +796,11 @@ private fun DeltaSelector(delta: Int, onSelect: (Int) -> Unit) {
 }
 
 @Composable
-private fun ExperimentResult(comparison: ExperimentComparison, onStop: () -> Unit) {
+private fun ExperimentResult(
+    comparison: ExperimentComparison,
+    onStop: () -> Unit,
+    onKeep: () -> Unit,
+) {
     val spec = WindDownProtocol.steps.firstOrNull { it.key == comparison.experiment.stepKey }
     if (spec != null) {
         Text(
@@ -844,6 +880,14 @@ private fun ExperimentResult(comparison: ExperimentComparison, onStop: () -> Uni
         color = TextTertiary,
     )
     Spacer(Modifier.height(6.dp))
+    if (comparison.finished) {
+        TextButton(onClick = onKeep) {
+            Text(
+                text = stringResource(R.string.insights_experiment_keep),
+                color = Success,
+            )
+        }
+    }
     TextButton(onClick = onStop) {
         Text(
             text = stringResource(R.string.insights_experiment_stop),
@@ -916,6 +960,14 @@ private fun ExperimentHistoryRow(record: ExperimentArchive) {
                 text = stringResource(R.string.insights_history_no_result),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextTertiary,
+            )
+        }
+        if (record.applied) {
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = stringResource(R.string.insights_history_kept),
+                style = MaterialTheme.typography.labelSmall,
+                color = Success,
             )
         }
     }

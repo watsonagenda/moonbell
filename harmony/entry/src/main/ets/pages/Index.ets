@@ -68,6 +68,7 @@ struct Index {
   @State ambientTime: string = '';
   @State ambientDate: string = '';
   @State ambientBattery: string = '';
+  @State ambientWake: string = '';
   @State ritualDone: number = 0;
   @State ritualTotal: number = 0;
   private timerId: number = -1;
@@ -151,6 +152,23 @@ struct Index {
       this.countdownText = tr(`距离熄灯 ${formatDuration(minutes)}`, `${formatDuration(minutes)} to lights-out`);
     } else {
       this.countdownText = tr('已过熄灯时间', 'Past lights-out');
+    }
+    if (this.ambient) {
+      const inNight = s.ackedDate === dateKey(bedtime) || minutes <= 0;
+      if (inNight) {
+        const wake = new Date(now.getTime());
+        wake.setHours(s.wakeHour, s.wakeMinute, 0, 0);
+        if (wake.getTime() <= now.getTime()) {
+          wake.setDate(wake.getDate() + 1);
+        }
+        const left = Math.ceil((wake.getTime() - now.getTime()) / 60000);
+        this.ambientWake = tr(
+          `起床 ${pad2(wake.getHours())}:${pad2(wake.getMinutes())} · 还有 ${formatDuration(left)}`,
+          `Wake ${pad2(wake.getHours())}:${pad2(wake.getMinutes())} · ${formatDuration(left)} left`
+        );
+      } else {
+        this.ambientWake = '';
+      }
     }
     const upcoming = nextStep(now, bedtime, s);
     this.nextTitle = upcoming === null ? tr('准备上床', 'Get into bed') : stepTitle(upcoming);
@@ -917,6 +935,11 @@ struct Index {
             : tr('准备上床', 'Get into bed')))
           .fontSize(13)
           .fontColor('#A9A5CC')
+        if (this.ambientWake.length > 0) {
+          Text(this.ambientWake)
+            .fontSize(12)
+            .fontColor('#6E6A93')
+        }
       }
       .layoutWeight(1)
       .justifyContent(FlexAlign.Center)

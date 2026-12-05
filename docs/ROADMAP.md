@@ -138,8 +138,8 @@ next step, and one large confirm button; once confirmed it reads "已确认上�
 The user preferred one repository and one releases page, so the native edition lives in
 `harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
 
-**Status:** 0.4.3 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
-published as an **unsigned** HAP in the `harmony-v0.4.3-alpha1` preview release. Debug HAP
+**Status:** 0.4.4 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
+published as an **unsigned** HAP in the `harmony-v0.4.4-alpha1` preview release. Debug HAP
 signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
 AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buildable artifact and signing/device testing wait.
 
@@ -284,6 +284,23 @@ is still open.
   refresh and shows `82%` or `充电中 · 82%` under the date, mirroring Android.
 - Both APKs are version 2.4.0 / versionCode 14.
 
+## v2.5 — Experiment follow-through & period trend ✅ (released 2026-12-05)
+
+**What it is:** the experiment loop closes, and the report gains a sense of direction.
+
+- **Keep this change:** when a 7-day experiment has finished, the result card offers
+  both actions — end and restore the original time, or keep the tested offset
+  permanently. `SettingsRepository.keepExperimentOffset` leaves the step where the
+  experiment put it and archives the result with `applied = true`; the experiment
+  history marks such records as kept. Unit-tested on the archive model.
+- **Period trend:** `InsightsReport.previousAverageDelayMinutes` compares the selected
+  period with the equally long period before it; the summary card shows “compared with
+  the previous N days: X min earlier/later” (or about the same) with the same honesty
+  rules as the rest of the report. Unit-tested with a fixed two-period night log.
+- **HarmonyOS 0.4.4:** the bedside overlay shows the configured wake time and the time
+  left while the night is in progress, mirroring Android’s wake glance.
+- Both APKs are version 2.5.0 / versionCode 15.
+
 ## v2.x — Next
 
 More local experiments and ambient refinements. Still no cloud.
@@ -302,5 +319,6 @@ More local experiments and ambient refinements. Still no cloud.
 `v1.x` = ambient extensions; `v2.0` = local insights; `v2.1` = bedside and watch-face pass;
 `v2.2` = immersive bedside and experiment history; `v2.3` = social-jetlag insight and the
 HarmonyOS night-window fix; `v2.4` = bedtime consistency, a bedside wake glance and the
-HarmonyOS bedside battery. We do
+HarmonyOS bedside battery; `v2.5` = kept experiment changes, the period trend and the
+HarmonyOS bedside wake time. We do
 not plan a "V3" until v2 has shipped and earned it.

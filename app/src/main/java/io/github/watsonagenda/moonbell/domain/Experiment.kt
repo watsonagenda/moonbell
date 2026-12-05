@@ -48,6 +48,8 @@ data class ExperimentArchive(
     val baselineAverageDelay: Double?,
     val experimentAverageDelay: Double?,
     val endedAtEpochMs: Long,
+    /** True when the tested offset was kept permanently instead of restored. */
+    val applied: Boolean = false,
 ) {
     val start: LocalDate get() = LocalDate.ofEpochDay(startEpochDay)
     val end: LocalDate get() = LocalDate.ofEpochDay(endEpochDay)
@@ -65,6 +67,7 @@ data class ExperimentArchive(
             experiment: RitualExperiment,
             comparison: ExperimentComparison,
             endedAtEpochMs: Long,
+            applied: Boolean = false,
         ): ExperimentArchive = ExperimentArchive(
             stepKey = experiment.stepKey,
             deltaMinutes = experiment.deltaMinutes,
@@ -75,6 +78,7 @@ data class ExperimentArchive(
             baselineAverageDelay = comparison.baselineAverageDelay,
             experimentAverageDelay = comparison.experimentAverageDelay,
             endedAtEpochMs = endedAtEpochMs,
+            applied = applied,
         )
     }
 }
