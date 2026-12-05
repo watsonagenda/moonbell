@@ -1,6 +1,6 @@
 {
   "name": "entry",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Moonbell HarmonyOS entry module",
   "dependencies": {}
 }

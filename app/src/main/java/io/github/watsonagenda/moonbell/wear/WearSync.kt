@@ -103,6 +103,12 @@ object WearSync {
                     ?: localized.getString(R.string.wear_prepare_bed),
             )
             putString("nextTime", next?.at?.format(TIME_FORMAT).orEmpty())
+            putLong(
+                "windDownStartEpochMs",
+                plan.steps.firstOrNull { it.spec.key != "lights_out" }?.at
+                    ?.toInstant()?.toEpochMilli()
+                    ?: plan.bedtime.minusMinutes(120).toInstant().toEpochMilli(),
+            )
             putBoolean("acked", settings.isAckedFor(night))
             putBoolean("strict", settings.strictMode)
             putInt("streak", settings.streak)

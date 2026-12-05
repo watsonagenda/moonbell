@@ -90,15 +90,15 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 ## Install
 
-1. Grab the latest phone APK (`moonbell-v2.0.1.apk`) from [Releases](../../releases).
+1. Grab the latest phone APK (`moonbell-v2.1.0.apk`) from [Releases](../../releases).
 2. Allow installing apps from this source when Android asks.
 3. Open Moonbell, pick your bedtime and wake time, and grant notifications + exact alarms.
 
-**Wear OS watch (optional):** install `moonbell-wear-v2.0.1.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile from the Wear OS tile carousel. No extra download.
+**Wear OS watch (optional):** install `moonbell-wear-v2.1.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile or the Moonbell countdown complication from the Wear OS pickers. No extra download.
 
-F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.0.1); later releases update in place. F-Droid will re-sign its own builds.
+F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.1.0); later releases update in place. F-Droid will re-sign its own builds.
 
-**HarmonyOS:** the Android APK runs on HarmonyOS 4.x and earlier. HarmonyOS 5/6/7 ("NEXT") cannot install APKs, so this repository also contains a native ArkTS/ArkUI edition in [`harmony/`](harmony/README.md). It is an experimental 0.3.1 alpha (reminder-only): GitHub Actions compiles it, and the [HarmonyOS preview release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.3.1-alpha1) carries an **unsigned** HAP for developers/testers. The 0.3.1 alpha adds a 2×2 service card plus per-step switches and 15-minute offsets. Huawei signing and device testing are deferred until a HarmonyOS device is available; AppGallery is optional and not a current goal.
+**HarmonyOS:** the Android APK runs on HarmonyOS 4.x and earlier. HarmonyOS 5/6/7 ("NEXT") cannot install APKs, so this repository also contains a native ArkTS/ArkUI edition in [`harmony/`](harmony/README.md). It is an experimental 0.4.0 alpha (reminder-only): GitHub Actions compiles it, and the [HarmonyOS preview release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.4.0-alpha1) carries an **unsigned** HAP for developers/testers. The 0.4.0 alpha adds a bedside mode (keep-screen-on big clock, countdown, next step) on top of the 2×2 service card and per-step switches/15-minute offsets. Huawei signing and device testing are deferred until a HarmonyOS device is available; AppGallery is optional and not a current goal.
 
 ## Domestic ecosystems
 
@@ -144,11 +144,12 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v0.4 ✅ | Ritual & domestic | Morning light anchor, Live Update capsule, wearable-friendly notifications |
 | v0.5 ✅ | Wearables | Wear OS companion (watch countdown, next step, “I’m in bed” over nearby Bluetooth) |
 | v0.5.1 ✅ | Ambient | 2×2 home widget, wearable tile, locally synthesized rain audio |
-| v0.6 🧪 alpha | HarmonyOS | Native ArkTS edition in `harmony/` (0.3.1 alpha builds in CI; unsigned HAP preview; signing/device test later) |
+| v0.6 🧪 alpha | HarmonyOS | Native ArkTS edition in `harmony/` (0.4.0 alpha builds in CI; unsigned HAP preview; signing/device test later) |
 | v1.0 ✅ | Stable | Alarm/background health check, Chinese-ROM guide, F-Droid metadata, reproducible-build CI |
 | v1.1 ✅ | Ambient | Quick Settings tile, “I’m in bed” launcher shortcut, one shared acknowledgement path |
 | v2.0 ✅ | Insights | 7/30-night confirmation report, CSV export, 7-day single-variable experiment |
-| v2.x | Next | Ambient surfaces, richer watch complications, more local experiments |
+| v2.1 ✅ | Bedside & watch faces | Always-on bedside clock, Wear OS countdown/progress complication, adjustable experiment step and amount |
+| v2.x | Next | More local experiments and ambient refinements, still with no cloud |
 
 ## Build from source
 

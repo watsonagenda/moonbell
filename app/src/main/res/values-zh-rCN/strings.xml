@@ -322,11 +322,14 @@
     <string name="insights_borrow_empty">有借时和无借时的已确认夜晚还不够多。</string>
     <string name="insights_correlation_note">小样本只能看趋势，不能当因果结论。</string>
     <string name="insights_experiment_title">7 天单变量实验</string>
-    <string name="insights_experiment_desc">只把一个仪式步骤提前 30 分钟，持续 7 晚，再与之前 7 晚对比。一次只改一件事。</string>
-    <string name="insights_experiment_choose">选择一个要提前 30 分钟的步骤：</string>
+    <string name="insights_experiment_desc">只把一个仪式步骤提前，持续 7 晚，再与之前 7 晚对比。一次只改一件事。</string>
+    <string name="insights_experiment_choose">选择一个要提前的步骤：</string>
+    <string name="insights_experiment_earlier">可提前</string>
+    <string name="insights_experiment_amount">提前幅度</string>
+    <string name="insights_experiment_minutes">%1$d 分钟</string>
     <string name="insights_experiment_active">实验中 · 还剩 %1$d 晚</string>
     <string name="insights_experiment_finished">实验结束</string>
-    <string name="insights_experiment_running">%1$s · 提前 30 分钟</string>
+    <string name="insights_experiment_running">%1$s · 提前 %2$d 分钟</string>
     <string name="insights_experiment_baseline">基线：%1$s</string>
     <string name="insights_experiment_during">实验期：%1$s</string>
     <string name="insights_experiment_change">变化：%1$s</string>
@@ -336,7 +339,7 @@
     <string name="insights_experiment_waiting">继续确认几晚，对比结果就会出现。</string>
     <string name="insights_experiment_stop">结束实验并恢复原时间</string>
     <string name="insights_experiment_confirm_title">开始这个实验？</string>
-    <string name="insights_experiment_confirm_text">未来 7 晚，%1$s 将提前 30 分钟。之前 7 晚作为基线。你可以随时结束实验并恢复原时间。</string>
+    <string name="insights_experiment_confirm_text">未来 7 晚，%1$s 将提前 %2$d 分钟。之前 7 晚作为基线。你可以随时结束实验并恢复原时间。</string>
     <string name="insights_experiment_start">开始</string>
     <string name="insights_export">导出 CSV</string>
     <string name="insights_export_done">CSV 已保存</string>
@@ -346,4 +349,16 @@
     <string name="ritual_experiment_lock">实验进行中：“%1$s”的这 7 晚由实验管理。</string>
     <string name="ritual_experiment_finished_lock">实验已结束：“%1$s”仍由实验管理，去本地洞察结束实验即可恢复原时间。</string>
     <string name="ritual_experiment_badge">实验中</string>
+
+    <!-- v2.1：床头模式 -->
+    <string name="ambient_card_title">床头模式</string>
+    <string name="ambient_card_desc">屏幕常亮的大时钟、熄灯倒计时和下一项仪式；确认上床后不再常亮。</string>
+    <string name="ambient_enter">打开</string>
+    <string name="ambient_exit">退出床头模式</string>
+    <string name="ambient_label">床头模式</string>
+    <string name="ambient_goodnight">晚安 · 已连续 %1$d 晚</string>
+    <string name="ambient_countdown">距离熄灯 %1$s</string>
+    <string name="ambient_past">已过熄灯 %1$s</string>
+    <string name="ambient_next">下一项：%1$s · %2$s</string>
+    <string name="ambient_ready">准备上床</string>
 </resources>

@@ -93,6 +93,7 @@ fun InsightsScreen(
     val context = LocalContext.current
     var periodDays by rememberSaveable { mutableIntStateOf(7) }
     var pendingExperiment by remember { mutableStateOf<String?>(null) }
+    var experimentDelta by rememberSaveable { mutableIntStateOf(30) }
     val report = remember(ui.settings, ui.now, periodDays) {
         InsightsEngine.report(ui.settings, ui.now, periodDays)
     }
@@ -171,7 +172,10 @@ fun InsightsScreen(
             ExperimentCard(
                 report = report,
                 settings = ui.settings,
-                onChoose = { pendingExperiment = it },
+                onChoose = {
+                    experimentDelta = 30
+                    pendingExperiment = it
+                },
                 onStop = onStopExperiment,
             )
         }
@@ -203,18 +207,32 @@ fun InsightsScreen(
                 titleContentColor = TextPrimary,
                 title = { Text(stringResource(R.string.insights_experiment_confirm_title)) },
                 text = {
-                    Text(
-                        text = stringResource(
-                            R.string.insights_experiment_confirm_text,
-                            stringResource(spec.titleRes),
-                        ),
-                        color = TextSecondary,
-                    )
+                    Column {
+                        Text(
+                            text = stringResource(
+                                R.string.insights_experiment_confirm_text,
+                                stringResource(spec.titleRes),
+                                experimentDelta,
+                            ),
+                            color = TextSecondary,
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            text = stringResource(R.string.insights_experiment_amount),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = TextTertiary,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        DeltaSelector(
+                            delta = experimentDelta,
+                            onSelect = { experimentDelta = it },
+                        )
+                    }
                 },
                 confirmButton = {
                     TextButton(onClick = {
                         pendingExperiment = null
-                        onStartExperiment(key, -30)
+                        onStartExperiment(key, -experimentDelta)
                     }) {
                         Text(stringResource(R.string.insights_experiment_start), color = MoonCream)
                     }
@@ -505,13 +523,11 @@ private fun ExperimentCard(
                     style = MaterialTheme.typography.labelMedium,
                     color = TextTertiary,
                 )
-                val options = listOf("caffeine_cutoff", "phone_away", "dim_lights")
-                    .filter { it !in settings.disabledStepKeys }
-                options.forEach { key ->
-                    val spec = WindDownProtocol.steps.firstOrNull { it.key == key }
-                    if (spec != null) {
-                        ExperimentOption(spec = spec, onClick = { onChoose(key) })
-                    }
+                val options = WindDownProtocol.steps.filter {
+                    it.key != "lights_out" && it.key !in settings.disabledStepKeys
+                }
+                options.forEach { spec ->
+                    ExperimentOption(spec = spec, onClick = { onChoose(spec.key) })
                 }
             } else {
                 ExperimentResult(comparison, onStop)
@@ -546,10 +562,44 @@ private fun ExperimentOption(spec: RitualStepSpec, onClick: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         Text(
-            text = "−30",
+            text = stringResource(R.string.insights_experiment_earlier),
             style = MaterialTheme.typography.labelMedium,
             color = AuroraTeal,
         )
+    }
+}
+
+@Composable
+private fun DeltaSelector(delta: Int, onSelect: (Int) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(15, 30, 45, 60).forEach { minutes ->
+            val selected = delta == minutes
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 40.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        if (selected) {
+                            Color.White.copy(alpha = 0.14f)
+                        } else {
+                            Color.White.copy(alpha = 0.05f)
+                        },
+                    )
+                    .selectable(
+                        selected = selected,
+                        onClick = { onSelect(minutes) },
+                        role = Role.RadioButton,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.insights_experiment_minutes, minutes),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) MoonCream else TextSecondary,
+                )
+            }
+        }
     }
 }
 
@@ -561,6 +611,7 @@ private fun ExperimentResult(comparison: ExperimentComparison, onStop: () -> Uni
             text = stringResource(
                 R.string.insights_experiment_running,
                 stringResource(spec.titleRes),
+                abs(comparison.experiment.deltaMinutes),
             ),
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary,

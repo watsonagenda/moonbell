@@ -138,17 +138,18 @@ next step, and one large confirm button; once confirmed it reads "已确认上�
 The user preferred one repository and one releases page, so the native edition lives in
 `harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
 
-**Status:** 0.3.1 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
-published as an **unsigned** HAP in the `harmony-v0.3.1-alpha1` preview release. Debug HAP
+**Status:** 0.4.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
+published as an **unsigned** HAP in the `harmony-v0.4.0-alpha1` preview release. Debug HAP
 signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
 AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buildable artifact and signing/device testing wait.
 
-Implemented in the alpha: a 2×2 ArkTS service card (lights-out, countdown, next step,
-streak, tap to open), per-step on/off switches and 15-minute offset editing, 12-step proxy
-reminders that follow those choices, an alarm-channel bedtime reminder (up to 30 min ring,
-snooze/close actions), in-app "I'm in bed" confirmation with streak, nightly + weekly snooze
-ledger with a weekly recap, local-only diagnostics with system-share export/clear,
-Simplified Chinese + English.
+Implemented in the alpha: a bedside mode (keep-screen-on big clock, lights-out countdown,
+next step, in-place confirmation; screen-on released after confirming), a 2×2 ArkTS service
+card (lights-out, countdown, next step, streak, tap to open), per-step on/off switches and
+15-minute offset editing, 12-step proxy reminders that follow those choices, an alarm-channel
+bedtime reminder (up to 30 min ring, snooze/close actions), in-app "I'm in bed" confirmation
+with streak, nightly + weekly snooze ledger with a weekly recap, local-only diagnostics with
+system-share export/clear, Simplified Chinese + English.
 
 Deliberately absent on HarmonyOS NEXT: usage awareness / app-aware escalation (no public
 third-party API) and full-screen lock-screen takeover (reserved API).
@@ -188,10 +189,11 @@ Android APK.
   refreshes Glance widgets and pushes fresh state to the watch.
 - Same local-first rules: no new permissions, no network.
 
-## v1.x — Next ambient work
+## v1.x — Ambient work
 
-Richer watch-face complications, and a tile that can also start the wind-down.
-The watch tile and 2×2 phone widget shipped in v0.5.1.
+The Quick Settings tile and 2×2 phone widget shipped in v0.5.1, the launcher shortcut in
+v1.1, and the watch-face complications in v2.1. A tile that can also start the wind-down
+is still open.
 
 ## v2.0 — Local insights ✅ (released 2026-12-04)
 
@@ -214,9 +216,26 @@ The watch tile and 2×2 phone widget shipped in v0.5.1.
   timestamp is frozen at ack time, so later schedule edits do not rewrite history.
 - No new permissions, no network. The report engine is pure JVM code covered by unit tests.
 
+## v2.1 — Bedside & watch faces ✅ (released 2026-12-05)
+
+**What it is:** the evening reaches the nightstand and the wrist without opening the app.
+
+- **Bedside clock (床头模式):** a near-black, dimmed, keep-screen-on screen with the wall
+  clock, the lights-out countdown, the next ritual step and, in the ack window, a single
+  "I'm in bed" button. Entering dims the panel to 15% and holds it awake; confirming the
+  night releases the keep-screen-on hold so the phone can sleep. Back or the close button
+  leaves the mode and restores the previous brightness.
+- **Wear OS watch-face complications:** a short-text countdown ("2时15分") and a ranged
+  progress ring for watch faces that support it, refreshed when the phone pushes state.
+  Tapping opens the watch app. No new permissions and no network.
+- **Flexible 7-day experiment:** any enabled ritual step can be chosen, and the earlier
+  amount is selectable (15/30/45/60 minutes) instead of a fixed 30. The baseline, lock and
+  restore behaviour are unchanged.
+- Both APKs are version 2.1.0 / versionCode 11.
+
 ## v2.x — Next
 
-More local experiments, ambient surfaces and richer watch complications. Still no cloud.
+More local experiments and ambient refinements. Still no cloud.
 
 ---
 
@@ -229,5 +248,5 @@ More local experiments, ambient surfaces and richer watch complications. Still n
 ## Versioning scheme
 
 `v0.x` = fast iterations with real features; `v1.0` = stable signed release with F-Droid-ready metadata;
-`v1.x` = ambient extensions; `v2.0` = local insights. We do not plan a "V3" until
-v2 has shipped and earned it.
+`v1.x` = ambient extensions; `v2.0` = local insights; `v2.1` = bedside and watch-face pass. We do
+not plan a "V3" until v2 has shipped and earned it.

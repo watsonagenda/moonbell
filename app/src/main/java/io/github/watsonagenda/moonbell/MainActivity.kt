@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
                         initialUsage = debugScreen == "usage",
                         initialReliability = debugScreen == "reliability",
                         initialInsights = debugScreen == "insights",
+                        initialAmbient = debugScreen == "ambient",
                         seedInsights = seedInsights,
                     )
                 }

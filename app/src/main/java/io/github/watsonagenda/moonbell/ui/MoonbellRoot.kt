@@ -84,6 +84,7 @@ fun MoonbellRoot(
     initialUsage: Boolean = false,
     initialReliability: Boolean = false,
     initialInsights: Boolean = false,
+    initialAmbient: Boolean = false,
     seedInsights: Boolean = false,
 ) {
     val context = LocalContext.current
@@ -130,6 +131,7 @@ fun MoonbellRoot(
     var showUsage by rememberSaveable { mutableStateOf(initialUsage) }
     var showReliability by rememberSaveable { mutableStateOf(initialReliability) }
     var showInsights by rememberSaveable { mutableStateOf(initialInsights) }
+    var showAmbient by rememberSaveable { mutableStateOf(initialAmbient) }
     BackHandler(enabled = showUsage || showReliability || showInsights) {
         when {
             showInsights -> showInsights = false
@@ -181,6 +183,14 @@ fun MoonbellRoot(
                 ReliabilityScreen(onBack = { showReliability = false })
             }
 
+            showAmbient -> {
+                io.github.watsonagenda.moonbell.ui.screens.AmbientScreen(
+                    ui = ui,
+                    onAck = onAck,
+                    onExit = { showAmbient = false },
+                )
+            }
+
             showInsights -> {
                 InsightsScreen(
                     ui = ui,
@@ -220,6 +230,7 @@ fun MoonbellRoot(
                         0 -> TonightScreen(
                             ui = ui,
                             onAck = onAck,
+                            onOpenAmbient = { showAmbient = true },
                             audioPlaying = audioPlaying,
                             onToggleAudio = {
                                 if (audioPlaying) {

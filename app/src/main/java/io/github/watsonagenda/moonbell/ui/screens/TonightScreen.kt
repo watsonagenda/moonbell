@@ -55,6 +55,7 @@ import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 fun TonightScreen(
     ui: MainUiState,
     onAck: () -> Unit,
+    onOpenAmbient: () -> Unit,
     audioPlaying: Boolean = false,
     onToggleAudio: () -> Unit = {},
     hazeState: HazeState? = null,
@@ -76,6 +77,7 @@ fun TonightScreen(
         if (ui.settings.windDownAudioEnabled && !ui.acked) {
             RainCard(audioPlaying, onToggleAudio)
         }
+        AmbientCard(onOpenAmbient)
         SectionLabel(
             text = stringResource(R.string.home_tonight_ritual),
             modifier = Modifier.padding(top = 8.dp, start = 4.dp),
@@ -288,6 +290,39 @@ private fun RainCard(playing: Boolean, onToggle: () -> Unit) {
                     text = stringResource(if (playing) R.string.audio_stop else R.string.audio_play),
                     color = MoonCream,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AmbientCard(onOpen: () -> Unit) {
+    GlassPanel(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconCircle(icon = io.github.watsonagenda.moonbell.domain.StepIcon.MOON, size = 40.dp, tint = TextTertiary)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.ambient_card_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TextPrimary,
+                )
+                Text(
+                    text = stringResource(R.string.ambient_card_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextTertiary,
+                )
+            }
+            TextButton(onClick = onOpen) {
+                Text(text = stringResource(R.string.ambient_enter), color = MoonCream)
             }
         }
     }

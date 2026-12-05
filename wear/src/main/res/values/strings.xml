@@ -3,4 +3,5 @@
     <string name="app_name">晚钟</string>
     <string name="tile_label">晚钟 · 今晚</string>
     <string name="tile_description">熄灯时间、下一项仪式与确认状态</string>
+    <string name="complication_label">晚钟 · 睡前倒计时</string>
 </resources>

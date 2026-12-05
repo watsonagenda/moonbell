@@ -26,8 +26,8 @@ android {
         applicationId = "io.github.watsonagenda.moonbell"
         minSdk = 30
         targetSdk = 36
-        versionCode = 10
-        versionName = "2.0.1"
+        versionCode = 11
+        versionName = "2.1.0"
     }
 
     signingConfigs {
@@ -87,6 +87,7 @@ dependencies {
     implementation(libs.play.services.wearable)
     implementation(libs.androidx.wear.tiles)
     implementation(libs.androidx.wear.protolayout.material3)
+    implementation(libs.androidx.wear.watchface.complications.data.source.ktx)
     implementation(libs.kotlinx.coroutines.android)
 
     debugImplementation(libs.androidx.compose.ui.tooling)

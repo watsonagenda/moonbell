@@ -3,4 +3,5 @@
     <string name="app_name">Moonbell</string>
     <string name="tile_label">Moonbell · tonight</string>
     <string name="tile_description">Bedtime, next ritual step and confirmation</string>
+    <string name="complication_label">Moonbell bedtime countdown</string>
 </resources>

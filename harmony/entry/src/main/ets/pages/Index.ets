@@ -62,6 +62,9 @@ struct Index {
   @State weekConfirmCount: number = 0;
   @State logPath: string = '';
   @State logMessage: string = '';
+  @State ambient: boolean = false;
+  @State ambientTime: string = '';
+  @State ambientDate: string = '';
   private timerId: number = -1;
 
   aboutToAppear(): void {
@@ -117,6 +120,8 @@ struct Index {
     const s = SettingsStore.current;
     const bedtime = bedtimeForDisplay(now, s);
     this.dateLabel = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+    this.ambientDate = `${now.getMonth() + 1}月${now.getDate()}日`;
+    this.ambientTime = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
     this.bedtimeText = `${pad2(s.bedtimeHour)}:${pad2(s.bedtimeMinute)}`;
     const minutes = minutesBetween(now, bedtime);
     if (minutes > 0) {
@@ -224,8 +229,37 @@ struct Index {
       ? tr('已确认上床，今晚不再催', 'Confirmed — no more nudges tonight')
       : tr('已记录，但提醒重排失败', 'Recorded, but rescheduling failed');
     CardStore.refresh(context);
+    if (this.ambient) {
+      await this.applyAmbientWindow(false);
+    }
     this.syncFromSettings();
     this.refresh();
+  }
+
+  private async enterAmbient(): Promise<void> {
+    this.ambient = true;
+    this.refresh();
+    await this.applyAmbientWindow(true);
+  }
+
+  private async exitAmbient(): Promise<void> {
+    this.ambient = false;
+    await this.applyAmbientWindow(false);
+  }
+
+  /** Bedside mode dims the panel and holds it awake until the night is confirmed. */
+  private async applyAmbientWindow(keepAwake: boolean): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    try {
+      await context.window.setWindowKeepScreenOn(keepAwake);
+    } catch (error) {
+      // Some device profiles do not expose the keep-screen-on switch.
+    }
+    try {
+      await context.window.setWindowBrightness(keepAwake ? 0.15 : -1);
+    } catch (error) {
+      // Brightness control is best-effort; the dark layout still works without it.
+    }
   }
 
   private async borrowFive(): Promise<void> {
@@ -462,6 +496,37 @@ struct Index {
           Blank()
           Text(this.reminderStatus).fontSize(11).fontColor('#6E6A93').maxLines(1)
         }
+      }
+      .width('100%')
+      .padding(14)
+      .borderRadius(22)
+      .backgroundColor('#10FFFFFF')
+
+      Column({ space: 6 }) {
+        Row() {
+          Column() {
+            Text(tr('床头模式', 'Bedside clock')).fontSize(14).fontColor('#F5F3FF')
+            Text(tr(
+              '屏幕常亮的大时钟、熄灯倒计时和下一项仪式；确认上床后不再常亮。',
+              'A big always-on clock with the countdown and next step; screen-on ends after you confirm.'
+            ))
+            .fontSize(11)
+            .fontColor('#6E6A93')
+            .margin({ top: 2 })
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+          Button(tr('打开', 'Open'))
+            .height(34)
+            .fontSize(12)
+            .borderRadius(17)
+            .backgroundColor('#22FFFFFF')
+            .fontColor('#F5F3FF')
+            .onClick((): void => {
+              this.enterAmbient();
+            })
+        }
+        .width('100%')
       }
       .width('100%')
       .padding(14)
@@ -743,6 +808,69 @@ struct Index {
   }
 
   @Builder
+  private AmbientOverlay() {
+    Column() {
+      Row() {
+        Text(tr('床头模式', 'BEDSIDE'))
+          .fontSize(10)
+          .letterSpacing(3)
+          .fontColor('#6E6A93')
+        Blank()
+        Button(tr('退出', 'Exit'))
+          .height(30)
+          .fontSize(11)
+          .borderRadius(15)
+          .backgroundColor('#1AFFFFFF')
+          .fontColor('#A9A5CC')
+          .onClick((): void => {
+            this.exitAmbient();
+          })
+      }
+      .width('100%')
+
+      Column({ space: 10 }) {
+        Text(this.ambientTime)
+          .fontSize(96)
+          .fontWeight(FontWeight.Lighter)
+          .fontColor('#F5F3FF')
+        Text(this.ambientDate).fontSize(12).fontColor('#6E6A93')
+        Text(this.ackedToday ? tr('晚安', 'Good night') : this.countdownText)
+          .fontSize(16)
+          .fontColor('#F7E8C2')
+          .margin({ top: 12 })
+        Text(this.ackedToday
+          ? tr('明早见', 'See you in the morning')
+          : (this.nextTimeText.length > 0
+            ? tr(`下一项：${this.nextTitle} · ${this.nextTimeText}`, `Next: ${this.nextTitle} · ${this.nextTimeText}`)
+            : tr('准备上床', 'Get into bed')))
+          .fontSize(13)
+          .fontColor('#A9A5CC')
+      }
+      .layoutWeight(1)
+      .justifyContent(FlexAlign.Center)
+
+      if (!this.ackedToday) {
+        Button(tr('我上床了', 'I’m in bed'))
+          .width('86%')
+          .height(50)
+          .borderRadius(25)
+          .backgroundColor('#8B7CF6')
+          .fontColor('#0B0A18')
+          .fontSize(16)
+          .fontWeight(FontWeight.Bold)
+          .onClick((): void => {
+            this.acknowledge();
+          })
+      }
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ left: 24, right: 24, top: 16, bottom: 24 })
+    .backgroundColor('#FA04040B')
+    .alignItems(HorizontalAlign.Center)
+  }
+
+  @Builder
   private BottomTabs() {
     Row() {
       this.TabItem(0, tr('今晚', 'Tonight'), '🌙')
@@ -802,6 +930,9 @@ struct Index {
       }
       .width('100%')
       .height('100%')
+      if (this.ambient) {
+        this.AmbientOverlay()
+      }
     }
     .width('100%')
     .height('100%')
