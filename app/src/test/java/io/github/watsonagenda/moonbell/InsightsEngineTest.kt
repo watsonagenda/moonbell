@@ -74,6 +74,7 @@ class InsightsEngineTest {
         assertEquals(1, report.periodDays)
         assertEquals(0, report.confirmedNights)
         assertNull(report.averageDelayMinutes)
+        assertNull(report.previousAverageDelayMinutes)
         assertNull(report.borrowComparison)
         assertNull(report.regularity)
         assertNull(report.latestNight)
@@ -188,6 +189,27 @@ class InsightsEngineTest {
             7,
         )
         assertNull(partial.weekdayComparison)
+    }
+
+    @Test
+    fun trendComparesCurrentPeriodWithThePreviousOne() {
+        val end = LocalDate.of(2026, 12, 10)
+        val settings = MoonbellSettings(
+            bedtime = bedtime,
+            nightLog = nightLog(
+                end.minusDays(9) to LocalTime.of(22, 10), // Dec 1, previous period, +40
+                end.minusDays(5) to LocalTime.of(21, 50), // Dec 5, current, +20
+                end.minusDays(4) to LocalTime.of(21, 50), // Dec 6, current, +20
+            ),
+        )
+        val report = InsightsEngine.report(
+            settings,
+            ZonedDateTime.of(end, LocalTime.of(9, 0), zone),
+            7,
+        )
+
+        assertEquals(20.0, report.averageDelayMinutes!!, 0.01)
+        assertEquals(40.0, report.previousAverageDelayMinutes!!, 0.01)
     }
 
     @Test

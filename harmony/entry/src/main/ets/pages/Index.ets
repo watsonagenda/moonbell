@@ -68,6 +68,7 @@ struct Index {
   @State ambientTime: string = '';
   @State ambientDate: string = '';
   @State ambientBattery: string = '';
+  @State ambientWake: string = '';
   @State ritualDone: number = 0;
   @State ritualTotal: number = 0;
   private timerId: number = -1;
@@ -151,6 +152,43 @@ struct Index {
       this.countdownText = tr(`距离熄灯 ${formatDuration(minutes)}`, `${formatDuration(minutes)} to lights-out`);
     } else {
       this.countdownText = tr('已过熄灯时间', 'Past lights-out');
+    }
+    if (this.ambient) {
+      const inNight = s.ackedDate === dateKey(bedtime) || minutes <= 0;
+      if (inNight) {
+        const wake = new Date(now.getTime());
+        wake.setHours(s.wakeHour, s.wakeMinute, 0, 0);
+        let wakeAt = wake.getTime();
+        const wallMatches = wake.getHours() === s.wakeHour && wake.getMinutes() === s.wakeMinute;
+        if (!wallMatches || wakeAt <= now.getTime()) {
+          // A DST fall-back repeats the wake hour and setHours picks the
+          // earlier occurrence; scan the next three hours for the same wall
+          // time before falling back to tomorrow.
+          wakeAt = 0;
+          for (let add = 15; add <= 180; add += 15) {
+            const candidate = new Date(wake.getTime() + add * 60000);
+            if (candidate.getHours() === s.wakeHour &&
+              candidate.getMinutes() === s.wakeMinute &&
+              candidate.getTime() > now.getTime()) {
+              wakeAt = candidate.getTime();
+              break;
+            }
+          }
+          if (wakeAt === 0) {
+            const tomorrow = new Date(now.getTime());
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(s.wakeHour, s.wakeMinute, 0, 0);
+            wakeAt = tomorrow.getTime();
+          }
+        }
+        const left = Math.ceil((wakeAt - now.getTime()) / 60000);
+        this.ambientWake = tr(
+          `起床 ${pad2(s.wakeHour)}:${pad2(s.wakeMinute)} · 还有 ${formatDuration(left)}`,
+          `Wake ${pad2(s.wakeHour)}:${pad2(s.wakeMinute)} · ${formatDuration(left)} left`
+        );
+      } else {
+        this.ambientWake = '';
+      }
     }
     const upcoming = nextStep(now, bedtime, s);
     this.nextTitle = upcoming === null ? tr('准备上床', 'Get into bed') : stepTitle(upcoming);
@@ -917,6 +955,11 @@ struct Index {
             : tr('准备上床', 'Get into bed')))
           .fontSize(13)
           .fontColor('#A9A5CC')
+        if (this.ambientWake.length > 0) {
+          Text(this.ambientWake)
+            .fontSize(12)
+            .fontColor('#6E6A93')
+        }
       }
       .layoutWeight(1)
       .justifyContent(FlexAlign.Center)

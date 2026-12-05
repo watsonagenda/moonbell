@@ -82,6 +82,8 @@ data class InsightsReport(
     val nights: List<NightInsight>,
     val confirmedNights: Int,
     val averageDelayMinutes: Double?,
+    /** Average delay of the equally long period before this one, when it has nights. */
+    val previousAverageDelayMinutes: Double? = null,
     val borrowedMinutes: Int,
     val nudgeCount: Int,
     val topApp: String?,
@@ -112,6 +114,13 @@ object InsightsEngine {
         val start = end.minusDays(days - 1L)
         val eventMap = usageByNight(settings, now.zone)
         val nights = confirmedNights(settings, eventMap, now.zone, start, end)
+        val previousNights = confirmedNights(
+            settings,
+            eventMap,
+            now.zone,
+            start.minusDays(days.toLong()),
+            start.minusDays(1),
+        )
 
         val periodEvents = eventMap
             .filterKeys { !it.isBefore(start) && !it.isAfter(end) }
@@ -127,6 +136,10 @@ object InsightsEngine {
             nights = nights,
             confirmedNights = nights.size,
             averageDelayMinutes = nights
+                .map { it.delayMinutes.toDouble() }
+                .takeIf { it.isNotEmpty() }
+                ?.average(),
+            previousAverageDelayMinutes = previousNights
                 .map { it.delayMinutes.toDouble() }
                 .takeIf { it.isNotEmpty() }
                 ?.average(),

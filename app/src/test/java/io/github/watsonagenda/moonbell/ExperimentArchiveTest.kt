@@ -7,7 +7,9 @@ import io.github.watsonagenda.moonbell.domain.InsightsEngine
 import io.github.watsonagenda.moonbell.domain.RitualExperiment
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExperimentArchiveTest {
@@ -48,6 +50,13 @@ class ExperimentArchiveTest {
         assertEquals(34.0, archive.experimentAverageDelay!!, 0.001)
         assertEquals(2_000L, archive.endedAtEpochMs)
         assertEquals(-6.0, archive.differenceMinutes!!, 0.001)
+        assertFalse(archive.applied)
+    }
+
+    @Test
+    fun factoryCanMarkTheChangeAsKept() {
+        val kept = ExperimentArchive.of(experiment(), comparison(), 2_000L, applied = true)
+        assertTrue(kept.applied)
     }
 
     @Test

@@ -305,6 +305,9 @@
     <string name="insights_period_month">30 晚</string>
     <string name="insights_confirmed">%2$d 晚中确认了 %1$d 晚</string>
     <string name="insights_avg_delay">平均确认：%1$s</string>
+    <string name="insights_trend_more">较之前 %1$d 天：平均晚 %2$d 分钟</string>
+    <string name="insights_trend_less">较之前 %1$d 天：平均早 %2$d 分钟</string>
+    <string name="insights_trend_same">与之前 %1$d 天基本持平</string>
     <string name="insights_delay_late">晚 %1$d 分钟</string>
     <string name="insights_delay_early">早 %1$d 分钟</string>
     <string name="insights_delay_on_time">准点</string>
@@ -358,6 +361,7 @@
     <string name="insights_experiment_change_same">基本持平</string>
     <string name="insights_experiment_waiting">继续确认几晚，对比结果就会出现。</string>
     <string name="insights_experiment_stop">结束实验并恢复原时间</string>
+    <string name="insights_experiment_keep">沿用此调整</string>
     <string name="insights_experiment_confirm_title">开始这个实验？</string>
     <string name="insights_experiment_confirm_text">未来 7 晚，%1$s 将提前 %2$d 分钟。之前 7 晚作为基线。你可以随时结束实验并恢复原时间。</string>
     <string name="insights_experiment_start">开始</string>
@@ -367,6 +371,7 @@
     <string name="insights_history_span">%1$s – %2$s · 基线 %3$d 晚 / 实验 %4$d 晚</string>
     <string name="insights_history_result">基线 %1$s · 实验 %2$s</string>
     <string name="insights_history_no_result">有效确认夜数不足，无法对比</string>
+    <string name="insights_history_kept">已沿用此调整</string>
     <string name="insights_export">导出 CSV</string>
     <string name="insights_export_done">CSV 已保存</string>
     <string name="insights_export_failed">无法保存 CSV</string>

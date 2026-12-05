@@ -349,13 +349,18 @@ class SettingsRepository(private val context: Context) {
             previousOffsetMinutes = previous,
             startedAtEpochMs = System.currentTimeMillis(),
         )
+        var started = false
         context.moonbellDataStore.edit { prefs ->
+            // Re-check inside the serialized edit so two quick taps cannot both
+            // start an experiment and leave overlapping offsets behind.
+            if (prefs[KEY_EXPERIMENT] != null) return@edit
             val offsets = snapshot.stepOffsets.toMutableMap()
             offsets[stepKey] = base + experiment.deltaMinutes
             prefs[KEY_STEP_OFFSETS] = offsets.map { (key, value) -> "$key=$value" }.toSet()
             prefs[KEY_EXPERIMENT] = encodeExperiment(experiment)
+            started = true
         }
-        return experiment
+        return if (started) experiment else null
     }
 
     /**
@@ -368,7 +373,11 @@ class SettingsRepository(private val context: Context) {
         val archive = InsightsEngine.experimentComparison(snapshot, now)?.let {
             ExperimentArchive.of(experiment, it, System.currentTimeMillis())
         }
+        var stored: ExperimentArchive? = null
         context.moonbellDataStore.edit { prefs ->
+            // Two quick taps (keep-then-end included) must not both act on the
+            // same experiment; only the edit that still finds it stored wins.
+            if (parseExperiment(prefs[KEY_EXPERIMENT]) != experiment) return@edit
             val offsets = snapshot.stepOffsets.toMutableMap()
             val previous = experiment.previousOffsetMinutes
             if (previous == null) {
@@ -386,8 +395,38 @@ class SettingsRepository(private val context: Context) {
                     history.sortedBy { it.startEpochDay }.takeLast(EXPERIMENT_HISTORY_CAP),
                 )
             }
+            stored = archive
         }
-        return archive
+        return stored
+    }
+
+    /**
+     * Ends the experiment while keeping the tested offset permanently: the step
+     * stays where the experiment put it and the archive records that it was kept.
+     */
+    suspend fun keepExperimentOffset(now: ZonedDateTime = ZonedDateTime.now()): ExperimentArchive? {
+        val snapshot = settingsSnapshot()
+        val experiment = snapshot.experiment ?: return null
+        val archive = InsightsEngine.experimentComparison(snapshot, now)?.let {
+            ExperimentArchive.of(experiment, it, System.currentTimeMillis(), applied = true)
+        }
+        var stored: ExperimentArchive? = null
+        context.moonbellDataStore.edit { prefs ->
+            // Same guard as [stopExperiment]: the first action to reach the
+            // serialized edit ends the experiment, later taps find nothing.
+            if (parseExperiment(prefs[KEY_EXPERIMENT]) != experiment) return@edit
+            prefs.remove(KEY_EXPERIMENT)
+            if (archive != null) {
+                val history = parseExperimentHistory(prefs[KEY_EXPERIMENT_HISTORY])
+                    .toMutableList()
+                history.add(archive)
+                prefs[KEY_EXPERIMENT_HISTORY] = encodeExperimentHistory(
+                    history.sortedBy { it.startEpochDay }.takeLast(EXPERIMENT_HISTORY_CAP),
+                )
+            }
+            stored = archive
+        }
+        return stored
     }
 
     /** Removes every archived experiment result; nothing leaves the device. */
@@ -455,6 +494,7 @@ class SettingsRepository(private val context: Context) {
                         baselineAverageDelay = 41.0,
                         experimentAverageDelay = 33.0,
                         endedAtEpochMs = now.minusDays(13).toInstant().toEpochMilli(),
+                        applied = true,
                     ),
                     ExperimentArchive(
                         stepKey = "dim_lights",
@@ -469,6 +509,33 @@ class SettingsRepository(private val context: Context) {
                     ),
                 ),
             )
+        }
+    }
+
+    /**
+     * Debug-only fixture: a finished experiment over the seeded fixture nights so
+     * the result card (averages plus keep/restore actions) can be screenshotted.
+     */
+    suspend fun seedFinishedExperiment(now: ZonedDateTime) {
+        val today = now.toLocalDate()
+        context.moonbellDataStore.edit { prefs ->
+            // Mirror startExperiment: the step offset really moves, so keeping
+            // the change leaves the schedule the experiment card describes.
+            val offsets = parseOffsets(prefs[KEY_STEP_OFFSETS] ?: emptySet()).toMutableMap()
+            val previous = offsets["phone_away"]
+            val base = previous
+                ?: WindDownProtocol.steps.first { it.key == "phone_away" }.offsetMinutes
+            val experiment = RitualExperiment(
+                stepKey = "phone_away",
+                deltaMinutes = -30,
+                startEpochDay = today.minusDays(7).toEpochDay(),
+                endEpochDay = today.minusDays(1).toEpochDay(),
+                previousOffsetMinutes = previous,
+                startedAtEpochMs = now.minusDays(7).toInstant().toEpochMilli(),
+            )
+            offsets["phone_away"] = base + experiment.deltaMinutes
+            prefs[KEY_STEP_OFFSETS] = offsets.map { (key, value) -> "$key=$value" }.toSet()
+            prefs[KEY_EXPERIMENT] = encodeExperiment(experiment)
         }
     }
 
@@ -610,6 +677,7 @@ class SettingsRepository(private val context: Context) {
                             baselineAverageDelay = optNullableDouble(obj, "bd"),
                             experimentAverageDelay = optNullableDouble(obj, "ed"),
                             endedAtEpochMs = obj.optLong("at", 0L),
+                            applied = obj.optBoolean("ap", false),
                         ),
                     )
                 }
@@ -635,7 +703,8 @@ class SettingsRepository(private val context: Context) {
                     .put("en", record.experimentNights)
                     .put("bd", record.baselineAverageDelay ?: JSONObject.NULL)
                     .put("ed", record.experimentAverageDelay ?: JSONObject.NULL)
-                    .put("at", record.endedAtEpochMs),
+                    .put("at", record.endedAtEpochMs)
+                    .put("ap", record.applied),
             )
         }
         return array.toString()
