@@ -168,6 +168,12 @@ fun InsightsScreen(
             BorrowCard(report)
         }
         item {
+            SectionLabel(stringResource(R.string.insights_weekday_title), Modifier.padding(start = 4.dp))
+        }
+        item {
+            WeekdayCard(report)
+        }
+        item {
             SectionLabel(stringResource(R.string.insights_experiment_title), Modifier.padding(start = 4.dp))
         }
         item {
@@ -496,6 +502,60 @@ private fun BorrowCard(report: InsightsReport) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.insights_correlation_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextTertiary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeekdayCard(report: InsightsReport) {
+    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            val comparison = report.weekdayComparison
+            if (comparison == null) {
+                Text(
+                    text = stringResource(R.string.insights_weekday_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextTertiary,
+                )
+            } else {
+                Text(
+                    text = stringResource(
+                        R.string.insights_weekday_counts,
+                        comparison.weekdayNights,
+                        comparison.weekendNights,
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextTertiary,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(
+                        R.string.insights_weekday_text,
+                        delayLabel(comparison.weekdayAverageDelay.roundToLong()),
+                        delayLabel(comparison.weekendAverageDelay.roundToLong()),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                )
+                Spacer(Modifier.height(4.dp))
+                val diff = comparison.differenceMinutes
+                val phrase = when {
+                    abs(diff) < 2 -> stringResource(R.string.insights_weekday_same)
+                    diff > 0 -> stringResource(R.string.insights_weekday_more, diff.roundToLong())
+                    else -> stringResource(R.string.insights_weekday_less, abs(diff).roundToLong())
+                }
+                Text(
+                    text = phrase,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (diff > 2) Warning else Success,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.insights_weekday_note),
                     style = MaterialTheme.typography.labelSmall,
                     color = TextTertiary,
                 )

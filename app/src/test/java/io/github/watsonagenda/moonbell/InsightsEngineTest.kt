@@ -149,4 +149,41 @@ class InsightsEngineTest {
         assertEquals(true, comparison.active)
         assertEquals(4L, comparison.daysLeft)
     }
+
+    @Test
+    fun weekdayComparisonSplitsTheWeekAndSkipsIncompleteGroups() {
+        val monday = LocalDate.of(2026, 11, 30)
+        val settings = MoonbellSettings(
+            bedtime = bedtime,
+            nightLog = nightLog(
+                monday to LocalTime.of(22, 10), // weekday +40
+                monday.plusDays(1) to LocalTime.of(21, 50), // weekday +20
+                monday.plusDays(5) to LocalTime.of(21, 40), // Saturday +10
+                monday.plusDays(6) to LocalTime.of(21, 45), // Sunday +15
+            ),
+        )
+        val report = InsightsEngine.report(
+            settings,
+            ZonedDateTime.of(monday.plusDays(6), LocalTime.NOON, zone),
+            7,
+        )
+
+        val comparison = report.weekdayComparison!!
+        assertEquals(2, comparison.weekdayNights)
+        assertEquals(2, comparison.weekendNights)
+        assertEquals(30.0, comparison.weekdayAverageDelay, 0.01)
+        assertEquals(12.5, comparison.weekendAverageDelay, 0.01)
+        assertEquals(-17.5, comparison.differenceMinutes, 0.01)
+
+        val weekdaysOnly = MoonbellSettings(
+            bedtime = bedtime,
+            nightLog = nightLog(monday to LocalTime.of(22, 10)),
+        )
+        val partial = InsightsEngine.report(
+            weekdaysOnly,
+            ZonedDateTime.of(monday.plusDays(1), LocalTime.NOON, zone),
+            7,
+        )
+        assertNull(partial.weekdayComparison)
+    }
 }

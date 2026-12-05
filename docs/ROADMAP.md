@@ -138,8 +138,8 @@ next step, and one large confirm button; once confirmed it reads "已确认上�
 The user preferred one repository and one releases page, so the native edition lives in
 `harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
 
-**Status:** 0.4.1 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
-published as an **unsigned** HAP in the `harmony-v0.4.1-alpha1` preview release. Debug HAP
+**Status:** 0.4.2 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
+published as an **unsigned** HAP in the `harmony-v0.4.2-alpha1` preview release. Debug HAP
 signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
 AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buildable artifact and signing/device testing wait.
 
@@ -250,6 +250,24 @@ is still open.
   both averages and the change — with a local "clear" action. Nothing is uploaded.
 - Both APKs are version 2.2.0 / versionCode 12.
 
+## v2.3 — Social jetlag & bedside battery ✅ (released 2026-12-05)
+
+**What it is:** one deeper local insight and one calmer bedside glance.
+
+- **Weekdays vs weekends:** `InsightsEngine.weekdayComparison` splits the period's
+  confirmed nights into Mon–Fri and Sat–Sun and reports both averages plus the gap
+  whenever both groups have at least one night. The insights page shows counts, the two
+  averages and the direction of the difference — the local "social jetlag" signal — with
+  the usual small-sample note. Unit-tested with a fixed week.
+- **Bedside battery:** the bedside screen reads the sticky `ACTION_BATTERY_CHANGED`
+  broadcast every five seconds and shows `82%` or `充电中 · 82%` under the date, so a
+  nightstand phone can be checked without leaving the dark screen.
+- **HarmonyOS 0.4.2:** `bedtimeForDisplay` now keeps the night in progress until eight
+  hours after lights-out (matching Android's night window); the card, the confirmation,
+  the borrowed-tonight counter and the ritual progress all use the displayed night's key,
+  so after midnight they no longer roll over to the next evening.
+- Both APKs are version 2.3.0 / versionCode 13.
+
 ## v2.x — Next
 
 More local experiments and ambient refinements. Still no cloud.
@@ -266,5 +284,6 @@ More local experiments and ambient refinements. Still no cloud.
 
 `v0.x` = fast iterations with real features; `v1.0` = stable signed release with F-Droid-ready metadata;
 `v1.x` = ambient extensions; `v2.0` = local insights; `v2.1` = bedside and watch-face pass;
-`v2.2` = immersive bedside and experiment history. We do
+`v2.2` = immersive bedside and experiment history; `v2.3` = social-jetlag insight and the
+HarmonyOS night-window fix. We do
 not plan a "V3" until v2 has shipped and earned it.

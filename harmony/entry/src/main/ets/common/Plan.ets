@@ -22,7 +22,19 @@ export function weekStartKey(date: Date): string {
 export function bedtimeForDisplay(now: Date, settings: MoonbellSettings): Date {
   const bedtime = new Date(now.getTime());
   bedtime.setHours(settings.bedtimeHour, settings.bedtimeMinute, 0, 0);
-  if (bedtime.getTime() + 8 * 3600 * 1000 < now.getTime()) {
+  if (bedtime.getTime() > now.getTime()) {
+    // The clock time is still ahead today. If last night's lights-out was less
+    // than eight hours ago, that night is still the one being displayed.
+    const previous = new Date(bedtime.getTime());
+    previous.setDate(previous.getDate() - 1);
+    if (now.getTime() - previous.getTime() < 8 * 3600 * 1000) {
+      return previous;
+    }
+    return bedtime;
+  }
+  // The clock time already passed today; eight hours on, the night is over
+  // and the next evening's bedtime is the one to show.
+  if (now.getTime() - bedtime.getTime() >= 8 * 3600 * 1000) {
     bedtime.setDate(bedtime.getDate() + 1);
   }
   return bedtime;
@@ -128,7 +140,9 @@ export function setStepEnabled(settings: MoonbellSettings, key: string, enabled:
 }
 
 export function minutesBetween(from: Date, to: Date): number {
-  return Math.round((to.getTime() - from.getTime()) / 60000);
+  // Ceil so a countdown inside the final minute still reads as one minute
+  // instead of flipping to "past lights-out" early.
+  return Math.ceil((to.getTime() - from.getTime()) / 60000);
 }
 
 export function formatDuration(minutes: number): string {

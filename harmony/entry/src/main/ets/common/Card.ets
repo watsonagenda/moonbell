@@ -17,7 +17,7 @@ export function cardFields(settings: MoonbellSettings, now: Date): CardFields {
   const fields = new CardFields();
   const bedtime = bedtimeForDisplay(now, settings);
   fields.bedtime = `${pad2(settings.bedtimeHour)}:${pad2(settings.bedtimeMinute)}`;
-  fields.acked = settings.ackedDate === dateKey(now);
+  fields.acked = settings.ackedDate === dateKey(bedtime);
   const minutes = minutesBetween(now, bedtime);
   if (fields.acked) {
     fields.countdown = tr('今晚已确认 · 晚安', 'Confirmed · good night');

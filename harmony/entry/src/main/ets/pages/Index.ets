@@ -169,7 +169,7 @@ struct Index {
     }
     this.rows = list;
     this.ritualRows = ritual;
-    this.ackedToday = s.ackedDate === dateKey(now);
+    this.ackedToday = s.ackedDate === dateKey(bedtime);
     this.streak = s.streak;
     let total = 0;
     let done = 0;
@@ -185,7 +185,7 @@ struct Index {
     }
     this.ritualTotal = total;
     this.ritualDone = this.ackedToday ? total : done;
-    const today = dateKey(now);
+    const today = dateKey(bedtime);
     this.borrowedTonight = s.borrowDate === today ? s.borrowedTonight : 0;
     const week = weekStartKey(now);
     this.borrowedThisWeek = s.weekStart === week ? s.borrowedThisWeek : 0;
@@ -234,11 +234,13 @@ struct Index {
     const context = getContext(this) as common.UIAbilityContext;
     const s = SettingsStore.current;
     const now = new Date();
-    const today = dateKey(now);
-    if (s.ackedDate !== today) {
-      const yesterday = new Date(now.getTime() - 24 * 3600 * 1000);
-      s.streak = s.ackedDate === dateKey(yesterday) ? s.streak + 1 : 1;
-      s.ackedDate = today;
+    const bedtime = bedtimeForDisplay(now, s);
+    const night = dateKey(bedtime);
+    if (s.ackedDate !== night) {
+      const previousNight = new Date(bedtime.getTime());
+      previousNight.setDate(previousNight.getDate() - 1);
+      s.streak = s.ackedDate === dateKey(previousNight) ? s.streak + 1 : 1;
+      s.ackedDate = night;
       const week = weekStartKey(now);
       if (s.weekStart !== week) {
         s.weekStart = week;
@@ -249,8 +251,10 @@ struct Index {
       s.weekConfirmCount += 1;
     }
     await SettingsStore.save(context);
-    const ok = await Reminders.publishAll(context, true);
-    Diagnostics.log(context, 'Ack', `in bed date=${today} streak=${s.streak}`);
+    // Only skip the next lights-out while it is still ahead: an after-midnight
+    // confirmation acknowledges last night and must not swallow tonight's alarm.
+    const ok = await Reminders.publishAll(context, now.getTime() < bedtime.getTime());
+    Diagnostics.log(context, 'Ack', `in bed date=${night} streak=${s.streak}`);
     this.reminderStatus = ok
       ? tr('已确认上床，今晚不再催', 'Confirmed — no more nudges tonight')
       : tr('已记录，但提醒重排失败', 'Recorded, but rescheduling failed');
@@ -306,7 +310,7 @@ struct Index {
     const context = getContext(this) as common.UIAbilityContext;
     const s = SettingsStore.current;
     const now = new Date();
-    const today = dateKey(now);
+    const today = dateKey(bedtimeForDisplay(now, s));
     const week = weekStartKey(now);
     if (s.weekStart !== week) {
       s.weekStart = week;

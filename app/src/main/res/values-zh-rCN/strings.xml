@@ -322,6 +322,14 @@
     <string name="insights_borrow_same">基本持平</string>
     <string name="insights_borrow_counts">借时 %1$d 晚 · 不借 %2$d 晚</string>
     <string name="insights_borrow_empty">有借时和无借时的已确认夜晚还不够多。</string>
+    <string name="insights_weekday_title">工作日 vs 周末</string>
+    <string name="insights_weekday_counts">工作日 %1$d 晚 · 周末 %2$d 晚</string>
+    <string name="insights_weekday_text">工作日%1$s · 周末%2$s</string>
+    <string name="insights_weekday_more">周末平均比工作日晚 %1$d 分钟</string>
+    <string name="insights_weekday_less">周末平均比工作日早 %1$d 分钟</string>
+    <string name="insights_weekday_same">工作日与周末基本一致</string>
+    <string name="insights_weekday_note">周末与工作日的差距就是常说的“社会时差”；样本小时只看趋势。</string>
+    <string name="insights_weekday_empty">同一时段里同时有工作日与周末的确认记录，才能看出社会时差。</string>
     <string name="insights_correlation_note">小样本只能看趋势，不能当因果结论。</string>
     <string name="insights_experiment_title">7 天单变量实验</string>
     <string name="insights_experiment_desc">只把一个仪式步骤提前，持续 7 晚，再与之前 7 晚对比。一次只改一件事。</string>
@@ -369,4 +377,6 @@
     <string name="ambient_past">已过熄灯 %1$s</string>
     <string name="ambient_next">下一项：%1$s · %2$s</string>
     <string name="ambient_ready">准备上床</string>
+    <string name="ambient_battery">%1$d%%</string>
+    <string name="ambient_battery_charging">充电中 · %1$d%%</string>
 </resources>

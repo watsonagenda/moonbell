@@ -1,6 +1,10 @@
 package io.github.watsonagenda.moonbell.ui.screens
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -72,11 +76,13 @@ fun AmbientScreen(
     val context = LocalContext.current
     val view = LocalView.current
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
+    var battery by remember { mutableStateOf(readBattery(context)) }
 
     LaunchedEffect(Unit) {
         while (true) {
             delay(5_000)
             now = ZonedDateTime.now()
+            battery = readBattery(context)
         }
     }
 
@@ -179,6 +185,18 @@ fun AmbientScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = TextTertiary,
             )
+            if (battery.percent >= 0) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = if (battery.charging) {
+                        stringResource(R.string.ambient_battery_charging, battery.percent)
+                    } else {
+                        stringResource(R.string.ambient_battery, battery.percent)
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextTertiary,
+                )
+            }
             Spacer(Modifier.height(26.dp))
 
             when {
@@ -264,3 +282,19 @@ fun AmbientScreen(
 }
 
 private const val AMBIENT_BRIGHTNESS = 0.15f
+
+private data class BatteryState(val percent: Int, val charging: Boolean)
+
+/** Sticky battery broadcast; percent is -1 when the system has no answer. */
+private fun readBattery(context: Context): BatteryState {
+    val intent = runCatching {
+        context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+    }.getOrNull()
+    val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+    val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+    val status = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+    val percent = if (level >= 0 && scale > 0) (level * 100) / scale else -1
+    val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+        status == BatteryManager.BATTERY_STATUS_FULL
+    return BatteryState(percent, charging)
+}

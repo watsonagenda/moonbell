@@ -37,6 +37,16 @@ data class BorrowComparison(
     val differenceMinutes: Double get() = borrowedAverageDelay - plainAverageDelay
 }
 
+data class WeekdayComparison(
+    val weekdayNights: Int,
+    val weekendNights: Int,
+    val weekdayAverageDelay: Double,
+    val weekendAverageDelay: Double,
+) {
+    /** Positive = weekends confirmed later than weekdays (the social-jetlag direction). */
+    val differenceMinutes: Double get() = weekendAverageDelay - weekdayAverageDelay
+}
+
 data class ExperimentComparison(
     val experiment: RitualExperiment,
     val baselineNights: Int,
@@ -66,6 +76,7 @@ data class InsightsReport(
     val nudgeCount: Int,
     val topApp: String?,
     val borrowComparison: BorrowComparison?,
+    val weekdayComparison: WeekdayComparison? = null,
     val experiment: ExperimentComparison?,
     val experimentHistory: List<ExperimentArchive> = emptyList(),
     val latestNight: NightInsight?,
@@ -112,6 +123,7 @@ object InsightsEngine {
             nudgeCount = nudgeEvents.size,
             topApp = topApp(nudgeEvents),
             borrowComparison = borrowComparison(nights),
+            weekdayComparison = weekdayComparison(nights),
             experiment = experimentComparison(settings, now),
             experimentHistory = settings.experimentHistory,
             latestNight = nights.maxByOrNull { it.night },
@@ -224,6 +236,22 @@ object InsightsEngine {
             plainNights = plain.size,
             borrowedAverageDelay = borrowed.map { it.delayMinutes.toDouble() }.average(),
             plainAverageDelay = plain.map { it.delayMinutes.toDouble() }.average(),
+        )
+    }
+
+    /**
+     * Weekday vs weekend confirmation delay. A large gap is the local "social
+     * jetlag" signal: weekends drift later, then Monday morning hurts.
+     */
+    fun weekdayComparison(nights: List<NightInsight>): WeekdayComparison? {
+        val weekday = nights.filter { it.night.dayOfWeek.value <= 5 }
+        val weekend = nights.filter { it.night.dayOfWeek.value >= 6 }
+        if (weekday.isEmpty() || weekend.isEmpty()) return null
+        return WeekdayComparison(
+            weekdayNights = weekday.size,
+            weekendNights = weekend.size,
+            weekdayAverageDelay = weekday.map { it.delayMinutes.toDouble() }.average(),
+            weekendAverageDelay = weekend.map { it.delayMinutes.toDouble() }.average(),
         )
     }
 }

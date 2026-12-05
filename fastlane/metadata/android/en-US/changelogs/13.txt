@@ -1,0 +1,1 @@
+v2.3.0: local insights gain a weekdays-vs-weekends comparison that shows the direction of your social jetlag, and the bedside screen now shows battery level and charging state. HarmonyOS 0.4.2 alpha fixes the after-midnight night window: the countdown, ritual progress and confirmation state stay on last night until 8 hours after lights-out, matching Android.

@@ -322,6 +322,14 @@
     <string name="insights_borrow_same">about the same time</string>
     <string name="insights_borrow_counts">%1$d borrowed nights · %2$d without</string>
     <string name="insights_borrow_empty">Not enough confirmed nights with and without borrowing yet.</string>
+    <string name="insights_weekday_title">Weekdays vs weekends</string>
+    <string name="insights_weekday_counts">%1$d weekday nights · %2$d weekend nights</string>
+    <string name="insights_weekday_text">Weekdays %1$s · weekends %2$s</string>
+    <string name="insights_weekday_more">Weekends run %1$d min later</string>
+    <string name="insights_weekday_less">Weekends run %1$d min earlier</string>
+    <string name="insights_weekday_same">Weekdays and weekends line up</string>
+    <string name="insights_weekday_note">A weekend gap is the local “social jetlag” signal. Small samples show trends only.</string>
+    <string name="insights_weekday_empty">A period with both weekday and weekend nights reveals your social jetlag.</string>
     <string name="insights_correlation_note">Small samples show patterns, not causes.</string>
     <string name="insights_experiment_title">7-day experiment</string>
     <string name="insights_experiment_desc">Move one ritual step earlier for seven nights, then compare with the seven nights before. One variable at a time.</string>
@@ -369,4 +377,6 @@
     <string name="ambient_past">%1$s past lights-out</string>
     <string name="ambient_next">Next: %1$s · %2$s</string>
     <string name="ambient_ready">Get into bed</string>
+    <string name="ambient_battery">%1$d%%</string>
+    <string name="ambient_battery_charging">Charging · %1$d%%</string>
 </resources>

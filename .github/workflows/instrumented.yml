@@ -83,7 +83,8 @@ jobs:
             sleep 1
             adb exec-out screencap -p > screenshots/03d-insights-zh.png
             adb shell input swipe 540 1900 540 700 300
-            sleep 1
+            sleep 2
+            adb exec-out screencap -p > screenshots/03d1-insights-weekday-zh.png
             adb shell input swipe 540 1900 540 700 300
             sleep 1
             adb shell input swipe 540 1900 540 700 300
