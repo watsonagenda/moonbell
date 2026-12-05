@@ -91,6 +91,28 @@ object SleepPlanEngine {
         return nightOfFor(candidates.first { it.isAfter(now) })
     }
 
+    /**
+     * The next occurrence of the wake time after [now]: today's if still ahead,
+     * else tomorrow's. Both offsets of an ambiguous fall-back local time are
+     * considered, so the repeated hour resolves to the next real occurrence.
+     */
+    fun nextWakeInstant(now: ZonedDateTime, wake: LocalTime): ZonedDateTime {
+        val zone = now.zone
+        val candidates = mutableListOf<ZonedDateTime>()
+        for (dayOffset in 0L..1L) {
+            val local = now.toLocalDate().plusDays(dayOffset).atTime(wake)
+            val offsets = zone.rules.getValidOffsets(local)
+            if (offsets.isEmpty()) {
+                // The local time does not exist (spring-forward gap): java.time
+                // shifts it forward to the first valid instant.
+                candidates.add(local.atZone(zone))
+            } else {
+                offsets.forEach { candidates.add(local.atOffset(it).atZoneSameInstant(zone)) }
+            }
+        }
+        return candidates.filter { it.isAfter(now) }.minOrNull() ?: candidates.maxOrNull()!!
+    }
+
     fun planFor(
         nightOf: LocalDate,
         bedtime: LocalTime,

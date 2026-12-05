@@ -49,6 +49,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -172,6 +173,12 @@ fun InsightsScreen(
         }
         item {
             WeekdayCard(report)
+        }
+        item {
+            SectionLabel(stringResource(R.string.insights_regularity_title), Modifier.padding(start = 4.dp))
+        }
+        item {
+            RegularityCard(report)
         }
         item {
             SectionLabel(stringResource(R.string.insights_experiment_title), Modifier.padding(start = 4.dp))
@@ -556,6 +563,63 @@ private fun WeekdayCard(report: InsightsReport) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.insights_weekday_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextTertiary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RegularityCard(report: InsightsReport) {
+    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            val summary = report.regularity
+            if (summary == null) {
+                Text(
+                    text = stringResource(R.string.insights_regularity_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextTertiary,
+                )
+            } else {
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.insights_regularity_counts,
+                        summary.pairedNights,
+                        summary.pairedNights,
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextTertiary,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(
+                        R.string.insights_regularity_text,
+                        summary.averageChangeMinutes.roundToLong(),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                )
+                Spacer(Modifier.height(4.dp))
+                val average = summary.averageChangeMinutes
+                val band = when {
+                    average <= 15.0 -> stringResource(R.string.insights_regularity_steady)
+                    average <= 45.0 -> stringResource(R.string.insights_regularity_wobbly)
+                    else -> stringResource(R.string.insights_regularity_irregular)
+                }
+                Text(
+                    text = band,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = when {
+                        average <= 15.0 -> Success
+                        average <= 45.0 -> TextSecondary
+                        else -> Warning
+                    },
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.insights_regularity_note),
                     style = MaterialTheme.typography.labelSmall,
                     color = TextTertiary,
                 )

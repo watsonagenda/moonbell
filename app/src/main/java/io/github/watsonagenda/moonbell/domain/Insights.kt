@@ -7,6 +7,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import kotlin.math.abs
 
 /** Persisted per-night confirmation, kept local for the weekly/monthly report. */
 data class NightLogEntry(
@@ -47,6 +48,15 @@ data class WeekdayComparison(
     val differenceMinutes: Double get() = weekendAverageDelay - weekdayAverageDelay
 }
 
+/**
+ * Night-to-night stability of the confirmation offset: the mean absolute
+ * change between adjacent calendar nights. Lower is steadier.
+ */
+data class RegularitySummary(
+    val pairedNights: Int,
+    val averageChangeMinutes: Double,
+)
+
 data class ExperimentComparison(
     val experiment: RitualExperiment,
     val baselineNights: Int,
@@ -77,6 +87,7 @@ data class InsightsReport(
     val topApp: String?,
     val borrowComparison: BorrowComparison?,
     val weekdayComparison: WeekdayComparison? = null,
+    val regularity: RegularitySummary? = null,
     val experiment: ExperimentComparison?,
     val experimentHistory: List<ExperimentArchive> = emptyList(),
     val latestNight: NightInsight?,
@@ -124,6 +135,7 @@ object InsightsEngine {
             topApp = topApp(nudgeEvents),
             borrowComparison = borrowComparison(nights),
             weekdayComparison = weekdayComparison(nights),
+            regularity = regularity(nights),
             experiment = experimentComparison(settings, now),
             experimentHistory = settings.experimentHistory,
             latestNight = nights.maxByOrNull { it.night },
@@ -252,6 +264,23 @@ object InsightsEngine {
             weekendNights = weekend.size,
             weekdayAverageDelay = weekday.map { it.delayMinutes.toDouble() }.average(),
             weekendAverageDelay = weekend.map { it.delayMinutes.toDouble() }.average(),
+        )
+    }
+
+    /**
+     * Night-to-night stability of the confirmation offset. Only adjacent
+     * calendar nights count as a pair; gaps are skipped rather than imputed,
+     * so a week away from home does not read as irregularity.
+     */
+    fun regularity(nights: List<NightInsight>): RegularitySummary? {
+        val sorted = nights.sortedBy { it.night }
+        val changes = sorted.zipWithNext()
+            .filter { (a, b) -> a.night.plusDays(1) == b.night }
+            .map { (a, b) -> abs(b.delayMinutes - a.delayMinutes).toDouble() }
+        if (changes.isEmpty()) return null
+        return RegularitySummary(
+            pairedNights = changes.size,
+            averageChangeMinutes = changes.average(),
         )
     }
 }

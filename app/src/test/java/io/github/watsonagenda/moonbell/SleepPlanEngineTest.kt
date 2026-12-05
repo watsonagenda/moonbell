@@ -108,6 +108,43 @@ class SleepPlanEngineTest {
     }
 
     @Test
+    fun `nextWake picks today or tomorrow around the wake time`() {
+        val wake = LocalTime.of(6, 30)
+        assertEquals(
+            ZonedDateTime.of(2026, 12, 3, 6, 30, 0, 0, zone),
+            SleepPlanEngine.nextWakeInstant(now(12, 3, 5, 0), wake),
+        )
+        assertEquals(
+            ZonedDateTime.of(2026, 12, 4, 6, 30, 0, 0, zone),
+            SleepPlanEngine.nextWakeInstant(now(12, 3, 22, 0), wake),
+        )
+        // Exactly at the wake time the next occurrence is tomorrow's.
+        assertEquals(
+            ZonedDateTime.of(2026, 12, 4, 6, 30, 0, 0, zone),
+            SleepPlanEngine.nextWakeInstant(now(12, 3, 6, 30), wake),
+        )
+    }
+
+    @Test
+    fun `nextWake crosses a spring-forward night keeping the local wake time`() {
+        val newYork = ZoneId.of("America/New_York")
+        val before = ZonedDateTime.of(2026, 3, 7, 23, 0, 0, 0, newYork)
+        val next = SleepPlanEngine.nextWakeInstant(before, LocalTime.of(6, 30))
+        assertEquals(LocalDate.of(2026, 3, 8), next.toLocalDate())
+        assertEquals(LocalTime.of(6, 30), next.toLocalTime())
+    }
+
+    @Test
+    fun `nextWake uses the later occurrence inside a fall-back overlap`() {
+        val newYork = ZoneId.of("America/New_York")
+        // 2026-11-01 is the US fall-back day; 01:30 happens twice. At 01:10 EST
+        // (the second pass) the next wake is 20 minutes away, not tomorrow's.
+        val now = ZonedDateTime.of(2026, 11, 1, 1, 10, 0, 0, newYork).withLaterOffsetAtOverlap()
+        val expected = ZonedDateTime.of(2026, 11, 1, 1, 30, 0, 0, newYork).withLaterOffsetAtOverlap()
+        assertEquals(expected, SleepPlanEngine.nextWakeInstant(now, LocalTime.of(1, 30)))
+    }
+
+    @Test
     fun `escalation offsets are increasing and stop at 45 minutes`() {
         val offsets = Escalation.offsetsMinutes
         assertEquals(offsets.sorted(), offsets)

@@ -61,6 +61,8 @@ class InsightsEngineTest {
         assertEquals(2, report.borrowComparison!!.plainNights)
         assertEquals(50.0, report.borrowComparison!!.borrowedAverageDelay, 0.01)
         assertEquals(-5.0, report.borrowComparison!!.plainAverageDelay, 0.01)
+        assertEquals(2, report.regularity!!.pairedNights)
+        assertEquals(55.0, report.regularity!!.averageChangeMinutes, 0.01)
         assertNull(report.experiment)
     }
 
@@ -73,6 +75,7 @@ class InsightsEngineTest {
         assertEquals(0, report.confirmedNights)
         assertNull(report.averageDelayMinutes)
         assertNull(report.borrowComparison)
+        assertNull(report.regularity)
         assertNull(report.latestNight)
     }
 
@@ -185,5 +188,38 @@ class InsightsEngineTest {
             7,
         )
         assertNull(partial.weekdayComparison)
+    }
+
+    @Test
+    fun regularityOnlyPairsAdjacentNightsAndSkipsGaps() {
+        val thursday = LocalDate.of(2026, 12, 10)
+        val settings = MoonbellSettings(
+            bedtime = bedtime,
+            nightLog = nightLog(
+                thursday.minusDays(6) to LocalTime.of(22, 0), // Dec 4, +30
+                thursday.minusDays(5) to LocalTime.of(21, 50), // Dec 5, +20 -> change 10
+                thursday.minusDays(3) to LocalTime.of(22, 30), // Dec 7, +60 (gap from Dec 5)
+                thursday.minusDays(2) to LocalTime.of(22, 25), // Dec 8, +55 -> change 5
+            ),
+        )
+        val report = InsightsEngine.report(
+            settings,
+            ZonedDateTime.of(thursday, LocalTime.of(9, 0), zone),
+            7,
+        )
+
+        val summary = report.regularity!!
+        assertEquals(2, summary.pairedNights)
+        assertEquals(7.5, summary.averageChangeMinutes, 0.001)
+
+        val single = InsightsEngine.report(
+            MoonbellSettings(
+                bedtime = bedtime,
+                nightLog = nightLog(thursday to LocalTime.of(21, 40)),
+            ),
+            ZonedDateTime.of(thursday, LocalTime.of(9, 0), zone),
+            7,
+        )
+        assertNull(single.regularity)
     }
 }

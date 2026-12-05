@@ -1,0 +1,1 @@
+v2.4.0: local insights gain a bedtime-consistency readout — how much your confirmation offset shifts between consecutive nights, with a gentle steady/drift/swing band. The bedside screen now shows your wake time and the time left while the night is in progress. HarmonyOS 0.4.3 alpha adds battery level and charging state to its bedside screen.

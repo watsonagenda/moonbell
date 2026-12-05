@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { notificationManager } from '@kit.NotificationKit';
 import { window } from '@kit.ArkUI';
+import { batteryInfo } from '@kit.BasicServicesKit';
 import { MoonbellSettings, SettingsStore } from '../common/Settings';
 import { RITUAL_STEPS, RitualStep, stepBody, stepTitle, tr } from '../common/Protocol';
 import {
@@ -66,6 +67,7 @@ struct Index {
   @State ambient: boolean = false;
   @State ambientTime: string = '';
   @State ambientDate: string = '';
+  @State ambientBattery: string = '';
   @State ritualDone: number = 0;
   @State ritualTotal: number = 0;
   private timerId: number = -1;
@@ -133,6 +135,15 @@ struct Index {
     const bedtime = bedtimeForDisplay(now, s);
     this.dateLabel = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
     this.ambientDate = `${now.getMonth() + 1}月${now.getDate()}日`;
+    if (this.ambient) {
+      const soc = batteryInfo.batterySOC;
+      const status = batteryInfo.chargingStatus;
+      const charging = status === batteryInfo.BatteryChargeState.ENABLE ||
+        status === batteryInfo.BatteryChargeState.FULL;
+      this.ambientBattery = soc >= 0 && soc <= 100
+        ? (charging ? tr(`充电中 · ${soc}%`, `Charging · ${soc}%`) : `${soc}%`)
+        : '';
+    }
     this.ambientTime = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
     this.bedtimeText = `${pad2(s.bedtimeHour)}:${pad2(s.bedtimeMinute)}`;
     const minutes = minutesBetween(now, bedtime);
@@ -892,6 +903,9 @@ struct Index {
           .fontWeight(FontWeight.Lighter)
           .fontColor('#F5F3FF')
         Text(this.ambientDate).fontSize(12).fontColor('#6E6A93')
+        if (this.ambientBattery.length > 0) {
+          Text(this.ambientBattery).fontSize(11).fontColor('#6E6A93')
+        }
         Text(this.ackedToday ? tr('晚安', 'Good night') : this.countdownText)
           .fontSize(16)
           .fontColor('#F7E8C2')

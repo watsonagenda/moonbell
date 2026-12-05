@@ -329,7 +329,18 @@
     <string name="insights_weekday_less">Weekends run %1$d min earlier</string>
     <string name="insights_weekday_same">Weekdays and weekends line up</string>
     <string name="insights_weekday_note">A weekend gap is the local “social jetlag” signal. Small samples show trends only.</string>
-    <string name="insights_weekday_empty">A period with both weekday and weekend nights reveals your social jetlag.</string>
+        <string name="insights_weekday_empty">A period with both weekday and weekend nights reveals your social jetlag.</string>
+    <string name="insights_regularity_title">Bedtime consistency</string>
+    <plurals name="insights_regularity_counts">
+        <item quantity="one">%1$d consecutive night pair</item>
+        <item quantity="other">%1$d consecutive night pairs</item>
+    </plurals>
+    <string name="insights_regularity_text">The confirmation offset shifts by %1$d min between consecutive nights on average.</string>
+    <string name="insights_regularity_steady">Steady rhythm</string>
+    <string name="insights_regularity_wobbly">Some night-to-night drift</string>
+    <string name="insights_regularity_irregular">Large swings</string>
+    <string name="insights_regularity_note">A steadier sleep window supports steadier days; small samples show trends only.</string>
+    <string name="insights_regularity_empty">Two consecutive confirmed nights reveal your bedtime consistency.</string>
     <string name="insights_correlation_note">Small samples show patterns, not causes.</string>
     <string name="insights_experiment_title">7-day experiment</string>
     <string name="insights_experiment_desc">Move one ritual step earlier for seven nights, then compare with the seven nights before. One variable at a time.</string>
@@ -378,5 +389,6 @@
     <string name="ambient_next">Next: %1$s · %2$s</string>
     <string name="ambient_ready">Get into bed</string>
     <string name="ambient_battery">%1$d%%</string>
-    <string name="ambient_battery_charging">Charging · %1$d%%</string>
+        <string name="ambient_battery_charging">Charging · %1$d%%</string>
+    <string name="ambient_wake">Wake %1$s · %2$s left</string>
 </resources>

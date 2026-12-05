@@ -49,6 +49,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.github.watsonagenda.moonbell.R
+import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.components.GradientButton
@@ -129,6 +130,11 @@ fun AmbientScreen(
     val minutesToBed = ChronoUnit.MINUTES.between(now, ui.bedtime)
     val nearOrPast = !now.isBefore(ui.bedtime.minusMinutes(15))
     val next = ui.plan.nextStep(now)
+    val nextWake = SleepPlanEngine.nextWakeInstant(now, ui.settings.wakeTime)
+    val minutesToWake = ChronoUnit.MINUTES.between(now, nextWake)
+    // Only while the night is under way: before lights-out the bedtime countdown
+    // is the number that matters on a nightstand.
+    val showWake = ui.settings.morningAnchorEnabled && (ui.acked || minutesToBed < 0)
 
     Box(
         modifier = Modifier
@@ -243,6 +249,18 @@ fun AmbientScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary,
             )
+            if (showWake) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(
+                        R.string.ambient_wake,
+                        MoonbellFormat.time(context, nextWake.toLocalTime()),
+                        MoonbellFormat.minutesText(context, minutesToWake),
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextTertiary,
+                )
+            }
             if (!ui.acked && ui.settings.streak > 0) {
                 Spacer(Modifier.height(6.dp))
                 Text(
