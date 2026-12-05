@@ -81,6 +81,15 @@ struct Index {
     }
   }
 
+  // Back leaves bedside mode first, restoring brightness, instead of closing the app.
+  onBackPress(): boolean {
+    if (this.ambient) {
+      this.exitAmbient();
+      return true;
+    }
+    return false;
+  }
+
   private async initialize(): Promise<void> {
     const context = getContext(this) as common.UIAbilityContext;
     await SettingsStore.load(context);
@@ -240,7 +249,7 @@ struct Index {
   private async enterAmbient(): Promise<void> {
     this.ambient = true;
     this.refresh();
-    await this.applyAmbientWindow(true);
+    await this.applyAmbientWindow(!this.ackedToday);
   }
 
   private async exitAmbient(): Promise<void> {

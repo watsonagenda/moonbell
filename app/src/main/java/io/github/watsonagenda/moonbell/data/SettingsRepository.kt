@@ -333,6 +333,7 @@ class SettingsRepository(private val context: Context) {
     ): RitualExperiment? {
         val snapshot = settingsSnapshot()
         if (snapshot.experiment != null) return null
+        if (stepKey == "lights_out" || stepKey in snapshot.disabledStepKeys) return null
         val spec = WindDownProtocol.steps.firstOrNull { it.key == stepKey } ?: return null
         val previous = snapshot.stepOffsets[stepKey]
         val base = previous ?: spec.offsetMinutes
