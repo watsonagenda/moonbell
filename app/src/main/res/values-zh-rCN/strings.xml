@@ -349,13 +349,16 @@
     <string name="insights_experiment_title">7 天单变量实验</string>
     <string name="insights_experiment_desc">只把一个仪式步骤提前或推迟，持续 7 晚，再与之前 7 晚对比。一次只改一件事。</string>
     <string name="insights_experiment_choose">选择一个要调整的步骤：</string>
-    <string name="insights_experiment_adjust">可调整</string>
+    <string name="insights_experiment_adjust">调整</string>
     <string name="insights_experiment_amount">调整幅度</string>
     <string name="insights_experiment_dir_earlier">提前</string>
     <string name="insights_experiment_dir_later">推迟</string>
+    <string name="insights_experiment_sentence_earlier">提前</string>
+    <string name="insights_experiment_sentence_later">推迟</string>
     <string name="insights_experiment_phrase_earlier">提前 %1$d 分钟</string>
     <string name="insights_experiment_phrase_later">推迟 %1$d 分钟</string>
     <string name="insights_experiment_no_later">这一步离熄灯太近，只能提前。</string>
+    <string name="insights_experiment_no_earlier">这一步已经提前到最早，只能推迟。</string>
     <string name="insights_experiment_minutes">%1$d 分钟</string>
     <string name="insights_experiment_active">实验中 · 还剩 %1$d 晚</string>
     <string name="insights_experiment_finished">实验结束</string>
@@ -372,6 +375,7 @@
     <string name="insights_experiment_confirm_title">开始这个实验？</string>
     <string name="insights_experiment_confirm_text">未来 7 晚，%1$s 将%2$s %3$d 分钟。之前 7 晚作为基线。你可以随时结束实验并恢复原时间。</string>
     <string name="insights_experiment_start">开始</string>
+    <string name="insights_experiment_failed">没能开始实验：这一步没有足够的调整空间。</string>
     <string name="insights_history_title">实验记录</string>
     <string name="insights_history_clear">清空</string>
     <string name="insights_history_entry">%1$s · %2$s</string>

@@ -354,9 +354,12 @@
     <string name="insights_experiment_amount">Move it by</string>
     <string name="insights_experiment_dir_earlier">Earlier</string>
     <string name="insights_experiment_dir_later">Later</string>
+    <string name="insights_experiment_sentence_earlier">earlier</string>
+    <string name="insights_experiment_sentence_later">later</string>
     <string name="insights_experiment_phrase_earlier">%1$d min earlier</string>
     <string name="insights_experiment_phrase_later">%1$d min later</string>
     <string name="insights_experiment_no_later">This step sits too close to lights-out to move later.</string>
+    <string name="insights_experiment_no_earlier">This step is already as early as it can go; it can only move later.</string>
     <string name="insights_experiment_minutes">%1$d min</string>
     <string name="insights_experiment_active">Active · %1$d nights left</string>
     <string name="insights_experiment_finished">Finished</string>
@@ -371,8 +374,9 @@
     <string name="insights_experiment_stop">End experiment and restore the time</string>
     <string name="insights_experiment_keep">Keep this change</string>
     <string name="insights_experiment_confirm_title">Start the experiment?</string>
-    <string name="insights_experiment_confirm_text">%1$s will move %2$s %3$d minutes for 7 nights. The 7 nights before are the baseline. You can end it at any time.</string>
+    <string name="insights_experiment_confirm_text">%1$s will move %3$d minutes %2$s for 7 nights. The 7 nights before are the baseline. You can end it at any time and restore the original time.</string>
     <string name="insights_experiment_start">Start</string>
+    <string name="insights_experiment_failed">Could not start the experiment — the step has no room to move that way.</string>
     <string name="insights_history_title">Experiment history</string>
     <string name="insights_history_clear">Clear</string>
     <string name="insights_history_entry">%1$s · %2$s</string>

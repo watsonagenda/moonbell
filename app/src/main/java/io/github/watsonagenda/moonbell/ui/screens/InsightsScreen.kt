@@ -190,10 +190,19 @@ fun InsightsScreen(
             ExperimentCard(
                 report = report,
                 settings = ui.settings,
-                onChoose = {
-                    experimentDelta = 30
-                    experimentLater = false
-                    pendingExperiment = it
+                onChoose = { key ->
+                    val spec = WindDownProtocol.steps.firstOrNull { it.key == key }
+                    if (spec != null) {
+                        val base = ui.settings.stepOffsets[key] ?: spec.offsetMinutes
+                        val earlier = deltaOptions(base + 720)
+                        val later = deltaOptions(-5 - base)
+                        experimentLater = earlier.isEmpty()
+                        val amounts = if (experimentLater) later else earlier
+                        experimentDelta = amounts.lastOrNull { it <= 30 }
+                            ?: amounts.firstOrNull()
+                            ?: 30
+                    }
+                    pendingExperiment = key
                 },
                 onStop = onStopExperiment,
                 onKeep = onKeepExperiment,
@@ -223,6 +232,17 @@ fun InsightsScreen(
     pendingExperiment?.let { key ->
         val spec = WindDownProtocol.steps.firstOrNull { it.key == key }
         if (spec != null) {
+            val base = ui.settings.stepOffsets[key] ?: spec.offsetMinutes
+            // Same bounds as the ritual editor: the moved step must stay
+            // between 720 minutes before lights-out and five minutes before it.
+            val earlierOptions = deltaOptions(base + 720)
+            val laterOptions = deltaOptions(-5 - base)
+            val amounts = if (experimentLater) laterOptions else earlierOptions
+            val selectedAmount = if (experimentDelta in amounts) {
+                experimentDelta
+            } else {
+                amounts.firstOrNull() ?: experimentDelta
+            }
             AlertDialog(
                 onDismissRequest = { pendingExperiment = null },
                 containerColor = NightDeep,
@@ -230,15 +250,11 @@ fun InsightsScreen(
                 title = { Text(stringResource(R.string.insights_experiment_confirm_title)) },
                 text = {
                     Column {
-                        val base = ui.settings.stepOffsets[key] ?: spec.offsetMinutes
-                        // The step must stay at least five minutes before lights-out,
-                        // the same bound the ritual editor enforces.
-                        val maxLater = -5 - base
                         val direction = stringResource(
                             if (experimentLater) {
-                                R.string.insights_experiment_dir_later
+                                R.string.insights_experiment_sentence_later
                             } else {
-                                R.string.insights_experiment_dir_earlier
+                                R.string.insights_experiment_sentence_earlier
                             },
                         )
                         Text(
@@ -246,7 +262,7 @@ fun InsightsScreen(
                                 R.string.insights_experiment_confirm_text,
                                 stringResource(spec.titleRes),
                                 direction,
-                                experimentDelta,
+                                selectedAmount,
                             ),
                             color = TextSecondary,
                         )
@@ -259,20 +275,17 @@ fun InsightsScreen(
                         Spacer(Modifier.height(8.dp))
                         DirectionSelector(
                             later = experimentLater,
-                            laterAvailable = maxLater >= 15,
+                            earlierAvailable = earlierOptions.isNotEmpty(),
+                            laterAvailable = laterOptions.isNotEmpty(),
                             onSelect = { later ->
                                 experimentLater = later
-                                val amounts = if (later) {
-                                    DELTA_AMOUNTS.filter { it <= maxLater }
-                                } else {
-                                    DELTA_AMOUNTS
-                                }
-                                if (experimentDelta !in amounts) {
-                                    experimentDelta = amounts.lastOrNull() ?: 15
+                                val options = if (later) laterOptions else earlierOptions
+                                if (experimentDelta !in options) {
+                                    experimentDelta = options.firstOrNull() ?: experimentDelta
                                 }
                             },
                         )
-                        if (maxLater < 15) {
+                        if (laterOptions.isEmpty()) {
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 text = stringResource(R.string.insights_experiment_no_later),
@@ -280,14 +293,18 @@ fun InsightsScreen(
                                 color = TextTertiary,
                             )
                         }
+                        if (earlierOptions.isEmpty()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = stringResource(R.string.insights_experiment_no_earlier),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = TextTertiary,
+                            )
+                        }
                         Spacer(Modifier.height(10.dp))
                         DeltaSelector(
-                            options = if (experimentLater) {
-                                DELTA_AMOUNTS.filter { it <= maxLater }
-                            } else {
-                                DELTA_AMOUNTS
-                            },
-                            delta = experimentDelta,
+                            options = amounts,
+                            delta = selectedAmount,
                             onSelect = { experimentDelta = it },
                         )
                     }
@@ -297,7 +314,7 @@ fun InsightsScreen(
                         pendingExperiment = null
                         onStartExperiment(
                             key,
-                            if (experimentLater) experimentDelta else -experimentDelta,
+                            if (experimentLater) selectedAmount else -selectedAmount,
                         )
                     }) {
                         Text(stringResource(R.string.insights_experiment_start), color = MoonCream)
@@ -707,6 +724,22 @@ private fun RegularityCard(report: InsightsReport) {
     }
 }
 
+/**
+ * A repeat replays the archived direction and amount, so it only fits while
+ * the step still has room for it inside the ritual editor's bounds. A kept
+ * later experiment, for example, leaves the step where repeating it would
+ * cross lights-out — the row hides the action instead of dead-ending.
+ */
+private fun repeatFits(
+    record: ExperimentArchive,
+    settings: io.github.watsonagenda.moonbell.data.MoonbellSettings,
+): Boolean {
+    val spec = WindDownProtocol.steps.firstOrNull { it.key == record.stepKey } ?: return false
+    if (record.stepKey in settings.disabledStepKeys) return false
+    val base = settings.stepOffsets[record.stepKey] ?: spec.offsetMinutes
+    return (base + record.deltaMinutes) in -720..-5
+}
+
 @Composable
 private fun ExperimentCard(
     report: InsightsReport,
@@ -769,7 +802,7 @@ private fun ExperimentCard(
                         .forEach { record ->
                             ExperimentHistoryRow(
                                 record = record,
-                                onRepeat = if (record.stepKey !in settings.disabledStepKeys) {
+                                onRepeat = if (repeatFits(record, settings)) {
                                     { onRepeat(record) }
                                 } else {
                                     null
@@ -819,16 +852,20 @@ private fun ExperimentOption(spec: RitualStepSpec, onClick: () -> Unit) {
 
 private val DELTA_AMOUNTS = listOf(15, 30, 45, 60)
 
+/** Amounts that still fit inside a step's remaining room, in minutes. */
+private fun deltaOptions(room: Int): List<Int> = DELTA_AMOUNTS.filter { it <= room }
+
 @Composable
 private fun DirectionSelector(
     later: Boolean,
+    earlierAvailable: Boolean,
     laterAvailable: Boolean,
     onSelect: (Boolean) -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(false, true).forEach { isLater ->
             val selected = later == isLater
-            val enabled = !isLater || laterAvailable
+            val enabled = if (isLater) laterAvailable else earlierAvailable
             Box(
                 modifier = Modifier
                     .weight(1f)

@@ -2,6 +2,7 @@ package io.github.watsonagenda.moonbell.ui
 
 import android.Manifest
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -209,7 +210,14 @@ fun MoonbellRoot(
                     onBack = { showInsights = false },
                     onStartExperiment = { key, delta ->
                         scope.launch {
-                            repo.startExperiment(key, delta, ui.now.toLocalDate())
+                            val started = repo.startExperiment(key, delta, ui.nightOf)
+                            if (started == null) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.insights_experiment_failed,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
                         }
                     },
                     onStopExperiment = {
@@ -220,7 +228,14 @@ fun MoonbellRoot(
                     },
                     onRepeatExperiment = { record ->
                         scope.launch {
-                            repo.repeatExperiment(record, ui.now.toLocalDate())
+                            val started = repo.repeatExperiment(record, ui.nightOf)
+                            if (started == null) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.insights_experiment_failed,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
                         }
                     },
                     onClearHistory = {

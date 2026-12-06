@@ -4,10 +4,11 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 /**
- * One single-variable experiment: move one ritual step earlier for seven
- * nights, then compare confirmation delays with the seven nights before it.
- * The step's previous override is kept so ending the experiment can restore
- * exactly what the user had chosen.
+ * One single-variable experiment: move one ritual step earlier or later for
+ * seven nights, then compare confirmation delays with the seven nights before
+ * it. The sign of [deltaMinutes] is the direction — negative means earlier,
+ * positive later. The step's previous override is kept so ending the
+ * experiment can restore exactly what the user had chosen.
  */
 data class RitualExperiment(
     val stepKey: String,
