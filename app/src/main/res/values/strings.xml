@@ -373,6 +373,7 @@
     <string name="insights_history_result">Before: %1$s · during: %2$s</string>
     <string name="insights_history_no_result">Not enough confirmed nights to compare</string>
     <string name="insights_history_kept">Kept this change</string>
+    <string name="insights_history_repeat">Try this again</string>
     <string name="insights_export">Export CSV</string>
     <string name="insights_export_done">CSV saved</string>
     <string name="insights_export_failed">Could not save the CSV</string>

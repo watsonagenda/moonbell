@@ -138,8 +138,8 @@ next step, and one large confirm button; once confirmed it reads "已确认上�
 The user preferred one repository and one releases page, so the native edition lives in
 `harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
 
-**Status:** 0.4.4 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
-published as an **unsigned** HAP in the `harmony-v0.4.4-alpha1` preview release. Debug HAP
+**Status:** 0.4.5 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
+published as an **unsigned** HAP in the `harmony-v0.4.5-alpha1` preview release. Debug HAP
 signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
 AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buildable artifact and signing/device testing wait.
 
@@ -301,6 +301,24 @@ is still open.
   left while the night is in progress, mirroring Android’s wake glance.
 - Both APKs are version 2.5.0 / versionCode 15.
 
+## v2.6 — Repeatable experiments & HarmonyOS bedside streak ✅ (released 2026-12-06)
+
+**What it is:** the experiment loop can now run again without re-picking anything.
+
+- **Try this again:** every saved experiment in the insights history gains a one-tap
+  “Try this again” row action. `SettingsRepository.repeatExperiment` delegates to the
+  same `startExperiment` guards, so the step and advance are reused from the record,
+  the run starts today, and it is refused while another experiment is running or the
+  step has been switched off (the button is hidden in both cases).
+- **HarmonyOS 0.4.5:** the bedside overlay shows the current streak — “12 晚连续” /
+  “12-night streak” before confirming, and the good-night line carries it after
+  (“晚安 · 已连续 12 晚”), matching Android’s bedside behavior. It also gains Android’s
+  acknowledgement window: the in-bed button only appears from 15 minutes before
+  lights-out, and any confirmation more than three hours before bedtime is rejected,
+  so a daytime tap cannot count a future night or push tonight’s lights-out reminder
+  to tomorrow.
+- Both APKs are version 2.6.0 / versionCode 16.
+
 ## v2.x — Next
 
 More local experiments and ambient refinements. Still no cloud.
@@ -320,5 +338,6 @@ More local experiments and ambient refinements. Still no cloud.
 `v2.2` = immersive bedside and experiment history; `v2.3` = social-jetlag insight and the
 HarmonyOS night-window fix; `v2.4` = bedtime consistency, a bedside wake glance and the
 HarmonyOS bedside battery; `v2.5` = kept experiment changes, the period trend and the
-HarmonyOS bedside wake time. We do
+HarmonyOS bedside wake time; `v2.6` = repeatable experiments and the HarmonyOS bedside
+streak. We do
 not plan a "V3" until v2 has shipped and earned it.

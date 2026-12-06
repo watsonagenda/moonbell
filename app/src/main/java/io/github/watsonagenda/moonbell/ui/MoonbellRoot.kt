@@ -210,6 +210,11 @@ fun MoonbellRoot(
                     onKeepExperiment = {
                         scope.launch { repo.keepExperimentOffset(ui.now) }
                     },
+                    onRepeatExperiment = { record ->
+                        scope.launch {
+                            repo.repeatExperiment(record, ui.now.toLocalDate())
+                        }
+                    },
                     onClearHistory = {
                         scope.launch { repo.clearExperimentHistory() }
                     },

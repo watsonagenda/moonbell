@@ -364,6 +364,13 @@ class SettingsRepository(private val context: Context) {
     }
 
     /**
+     * Starts a fresh run of an archived experiment's setup (same step, same
+     * advance) beginning today; [startExperiment]'s guards still apply.
+     */
+    suspend fun repeatExperiment(archive: ExperimentArchive, today: LocalDate): RitualExperiment? =
+        startExperiment(archive.stepKey, archive.deltaMinutes, today)
+
+    /**
      * Ends the experiment and puts the step back where it was. The result is
      * frozen into the experiment history so the user can revisit it later.
      */

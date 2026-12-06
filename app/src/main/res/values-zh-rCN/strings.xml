@@ -372,6 +372,7 @@
     <string name="insights_history_result">基线 %1$s · 实验 %2$s</string>
     <string name="insights_history_no_result">有效确认夜数不足，无法对比</string>
     <string name="insights_history_kept">已沿用此调整</string>
+    <string name="insights_history_repeat">再试一次</string>
     <string name="insights_export">导出 CSV</string>
     <string name="insights_export_done">CSV 已保存</string>
     <string name="insights_export_failed">无法保存 CSV</string>

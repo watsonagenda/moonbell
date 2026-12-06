@@ -92,6 +92,7 @@ fun InsightsScreen(
     onStartExperiment: (String, Int) -> Unit,
     onStopExperiment: () -> Unit,
     onKeepExperiment: () -> Unit,
+    onRepeatExperiment: (ExperimentArchive) -> Unit,
     onClearHistory: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -194,6 +195,7 @@ fun InsightsScreen(
                 },
                 onStop = onStopExperiment,
                 onKeep = onKeepExperiment,
+                onRepeat = onRepeatExperiment,
                 onClearHistory = onClearHistory,
             )
         }
@@ -666,6 +668,7 @@ private fun ExperimentCard(
     onChoose: (String) -> Unit,
     onStop: () -> Unit,
     onKeep: () -> Unit,
+    onRepeat: (ExperimentArchive) -> Unit,
     onClearHistory: () -> Unit,
 ) {
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
@@ -718,7 +721,14 @@ private fun ExperimentCard(
                     report.experimentHistory
                         .sortedByDescending { it.startEpochDay }
                         .forEach { record ->
-                            ExperimentHistoryRow(record)
+                            ExperimentHistoryRow(
+                                record = record,
+                                onRepeat = if (record.stepKey !in settings.disabledStepKeys) {
+                                    { onRepeat(record) }
+                                } else {
+                                    null
+                                },
+                            )
                         }
                 }
             } else {
@@ -897,7 +907,7 @@ private fun ExperimentResult(
 }
 
 @Composable
-private fun ExperimentHistoryRow(record: ExperimentArchive) {
+private fun ExperimentHistoryRow(record: ExperimentArchive, onRepeat: (() -> Unit)?) {
     val spec = WindDownProtocol.steps.firstOrNull { it.key == record.stepKey } ?: return
     val baseline = record.baselineAverageDelay
     val during = record.experimentAverageDelay
@@ -969,6 +979,18 @@ private fun ExperimentHistoryRow(record: ExperimentArchive) {
                 style = MaterialTheme.typography.labelSmall,
                 color = Success,
             )
+        }
+        if (onRepeat != null) {
+            TextButton(
+                onClick = onRepeat,
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.insights_history_repeat),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = AuroraTeal,
+                )
+            }
         }
     }
 }

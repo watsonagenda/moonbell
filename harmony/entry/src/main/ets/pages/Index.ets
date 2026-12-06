@@ -47,6 +47,7 @@ struct Index {
   @State diagnosticsEnabled: boolean = false;
   @State streak: number = 0;
   @State ackedToday: boolean = false;
+  @State nearBedtime: boolean = false;
   @State dateLabel: string = '';
   @State bedtimeText: string = '21:30';
   @State countdownText: string = '';
@@ -219,6 +220,9 @@ struct Index {
     this.rows = list;
     this.ritualRows = ritual;
     this.ackedToday = s.ackedDate === dateKey(bedtime);
+    // Match Android: the in-bed button only appears near or past lights-out,
+    // so a daytime tap cannot confirm a night that has not happened.
+    this.nearBedtime = now.getTime() >= bedtime.getTime() - 15 * 60000;
     this.streak = s.streak;
     let total = 0;
     let done = 0;
@@ -285,6 +289,13 @@ struct Index {
     const now = new Date();
     const bedtime = bedtimeForDisplay(now, s);
     const night = dateKey(bedtime);
+    // Match Android's acknowledge window: reject taps more than three hours
+    // before lights-out so a stray daytime tap cannot count a future night or
+    // push tonight's lights-out reminder to tomorrow.
+    if (now.getTime() < bedtime.getTime() - 3 * 3600 * 1000) {
+      Diagnostics.log(context, 'Ack', 'rejected early tap before the bedtime window');
+      return;
+    }
     if (s.ackedDate !== night) {
       const previousNight = new Date(bedtime.getTime());
       previousNight.setDate(previousNight.getDate() - 1);
@@ -555,7 +566,7 @@ struct Index {
         this.TimelineRow(row)
       }, (row: StepRow) => row.key)
 
-      if (!this.ackedToday) {
+      if (!this.ackedToday && this.nearBedtime) {
         Button(tr('我上床了', 'I’m in bed'))
           .width('100%')
           .height(52)
@@ -944,7 +955,11 @@ struct Index {
         if (this.ambientBattery.length > 0) {
           Text(this.ambientBattery).fontSize(11).fontColor('#6E6A93')
         }
-        Text(this.ackedToday ? tr('晚安', 'Good night') : this.countdownText)
+        Text(this.ackedToday
+          ? (this.streak > 0
+            ? tr(`晚安 · 已连续 ${this.streak} 晚`, `Good night · ${this.streak}-night streak`)
+            : tr('晚安', 'Good night'))
+          : this.countdownText)
           .fontSize(16)
           .fontColor('#F7E8C2')
           .margin({ top: 12 })
@@ -960,11 +975,16 @@ struct Index {
             .fontSize(12)
             .fontColor('#6E6A93')
         }
+        if (!this.ackedToday && this.streak > 0) {
+          Text(tr(`${this.streak} 晚连续`, `${this.streak}-night streak`))
+            .fontSize(11)
+            .fontColor('#6E6A93')
+        }
       }
       .layoutWeight(1)
       .justifyContent(FlexAlign.Center)
 
-      if (!this.ackedToday) {
+      if (!this.ackedToday && this.nearBedtime) {
         Button(tr('我上床了', 'I’m in bed'))
           .width('86%')
           .height(50)

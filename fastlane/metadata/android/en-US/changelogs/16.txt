@@ -1,0 +1,1 @@
+v2.6.0: experiment history now lets you run a past experiment again with one tap — same step, same amount, starting today. HarmonyOS 0.4.5 alpha brings the streak to the bedside screen ("12-night streak" before you confirm, "Good night · 12-night streak" after).
