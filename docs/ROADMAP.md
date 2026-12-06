@@ -355,6 +355,27 @@ and the watch surfaces finally speak the watch's language.
   before the experiment existed.
 - Both APKs are version 2.8.0 / versionCode 18.
 
+## v2.9 — Proactive pulls ✅ (released 2026-12-07)
+
+**What it is:** the app now reaches into the evening, not just the bedroom.
+
+- **Open from the check-in:** the evening usage notification carries an “Open
+  Moonbell” action (and tapping the body opens the app), so a nudge can become a
+  wind-down in one press instead of a swipe-away.
+- **Full-screen pull-back:** once a watched app has taken 45 minutes today, the
+  next evening check-in escalates to a full-screen page through the existing
+  full-screen-intent path — no new permission; devices without full-screen-intent
+  access fall back to the heads-up notification. It offers one-tap “Open
+  Moonbell”, “15 more minutes” (snoozes the nudges), and a jump to the system
+  display settings for eye comfort. It runs at most once per night, and a switch
+  in usage settings turns it off. `PullBackGate` keeps the gating pure and
+  unit-tested.
+- Both APKs are version 2.9.0 / versionCode 19.
+
+**What it deliberately is not:** no accessibility-based app blocking, no
+background activity launch, no overlay permission. The pull-back is a choice the
+user can see and switch off, not a hijack.
+
 ## v2.x — Next
 
 More local experiments and ambient refinements. Still no cloud.
@@ -376,5 +397,6 @@ HarmonyOS night-window fix; `v2.4` = bedtime consistency, a bedside wake glance 
 HarmonyOS bedside battery; `v2.5` = kept experiment changes, the period trend and the
 HarmonyOS bedside wake time; `v2.6` = repeatable experiments and the HarmonyOS bedside
 streak; `v2.7` = experiment status on Tonight and localized watch wording; `v2.8` =
-experiments that can move a ritual step either earlier or later. We do
+experiments that can move a ritual step either earlier or later; `v2.9` = proactive
+pulls into the evening. We do
 not plan a "V3" until v2 has shipped and earned it.

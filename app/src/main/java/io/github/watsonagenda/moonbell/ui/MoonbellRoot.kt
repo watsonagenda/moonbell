@@ -262,6 +262,7 @@ fun MoonbellRoot(
                     onEnabledChange = { scope.launch { repo.setUsageNudgesEnabled(it) } },
                     onStartChange = { scope.launch { repo.setUsageStart(it) } },
                     onIntervalChange = { scope.launch { repo.setUsageIntervalMinutes(it) } },
+                    onPullBackChange = { scope.launch { repo.setUsagePullBackEnabled(it) } },
                     onToggleWatched = { pkg, watched ->
                         scope.launch { repo.setWatchedPackage(pkg, watched) }
                     },

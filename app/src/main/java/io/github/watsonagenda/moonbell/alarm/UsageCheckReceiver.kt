@@ -31,6 +31,7 @@ class UsageCheckReceiver : BroadcastReceiver() {
                 val inWindow = UsageSchedule.isInWindow(now, settings.bedtime, settings.usageStart)
                 var foreground: String? = null
                 var nudged = false
+                var pullBack = false
                 if (shouldNudge(context, settings, now)) {
                     foreground = UsageMonitor.foregroundPackage(
                         context,
@@ -47,20 +48,30 @@ class UsageCheckReceiver : BroadcastReceiver() {
                             .weekStart(now.toLocalDate())
                         val borrowAvailable = io.github.watsonagenda.moonbell.domain.UsageLedger
                             .canBorrow(settings, nightOf, weekStart)
+                        pullBack = io.github.watsonagenda.moonbell.domain.PullBackGate.due(
+                            usageMs,
+                            settings.pullBackShownNightEpochDay,
+                            nightOf,
+                            settings.usagePullBackEnabled,
+                        )
                         MoonbellNotifications.showUsageNudge(
                             context,
                             settings,
                             UsageMonitor.appLabel(context, foreground),
                             usageText,
                             borrowAvailable,
+                            pullBack = pullBack,
                         )
+                        if (pullBack) {
+                            app.container.settingsRepository.markPullBackShown(nightOf)
+                        }
                         nudged = true
                     }
                 }
                 Diagnostics.log(
                     context,
                     "Usage",
-                    "check inWindow=$inWindow fg=$foreground nudged=$nudged " +
+                    "check inWindow=$inWindow fg=$foreground nudged=$nudged pullBack=$pullBack " +
                         "snoozeUntil=${settings.usageSnoozeUntilEpochMs}",
                 )
                 app.container.reminderScheduler.scheduleNextUsageCheck(settings)

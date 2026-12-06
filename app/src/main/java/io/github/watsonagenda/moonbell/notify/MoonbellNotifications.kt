@@ -17,6 +17,7 @@ import androidx.core.graphics.drawable.IconCompat
 import io.github.watsonagenda.moonbell.BedtimeActivity
 import io.github.watsonagenda.moonbell.BorrowActivity
 import io.github.watsonagenda.moonbell.MainActivity
+import io.github.watsonagenda.moonbell.PullBackActivity
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.Diagnostics
@@ -315,16 +316,31 @@ object MoonbellNotifications {
         appLabel: String,
         usageTodayText: String,
         borrowAvailable: Boolean,
+        pullBack: Boolean = false,
     ) {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)
         val body = strings.getString(R.string.usage_nudge_text, appLabel, usageTodayText)
+        val openIntent = PendingIntent.getActivity(
+            context,
+            760_000,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         val builder = base(context, CHANNEL_USAGE)
             .setContentTitle(strings.getString(R.string.usage_nudge_title))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
+            .setContentIntent(openIntent)
+        builder.addAction(
+            NotificationCompat.Action(
+                0,
+                strings.getString(R.string.usage_action_open),
+                openIntent,
+            ),
+        )
         if (borrowAvailable) {
             val borrowIntent = if (settings.hardFrictionEnabled) {
                 PendingIntent.getActivity(
@@ -375,6 +391,20 @@ object MoonbellNotifications {
                 usageReplyIntent(context, "stop", 4, appLabel),
             ),
         )
+        if (pullBack && canUseFullScreen(context)) {
+            val pullBackIntent = Intent(context, PullBackActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra(PullBackActivity.EXTRA_APP_LABEL, appLabel)
+                putExtra(PullBackActivity.EXTRA_USAGE_TEXT, usageTodayText)
+            }
+            val pullBackPending = PendingIntent.getActivity(
+                context,
+                760_100,
+                pullBackIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.setFullScreenIntent(pullBackPending, true)
+        }
         notifyCompat(context, ID_USAGE, builder.build())
     }
 

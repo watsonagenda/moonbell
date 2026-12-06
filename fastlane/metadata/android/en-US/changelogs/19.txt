@@ -1,0 +1,1 @@
+v2.9.0: proactive pulls. The evening check-in gains an "Open Moonbell" action, and after 45 minutes in a watched app a full-screen pull-back appears — open Moonbell, take 15 more minutes, or jump to the display settings for eye comfort. The pull-back can be switched off in usage settings.

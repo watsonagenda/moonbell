@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.ui.MoonbellRoot
 import io.github.watsonagenda.moonbell.ui.screens.BedtimePreviewScreen
+import io.github.watsonagenda.moonbell.ui.screens.PullBackScreen
 import io.github.watsonagenda.moonbell.ui.theme.MoonbellTheme
 
 class MainActivity : ComponentActivity() {
@@ -52,7 +53,15 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MoonbellTheme {
-                if (debugScreen == "bedtime") {
+                if (debugScreen == "pullback") {
+                    PullBackScreen(
+                        appLabel = intent.getStringExtra("pullback_app").orEmpty(),
+                        usageText = intent.getStringExtra("pullback_usage").orEmpty(),
+                        onOpenMoonbell = {},
+                        onSnooze = {},
+                        onDisplaySettings = {},
+                    )
+                } else if (debugScreen == "bedtime") {
                     BedtimePreviewScreen()
                 } else {
                     MoonbellRoot(

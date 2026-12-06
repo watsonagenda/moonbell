@@ -84,6 +84,7 @@ fun UsageScreen(
     onEnabledChange: (Boolean) -> Unit,
     onStartChange: (LocalTime) -> Unit,
     onIntervalChange: (Int) -> Unit,
+    onPullBackChange: (Boolean) -> Unit,
     onToggleWatched: (String, Boolean) -> Unit,
     onNightlyAllowanceChange: (Int) -> Unit,
     onWeeklyAllowanceChange: (Int) -> Unit,
@@ -210,6 +211,21 @@ fun UsageScreen(
                             settings.usageIntervalMinutes,
                         ),
                         onClick = { showIntervalDialog = true },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.usage_pull_back_title),
+                        subtitle = stringResource(R.string.usage_pull_back_desc),
+                        trailing = {
+                            Switch(
+                                checked = settings.usagePullBackEnabled,
+                                onCheckedChange = onPullBackChange,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                    checkedThumbColor = MoonCream,
+                                ),
+                            )
+                        },
                     )
                 }
             }
