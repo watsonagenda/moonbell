@@ -87,6 +87,7 @@ fun MoonbellRoot(
     initialAmbient: Boolean = false,
     seedInsights: Boolean = false,
     seedExperiment: Boolean = false,
+    seedActiveExperiment: Boolean = false,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MoonbellApp
@@ -104,12 +105,15 @@ fun MoonbellRoot(
         }
     }
 
-    LaunchedEffect(seedInsights, seedExperiment) {
+    LaunchedEffect(seedInsights, seedExperiment, seedActiveExperiment) {
         if (seedInsights) {
             repo.seedDemoInsights(ZonedDateTime.now())
         }
         if (seedExperiment) {
             repo.seedFinishedExperiment(ZonedDateTime.now())
+        }
+        if (seedActiveExperiment) {
+            repo.seedActiveExperiment(ZonedDateTime.now())
         }
     }
 
@@ -246,6 +250,7 @@ fun MoonbellRoot(
                             ui = ui,
                             onAck = onAck,
                             onOpenAmbient = { showAmbient = true },
+                            onOpenInsights = { showInsights = true },
                             audioPlaying = audioPlaying,
                             onToggleAudio = {
                                 if (audioPlaying) {

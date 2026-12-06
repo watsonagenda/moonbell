@@ -1,6 +1,7 @@
 package io.github.watsonagenda.moonbell.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.domain.PlannedStep
+import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.components.CrescentMoon
@@ -45,18 +48,22 @@ import io.github.watsonagenda.moonbell.ui.components.IconCircle
 import io.github.watsonagenda.moonbell.ui.components.MoonOrbit
 import io.github.watsonagenda.moonbell.ui.components.RitualStepRow
 import io.github.watsonagenda.moonbell.ui.components.SectionLabel
+import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
 import io.github.watsonagenda.moonbell.ui.theme.Danger
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
 import io.github.watsonagenda.moonbell.ui.theme.Success
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
+import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 
 @Composable
 fun TonightScreen(
     ui: MainUiState,
     onAck: () -> Unit,
     onOpenAmbient: () -> Unit,
+    onOpenInsights: () -> Unit,
     audioPlaying: Boolean = false,
     onToggleAudio: () -> Unit = {},
     hazeState: HazeState? = null,
@@ -74,6 +81,7 @@ fun TonightScreen(
         Spacer(Modifier.height(0.dp))
         HeaderRow(ui)
         HeroCard(ui, if (heroHaze) hazeState else null)
+        ExperimentLine(ui, onOpenInsights)
         ui.nextStep?.let { NextUpCard(ui, it) }
         if (ui.settings.windDownAudioEnabled && !ui.acked) {
             RainCard(audioPlaying, onToggleAudio)
@@ -189,6 +197,54 @@ private fun HeroCard(ui: MainUiState, hazeState: HazeState?) {
                 color = TextTertiary,
             )
         }
+    }
+}
+
+/**
+ * A compact line under the hero card: the running 7-day experiment (which
+ * night the user is on) or, once it is over, a prompt to review the result.
+ * Tapping opens the insights page.
+ */
+@Composable
+private fun ExperimentLine(ui: MainUiState, onOpenInsights: () -> Unit) {
+    val experiment = ui.settings.experiment ?: return
+    val spec = WindDownProtocol.steps.firstOrNull { it.key == experiment.stepKey } ?: return
+    val today = ui.now.toLocalDate()
+    val finished = today.isAfter(experiment.end)
+    if (!finished && !experiment.isActive(today)) return
+    val text = if (finished) {
+        stringResource(R.string.home_experiment_done)
+    } else {
+        stringResource(
+            R.string.home_experiment_running,
+            stringResource(spec.titleRes),
+            abs(experiment.deltaMinutes),
+            ChronoUnit.DAYS.between(experiment.start, today).toInt() + 1,
+        )
+    }
+    val tint = if (finished) Success else AuroraTeal
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = 0.05f))
+            .clickable(onClick = onOpenInsights)
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            Icons.Outlined.Science,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(15.dp),
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = tint,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

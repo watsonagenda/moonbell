@@ -319,6 +319,21 @@ is still open.
   to tomorrow.
 - Both APKs are version 2.6.0 / versionCode 16.
 
+## v2.7 — Experiment visibility & watch wording ✅ (released 2026-12-06)
+
+**What it is:** the running experiment surfaces on the screen the user looks at every night,
+and the watch surfaces finally speak the watch's language.
+
+- **Experiment line on Tonight:** between the hero card and the next-step card, a slim line
+  shows the active experiment — “实验中 · 手机去客厅充电 提前 30 分钟 · 第 4/7 晚” —
+  or, after it ends, “7 天实验已结束 · 查看结果”. Tapping opens insights directly.
+  Hidden when no experiment exists, before it starts, or when the step was removed.
+- **Watch tile & complication wording:** the tile service and the complication data source
+  no longer hardcode Chinese — every label, the acked states, the “open sync” hint, the
+  duration format (“3时5分” / “3h 5m”) and the preview step now come from `values` /
+  `values-en`, following the watch's language.
+- Both APKs are version 2.7.0 / versionCode 17.
+
 ## v2.x — Next
 
 More local experiments and ambient refinements. Still no cloud.
@@ -339,5 +354,5 @@ More local experiments and ambient refinements. Still no cloud.
 HarmonyOS night-window fix; `v2.4` = bedtime consistency, a bedside wake glance and the
 HarmonyOS bedside battery; `v2.5` = kept experiment changes, the period trend and the
 HarmonyOS bedside wake time; `v2.6` = repeatable experiments and the HarmonyOS bedside
-streak. We do
+streak; `v2.7` = experiment status on Tonight and localized watch wording. We do
 not plan a "V3" until v2 has shipped and earned it.

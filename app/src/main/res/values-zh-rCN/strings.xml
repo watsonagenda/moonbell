@@ -25,6 +25,8 @@
     <string name="home_tonight_ritual">今晚的仪式</string>
     <string name="home_streak">已连续 %1$d 晚</string>
     <string name="home_streak_none">从今晚开始你的连续记录</string>
+    <string name="home_experiment_running">实验中 · %1$s 提前 %2$d 分钟 · 第 %3$d/7 晚</string>
+    <string name="home_experiment_done">7 天实验已结束 · 查看结果</string>
     <string name="home_im_in_bed">我上床了</string>
     <string name="home_past_lights_out">已过熄灯时间 — 上床了吗？</string>
     <string name="home_sleep_window">睡眠窗口 %1$s</string>

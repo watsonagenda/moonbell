@@ -25,6 +25,8 @@
     <string name="home_tonight_ritual">Tonight’s ritual</string>
     <string name="home_streak">%1$d-night streak</string>
     <string name="home_streak_none">Start your streak tonight</string>
+    <string name="home_experiment_running">Experiment · %1$s %2$d min earlier · night %3$d/7</string>
+    <string name="home_experiment_done">Experiment finished · see the result</string>
     <string name="home_im_in_bed">I’m in bed</string>
     <string name="home_past_lights_out">Past lights-out — are you in bed?</string>
     <string name="home_sleep_window">Sleep window %1$s</string>

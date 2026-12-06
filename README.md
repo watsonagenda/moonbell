@@ -67,6 +67,7 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Bedtime consistency & a wake glance (v2.4)** — insights now measure bedtime consistency: how much your confirmation offset shifts between adjacent nights (gaps are skipped, not imputed), with a steady/drift/swing band. While the night is in progress, the bedside screen also shows your wake time and the time left. HarmonyOS 0.4.3 adds battery level and charging state to its bedside screen.
 - **Experiment follow-through & period trend (v2.5)** — a finished 7-day experiment can be kept with one tap (“Keep this change”): the step stays at the tested time and the experiment history marks it as kept. The insights summary now compares your average confirmation with the previous equal-length period, so you can see whether the last week or month got earlier or later. HarmonyOS 0.4.4 shows the wake time and the time left on its bedside screen.
 - **Repeat an experiment & HarmonyOS bedside streak (v2.6)** — saved experiments in the insights history gain a one-tap “Try this again”: the same step and the same advance, starting today (hidden while another experiment runs or the step is switched off). HarmonyOS 0.4.5 adds the current streak to its bedside screen.
+- **Experiment on the Tonight page & watch wording (v2.7)** — while a 7-day experiment runs, the Tonight screen shows which night you are on and which step moved; once it is over it offers a prompt to see the result. Tapping the line opens insights. The watch tile and complication wording now comes from string resources, so watches set to English see English text.
 - **Strict mode** — a full-screen, lock-screen-penetrating bedtime screen. One deliberate press-and-hold of the moon confirms you're in bed; nothing else stops the chain.
 - **Exact, self-healing scheduling** — `AlarmManager` alarm-clock alarms rescheduled on boot, timezone changes and app updates. No foreground service, no battery drain.
 - **Survives Do Not Disturb** — the bedtime channel uses the alarm audio stream, so it sounds when the system's "allow alarms" switch is on.
@@ -96,13 +97,13 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 ## Install
 
-1. Grab the latest phone APK (`moonbell-v2.6.0.apk`) from [Releases](../../releases).
+1. Grab the latest phone APK (`moonbell-v2.7.0.apk`) from [Releases](../../releases).
 2. Allow installing apps from this source when Android asks.
 3. Open Moonbell, pick your bedtime and wake time, and grant notifications + exact alarms.
 
-**Wear OS watch (optional):** install `moonbell-wear-v2.6.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile or the Moonbell countdown complication from the Wear OS pickers. No extra download.
+**Wear OS watch (optional):** install `moonbell-wear-v2.7.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile or the Moonbell countdown complication from the Wear OS pickers. No extra download.
 
-F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.6.0); later releases update in place. F-Droid will re-sign its own builds.
+F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.7.0); later releases update in place. F-Droid will re-sign its own builds.
 
 **HarmonyOS:** the Android APK runs on HarmonyOS 4.x and earlier. HarmonyOS 5/6/7 ("NEXT") cannot install APKs, so this repository also contains a native ArkTS/ArkUI edition in [`harmony/`](harmony/README.md). It is an experimental 0.4.5 alpha (reminder-only): GitHub Actions compiles it, and the [HarmonyOS preview release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.4.5-alpha1) carries an **unsigned** HAP for developers/testers. The 0.4.5 alpha keeps the immersive bedside mode, ritual progress bar and service card, matches Android’s after-midnight night window so countdown, progress and confirmation stay on last night until eight hours after lights-out, and shows battery level, charging state, wake time, the time left and the current streak on the bedside screen. Huawei signing and device testing are deferred until a HarmonyOS device is available; AppGallery is optional and not a current goal.
 
@@ -160,6 +161,7 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v2.4 ✅ | Consistency | Bedtime-consistency insight, bedside wake glance, HarmonyOS bedside battery |
 | v2.5 ✅ | Follow-through | Keep a finished experiment’s change, period-over-period trend, HarmonyOS bedside wake time |
 | v2.6 ✅ | Repeat | Try a saved experiment again from history, HarmonyOS bedside streak |
+| v2.7 ✅ | Visibility | Experiment status on the Tonight page, watch tile/complication wording localized |
 | v2.x | Next | More local experiments and ambient refinements, still with no cloud |
 
 ## Build from source

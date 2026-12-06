@@ -1,0 +1,1 @@
+v2.7.0: the Tonight screen now shows your 7-day experiment — which night you are on while it runs, and a prompt to see the result once it finishes; tapping the line opens insights. The watch tile and complication wording now follow the watch language (English included).

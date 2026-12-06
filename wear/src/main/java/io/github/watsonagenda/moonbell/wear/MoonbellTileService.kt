@@ -24,13 +24,15 @@ import kotlin.time.Duration.Companion.seconds
 
 class MoonbellTileService : Material3TileService() {
     override suspend fun MaterialScope.tileResponse(requestParams: TileRequest): Tile {
-        val state = WearStateStore.load(this@MoonbellTileService)
+        val context = this@MoonbellTileService
+        val state = WearStateStore.load(context)
         val bedtime = state.bedtime.ifBlank { "--:--" }
         val next = when {
-            state.acked && state.streak > 0 -> "已确认上床 · ${state.streak} 晚连续"
-            state.acked -> "已确认上床 · 晚安"
+            state.acked && state.streak > 0 ->
+                context.getString(R.string.tile_acked_streak, state.streak)
+            state.acked -> context.getString(R.string.tile_acked)
             state.nextTitle.isNotBlank() -> state.nextTitle
-            else -> "打开手机晚钟同步"
+            else -> context.getString(R.string.tile_open_sync)
         }
         val openApp = clickable(
             ActionBuilders.LaunchAction.Builder()
@@ -44,7 +46,7 @@ class MoonbellTileService : Material3TileService() {
         )
         val layout = primaryLayout(
             titleSlot = {
-                text("晚钟".layoutString, typography = LABEL_MEDIUM)
+                text(context.getString(R.string.tile_title).layoutString, typography = LABEL_MEDIUM)
             },
             onClick = openApp,
             mainSlot = {

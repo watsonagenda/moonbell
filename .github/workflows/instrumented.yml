@@ -106,6 +106,16 @@ jobs:
             adb shell input swipe 540 1900 540 700 300
             sleep 2
             adb exec-out screencap -p > screenshots/03d3-insights-experiment-zh.png
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen tonight --ez seed_active_experiment true
+            sleep 10
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
+            sleep 1
+            adb exec-out screencap -p > screenshots/01b-tonight-experiment-zh.png
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen tonight --ez seed_experiment true
+            sleep 10
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
+            sleep 1
+            adb exec-out screencap -p > screenshots/01c-tonight-experiment-done-zh.png
             adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen ambient
             sleep 8
             # First immersive entry shows Android's "Viewing full screen" education

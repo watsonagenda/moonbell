@@ -4,4 +4,19 @@
     <string name="tile_label">Moonbell · tonight</string>
     <string name="tile_description">Bedtime, next ritual step and confirmation</string>
     <string name="complication_label">Moonbell bedtime countdown</string>
+    <string name="tile_title">Moonbell</string>
+    <string name="tile_acked_streak">Up · %1$d-night streak</string>
+    <string name="tile_acked">Up · good night</string>
+    <string name="tile_open_sync">Open Moonbell on your phone</string>
+    <string name="complication_label_acked">Up</string>
+    <string name="complication_label_app">Moonbell</string>
+    <string name="complication_label_passed">Past</string>
+    <string name="complication_label_countdown">To lights-out</string>
+    <string name="complication_value_goodnight">Good night</string>
+    <string name="complication_value_sync">Open app</string>
+    <string name="complication_value_over">%1$s past</string>
+    <string name="complication_duration_hm">%1$dh %2$dm</string>
+    <string name="complication_duration_h">%1$dh</string>
+    <string name="complication_duration_m">%1$dm</string>
+    <string name="complication_preview_next">Take a warm shower</string>
 </resources>

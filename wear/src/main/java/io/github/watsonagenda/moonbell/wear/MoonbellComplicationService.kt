@@ -73,17 +73,21 @@ class MoonbellComplicationService : SuspendingComplicationDataSourceService() {
     }
 
     private fun labelFor(state: WearState, now: Long): String = when {
-        state.acked -> "已上床"
-        !state.hasData || state.bedtimeEpochMs <= 0L -> "晚钟"
-        state.bedtimeEpochMs <= now -> "已过"
-        else -> "距熄灯"
+        state.acked -> getString(R.string.complication_label_acked)
+        !state.hasData || state.bedtimeEpochMs <= 0L -> getString(R.string.complication_label_app)
+        state.bedtimeEpochMs <= now -> getString(R.string.complication_label_passed)
+        else -> getString(R.string.complication_label_countdown)
     }
 
     private fun valueFor(state: WearState, now: Long): String {
-        if (state.acked) return "晚安"
-        if (!state.hasData || state.bedtimeEpochMs <= 0L) return "打开同步"
+        if (state.acked) return getString(R.string.complication_value_goodnight)
+        if (!state.hasData || state.bedtimeEpochMs <= 0L) return getString(R.string.complication_value_sync)
         val minutes = ((state.bedtimeEpochMs - now) / 60_000L).toInt()
-        return if (minutes >= 0) shortDuration(minutes) else "过${shortDuration(-minutes)}"
+        return if (minutes >= 0) {
+            shortDuration(minutes)
+        } else {
+            getString(R.string.complication_value_over, shortDuration(-minutes))
+        }
     }
 
     /** Complications get very little room: 3 h 5 m -> "3时5分". */
@@ -91,9 +95,9 @@ class MoonbellComplicationService : SuspendingComplicationDataSourceService() {
         val hours = minutes / 60
         val rest = minutes % 60
         return when {
-            hours > 0 && rest > 0 -> "${hours}时${rest}分"
-            hours > 0 -> "${hours}时"
-            else -> "${rest}分"
+            hours > 0 && rest > 0 -> getString(R.string.complication_duration_hm, hours, rest)
+            hours > 0 -> getString(R.string.complication_duration_h, hours)
+            else -> getString(R.string.complication_duration_m, rest)
         }
     }
 
@@ -112,7 +116,7 @@ class MoonbellComplicationService : SuspendingComplicationDataSourceService() {
         return WearState(
             bedtime = "21:30",
             bedtimeEpochMs = now + 135 * 60_000L,
-            nextTitle = "泡个热水澡",
+            nextTitle = getString(R.string.complication_preview_next),
             nextTime = "20:15",
             windDownStartEpochMs = now - 45 * 60_000L,
             updatedAt = now,

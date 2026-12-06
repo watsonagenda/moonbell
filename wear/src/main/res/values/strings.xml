@@ -4,4 +4,19 @@
     <string name="tile_label">晚钟 · 今晚</string>
     <string name="tile_description">熄灯时间、下一项仪式与确认状态</string>
     <string name="complication_label">晚钟 · 睡前倒计时</string>
+    <string name="tile_title">晚钟</string>
+    <string name="tile_acked_streak">已确认上床 · %1$d 晚连续</string>
+    <string name="tile_acked">已确认上床 · 晚安</string>
+    <string name="tile_open_sync">打开手机晚钟同步</string>
+    <string name="complication_label_acked">已上床</string>
+    <string name="complication_label_app">晚钟</string>
+    <string name="complication_label_passed">已过</string>
+    <string name="complication_label_countdown">距熄灯</string>
+    <string name="complication_value_goodnight">晚安</string>
+    <string name="complication_value_sync">打开同步</string>
+    <string name="complication_value_over">过%1$s</string>
+    <string name="complication_duration_hm">%1$d时%2$d分</string>
+    <string name="complication_duration_h">%1$d时</string>
+    <string name="complication_duration_m">%1$d分</string>
+    <string name="complication_preview_next">泡个热水澡</string>
 </resources>
