@@ -349,6 +349,10 @@ and the watch surfaces finally speak the watch's language.
 - **Direction-aware wording:** the Tonight experiment line, the result card, the
   history rows and the start dialog all read earlier / later (提前 / 推迟) with the
   amount, and repeating an archived experiment replays its stored direction.
+- **Honest start night:** if the lights-out of the night in progress has already
+  passed when the experiment starts (late evening or after midnight), the run
+  counts from the next night, so it never claims a night that was confirmed
+  before the experiment existed.
 - Both APKs are version 2.8.0 / versionCode 18.
 
 ## v2.x — Next

@@ -194,8 +194,8 @@ fun InsightsScreen(
                     val spec = WindDownProtocol.steps.firstOrNull { it.key == key }
                     if (spec != null) {
                         val base = ui.settings.stepOffsets[key] ?: spec.offsetMinutes
-                        val earlier = deltaOptions(base + 720)
-                        val later = deltaOptions(-5 - base)
+                        val earlier = deltaOptions(base, earlier = true)
+                        val later = deltaOptions(base, earlier = false)
                         experimentLater = earlier.isEmpty()
                         val amounts = if (experimentLater) later else earlier
                         experimentDelta = amounts.lastOrNull { it <= 30 }
@@ -235,8 +235,8 @@ fun InsightsScreen(
             val base = ui.settings.stepOffsets[key] ?: spec.offsetMinutes
             // Same bounds as the ritual editor: the moved step must stay
             // between 720 minutes before lights-out and five minutes before it.
-            val earlierOptions = deltaOptions(base + 720)
-            val laterOptions = deltaOptions(-5 - base)
+            val earlierOptions = deltaOptions(base, earlier = true)
+            val laterOptions = deltaOptions(base, earlier = false)
             val amounts = if (experimentLater) laterOptions else earlierOptions
             val selectedAmount = if (experimentDelta in amounts) {
                 experimentDelta
@@ -310,13 +310,16 @@ fun InsightsScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = {
-                        pendingExperiment = null
-                        onStartExperiment(
-                            key,
-                            if (experimentLater) selectedAmount else -selectedAmount,
-                        )
-                    }) {
+                    TextButton(
+                        onClick = {
+                            pendingExperiment = null
+                            onStartExperiment(
+                                key,
+                                if (experimentLater) selectedAmount else -selectedAmount,
+                            )
+                        },
+                        enabled = amounts.isNotEmpty(),
+                    ) {
                         Text(stringResource(R.string.insights_experiment_start), color = MoonCream)
                     }
                 },
@@ -766,7 +769,8 @@ private fun ExperimentCard(
                     color = TextTertiary,
                 )
                 val options = WindDownProtocol.steps.filter {
-                    it.key != "lights_out" && it.key !in settings.disabledStepKeys
+                    it.key != "lights_out" && it.key !in settings.disabledStepKeys &&
+                        stepCanExperiment(it, settings)
                 }
                 options.forEach { spec ->
                     ExperimentOption(spec = spec, onClick = { onChoose(spec.key) })
@@ -852,8 +856,25 @@ private fun ExperimentOption(spec: RitualStepSpec, onClick: () -> Unit) {
 
 private val DELTA_AMOUNTS = listOf(15, 30, 45, 60)
 
-/** Amounts that still fit inside a step's remaining room, in minutes. */
-private fun deltaOptions(room: Int): List<Int> = DELTA_AMOUNTS.filter { it <= room }
+/**
+ * Amounts whose moved target stays inside the ritual editor's bounds
+ * (-720..-5 minutes relative to lights-out). Checked in both directions, so a
+ * step that sits outside the range (from older builds) only offers moves that
+ * bring it back in, and an empty list means that direction cannot start.
+ */
+private fun deltaOptions(base: Int, earlier: Boolean): List<Int> = DELTA_AMOUNTS.filter {
+    (if (earlier) base - it else base + it) in -720..-5
+}
+
+/** Whether any experiment direction has room for this step. */
+private fun stepCanExperiment(
+    spec: RitualStepSpec,
+    settings: io.github.watsonagenda.moonbell.data.MoonbellSettings,
+): Boolean {
+    val base = settings.stepOffsets[spec.key] ?: spec.offsetMinutes
+    return deltaOptions(base, earlier = true).isNotEmpty() ||
+        deltaOptions(base, earlier = false).isNotEmpty()
+}
 
 @Composable
 private fun DirectionSelector(
@@ -976,7 +997,9 @@ private fun ExperimentResult(
                 comparison.daysLeft,
             )
             comparison.finished -> stringResource(R.string.insights_experiment_finished)
-            else -> stringResource(R.string.insights_experiment_finished)
+            // Lights-out had already passed when it was started, so it begins
+            // with the next night instead of claiming the night in progress.
+            else -> stringResource(R.string.insights_experiment_upcoming)
         },
         style = MaterialTheme.typography.labelMedium,
         color = if (comparison.active) AuroraTeal else TextTertiary,

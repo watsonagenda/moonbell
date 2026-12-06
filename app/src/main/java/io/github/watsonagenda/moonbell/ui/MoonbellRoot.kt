@@ -61,6 +61,7 @@ import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.audio.WindDownAudioService
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.SettingsRepository
+import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.ui.components.AuroraBackground
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
@@ -210,8 +211,15 @@ fun MoonbellRoot(
                     onBack = { showInsights = false },
                     onStartExperiment = { key, delta ->
                         scope.launch {
-                            val started = repo.startExperiment(key, delta, ui.nightOf)
-                            if (started == null) {
+                            val started = repo.startExperiment(
+                                key,
+                                delta,
+                                SleepPlanEngine.firstExperimentNight(ui.now, ui.settings.bedtime),
+                            )
+                            // A second tap or a race also reports null after the
+                            // first call stored the run; only toast when nothing
+                            // is running.
+                            if (started == null && repo.settingsSnapshot().experiment == null) {
                                 Toast.makeText(
                                     context,
                                     R.string.insights_experiment_failed,
@@ -228,8 +236,11 @@ fun MoonbellRoot(
                     },
                     onRepeatExperiment = { record ->
                         scope.launch {
-                            val started = repo.repeatExperiment(record, ui.nightOf)
-                            if (started == null) {
+                            val started = repo.repeatExperiment(
+                                record,
+                                SleepPlanEngine.firstExperimentNight(ui.now, ui.settings.bedtime),
+                            )
+                            if (started == null && repo.settingsSnapshot().experiment == null) {
                                 Toast.makeText(
                                     context,
                                     R.string.insights_experiment_failed,

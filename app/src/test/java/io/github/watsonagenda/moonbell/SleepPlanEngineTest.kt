@@ -59,6 +59,31 @@ class SleepPlanEngineTest {
     }
 
     @Test
+    fun `experiment starts with the next night once lights-out has passed`() {
+        val bedtime = LocalTime.of(21, 0)
+        // 20:00: tonight's lights-out is still ahead.
+        assertEquals(
+            LocalDate.of(2026, 12, 2),
+            SleepPlanEngine.firstExperimentNight(now(12, 2, 20, 0), bedtime),
+        )
+        // 23:00: tonight's lights-out has passed, so the run begins tomorrow.
+        assertEquals(
+            LocalDate.of(2026, 12, 3),
+            SleepPlanEngine.firstExperimentNight(now(12, 2, 23, 0), bedtime),
+        )
+        // 00:30: the night in progress may already be confirmed; start with today's night.
+        assertEquals(
+            LocalDate.of(2026, 12, 3),
+            SleepPlanEngine.firstExperimentNight(now(12, 3, 0, 30), bedtime),
+        )
+        // 09:00 the next day: the upcoming night is today's.
+        assertEquals(
+            LocalDate.of(2026, 12, 3),
+            SleepPlanEngine.firstExperimentNight(now(12, 3, 9, 0), bedtime),
+        )
+    }
+
+    @Test
     fun `plan keeps only enabled steps, sorted by offset`() {
         val specs = listOf(spec("late", -30), spec("early", -120), spec("bed", 0), spec("disabled", -60, enabled = false))
         val plan = SleepPlanEngine.planFor(

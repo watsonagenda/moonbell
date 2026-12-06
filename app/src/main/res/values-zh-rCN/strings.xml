@@ -362,6 +362,7 @@
     <string name="insights_experiment_minutes">%1$d 分钟</string>
     <string name="insights_experiment_active">实验中 · 还剩 %1$d 晚</string>
     <string name="insights_experiment_finished">实验结束</string>
+    <string name="insights_experiment_upcoming">明晚开始</string>
     <string name="insights_experiment_running">%1$s · %2$s</string>
     <string name="insights_experiment_baseline">基线：%1$s</string>
     <string name="insights_experiment_during">实验期：%1$s</string>

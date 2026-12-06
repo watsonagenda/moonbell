@@ -363,6 +363,7 @@
     <string name="insights_experiment_minutes">%1$d min</string>
     <string name="insights_experiment_active">Active · %1$d nights left</string>
     <string name="insights_experiment_finished">Finished</string>
+    <string name="insights_experiment_upcoming">Starts tomorrow night</string>
     <string name="insights_experiment_running">%1$s · %2$s</string>
     <string name="insights_experiment_baseline">Before: %1$s</string>
     <string name="insights_experiment_during">During: %1$s</string>

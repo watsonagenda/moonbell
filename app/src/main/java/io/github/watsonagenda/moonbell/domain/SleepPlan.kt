@@ -77,6 +77,17 @@ object SleepPlanEngine {
         }
 
     /**
+     * The first night a 7-day experiment should count. While tonight's
+     * lights-out is still ahead that is the night in progress; once
+     * lights-out has passed it is the next night, so an experiment started
+     * late never claims a night that was confirmed before it existed.
+     */
+    fun firstExperimentNight(now: ZonedDateTime, bedtime: LocalTime): LocalDate {
+        val night = currentNight(now, bedtime)
+        return if (now.isBefore(bedtimeInstant(night, bedtime, now.zone))) night else night.plusDays(1)
+    }
+
+    /**
      * Which night the app should show right now: the night still in progress (within
      * [NIGHT_WINDOW_HOURS] of lights-out), otherwise the upcoming night.
      */

@@ -67,9 +67,11 @@ fun RitualScreen(
     val context = LocalContext.current
     var picker by remember { mutableStateOf<String?>(null) }
     var editingSpec by remember { mutableStateOf<RitualStepSpec?>(null) }
-    val today = ui.now.toLocalDate()
+    val night = ui.nightOf
     val experiment = ui.settings.experiment
-    val experimentActive = experiment?.isActive(today) == true
+    // While the record exists — upcoming, active or finished — the repository
+    // owns the step's offset; only a finished run gets the ended wording.
+    val experimentFinished = experiment?.isFinished(night) == true
     // The step stays locked while an experiment record exists — active or
     // finished — because the repository still owns its offset until the user
     // ends the experiment in Insights.
@@ -115,10 +117,10 @@ fun RitualScreen(
                         Spacer(Modifier.width(10.dp))
                         Text(
                             text = stringResource(
-                                if (experimentActive) {
-                                    R.string.ritual_experiment_lock
-                                } else {
+                                if (experimentFinished) {
                                     R.string.ritual_experiment_finished_lock
+                                } else {
+                                    R.string.ritual_experiment_lock
                                 },
                                 stringResource(lockedSpec.titleRes),
                             ),
