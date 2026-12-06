@@ -526,18 +526,18 @@ class SettingsRepository(private val context: Context) {
     suspend fun seedFinishedExperiment(now: ZonedDateTime) {
         val today = now.toLocalDate()
         context.moonbellDataStore.edit { prefs ->
-            // Mirror startExperiment: the step offset really moves, so keeping
-            // the change leaves the schedule the experiment card describes.
+            // Rebuild from a clean pre-experiment state so re-seeding (and the
+            // active fixture) can never stack offsets: the step starts from its
+            // protocol default, exactly like startExperiment on a fresh install.
             val offsets = parseOffsets(prefs[KEY_STEP_OFFSETS] ?: emptySet()).toMutableMap()
-            val previous = offsets["phone_away"]
-            val base = previous
-                ?: WindDownProtocol.steps.first { it.key == "phone_away" }.offsetMinutes
+            offsets.remove("phone_away")
+            val base = WindDownProtocol.steps.first { it.key == "phone_away" }.offsetMinutes
             val experiment = RitualExperiment(
                 stepKey = "phone_away",
                 deltaMinutes = -30,
                 startEpochDay = today.minusDays(7).toEpochDay(),
                 endEpochDay = today.minusDays(1).toEpochDay(),
-                previousOffsetMinutes = previous,
+                previousOffsetMinutes = null,
                 startedAtEpochMs = now.minusDays(7).toInstant().toEpochMilli(),
             )
             offsets["phone_away"] = base + experiment.deltaMinutes
@@ -554,15 +554,14 @@ class SettingsRepository(private val context: Context) {
         val today = now.toLocalDate()
         context.moonbellDataStore.edit { prefs ->
             val offsets = parseOffsets(prefs[KEY_STEP_OFFSETS] ?: emptySet()).toMutableMap()
-            val previous = offsets["phone_away"]
-            val base = previous
-                ?: WindDownProtocol.steps.first { it.key == "phone_away" }.offsetMinutes
+            offsets.remove("phone_away")
+            val base = WindDownProtocol.steps.first { it.key == "phone_away" }.offsetMinutes
             val experiment = RitualExperiment(
                 stepKey = "phone_away",
                 deltaMinutes = -30,
                 startEpochDay = today.minusDays(3).toEpochDay(),
                 endEpochDay = today.plusDays(3).toEpochDay(),
-                previousOffsetMinutes = previous,
+                previousOffsetMinutes = null,
                 startedAtEpochMs = now.minusDays(3).toInstant().toEpochMilli(),
             )
             offsets["phone_away"] = base + experiment.deltaMinutes

@@ -209,9 +209,11 @@ private fun HeroCard(ui: MainUiState, hazeState: HazeState?) {
 private fun ExperimentLine(ui: MainUiState, onOpenInsights: () -> Unit) {
     val experiment = ui.settings.experiment ?: return
     val spec = WindDownProtocol.steps.firstOrNull { it.key == experiment.stepKey } ?: return
-    val today = ui.now.toLocalDate()
-    val finished = today.isAfter(experiment.end)
-    if (!finished && !experiment.isActive(today)) return
+    // The page's bed-night, not the wall-clock date: after midnight the night in
+    // progress still belongs to the previous evening.
+    val night = ui.nightOf
+    val finished = night.isAfter(experiment.end)
+    if (!finished && !experiment.isActive(night)) return
     val text = if (finished) {
         stringResource(R.string.home_experiment_done)
     } else {
@@ -219,7 +221,7 @@ private fun ExperimentLine(ui: MainUiState, onOpenInsights: () -> Unit) {
             R.string.home_experiment_running,
             stringResource(spec.titleRes),
             abs(experiment.deltaMinutes),
-            ChronoUnit.DAYS.between(experiment.start, today).toInt() + 1,
+            ChronoUnit.DAYS.between(experiment.start, night).toInt() + 1,
         )
     }
     val tint = if (finished) Success else AuroraTeal

@@ -5,10 +5,10 @@
     <string name="tile_description">Bedtime, next ritual step and confirmation</string>
     <string name="complication_label">Moonbell bedtime countdown</string>
     <string name="tile_title">Moonbell</string>
-    <string name="tile_acked_streak">Up · %1$d-night streak</string>
-    <string name="tile_acked">Up · good night</string>
+    <string name="tile_acked_streak">In bed · %1$d-night streak</string>
+    <string name="tile_acked">In bed · good night</string>
     <string name="tile_open_sync">Open Moonbell on your phone</string>
-    <string name="complication_label_acked">Up</string>
+    <string name="complication_label_acked">In bed</string>
     <string name="complication_label_app">Moonbell</string>
     <string name="complication_label_passed">Past</string>
     <string name="complication_label_countdown">To lights-out</string>

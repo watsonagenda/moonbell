@@ -174,6 +174,9 @@ object InsightsEngine {
         val during = allNights.filter {
             !it.night.isBefore(experiment.start) && !it.night.isAfter(experiment.end)
         }
+        // Judge the run against the bed-night the rest of the app is showing,
+        // which stays on the previous night until the 8-hour window ends.
+        val night = SleepPlanEngine.currentNight(now, settings.bedtime)
         return ExperimentComparison(
             experiment = experiment,
             baselineNights = baseline.size,
@@ -184,9 +187,9 @@ object InsightsEngine {
             experimentAverageDelay = during.map { it.delayMinutes.toDouble() }
                 .takeIf { it.isNotEmpty() }
                 ?.average(),
-            active = experiment.isActive(now.toLocalDate()),
-            finished = experiment.isFinished(now.toLocalDate()),
-            daysLeft = experiment.daysLeft(now.toLocalDate()),
+            active = experiment.isActive(night),
+            finished = experiment.isFinished(night),
+            daysLeft = experiment.daysLeft(night),
         )
     }
 
