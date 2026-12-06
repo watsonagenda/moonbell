@@ -217,10 +217,18 @@ private fun ExperimentLine(ui: MainUiState, onOpenInsights: () -> Unit) {
     val text = if (finished) {
         stringResource(R.string.home_experiment_done)
     } else {
+        val phrase = stringResource(
+            if (experiment.deltaMinutes > 0) {
+                R.string.insights_experiment_phrase_later
+            } else {
+                R.string.insights_experiment_phrase_earlier
+            },
+            abs(experiment.deltaMinutes),
+        )
         stringResource(
             R.string.home_experiment_running,
             stringResource(spec.titleRes),
-            abs(experiment.deltaMinutes),
+            phrase,
             ChronoUnit.DAYS.between(experiment.start, night).toInt() + 1,
         )
     }

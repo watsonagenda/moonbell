@@ -1,0 +1,1 @@
+v2.8.0: the 7-day experiment can now move a ritual step either earlier or later. The amount follows the direction, options that would cross lights-out are not offered, and the Tonight line, result card and history all say which way the step moved.

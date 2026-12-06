@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
         val seedInsights = debuggable && intent.getBooleanExtra("seed_insights", false)
         val seedExperiment = debuggable && intent.getBooleanExtra("seed_experiment", false)
         val seedActiveExperiment = debuggable && intent.getBooleanExtra("seed_active_experiment", false)
+        val seedLaterExperiment = debuggable && intent.getBooleanExtra("seed_later_experiment", false)
         val heroHaze = debuggable && intent.getStringExtra("hero") == "haze"
 
         setContent {
@@ -65,6 +66,7 @@ class MainActivity : ComponentActivity() {
                         seedInsights = seedInsights,
                         seedExperiment = seedExperiment,
                         seedActiveExperiment = seedActiveExperiment,
+                        seedLaterExperiment = seedLaterExperiment,
                     )
                 }
             }

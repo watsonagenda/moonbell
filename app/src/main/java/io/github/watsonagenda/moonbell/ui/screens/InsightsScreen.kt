@@ -99,6 +99,7 @@ fun InsightsScreen(
     var periodDays by rememberSaveable { mutableIntStateOf(7) }
     var pendingExperiment by remember { mutableStateOf<String?>(null) }
     var experimentDelta by rememberSaveable { mutableIntStateOf(30) }
+    var experimentLater by rememberSaveable { mutableStateOf(false) }
     val report = remember(ui.settings, ui.now, periodDays) {
         InsightsEngine.report(ui.settings, ui.now, periodDays)
     }
@@ -191,6 +192,7 @@ fun InsightsScreen(
                 settings = ui.settings,
                 onChoose = {
                     experimentDelta = 30
+                    experimentLater = false
                     pendingExperiment = it
                 },
                 onStop = onStopExperiment,
@@ -228,10 +230,22 @@ fun InsightsScreen(
                 title = { Text(stringResource(R.string.insights_experiment_confirm_title)) },
                 text = {
                     Column {
+                        val base = ui.settings.stepOffsets[key] ?: spec.offsetMinutes
+                        // The step must stay at least five minutes before lights-out,
+                        // the same bound the ritual editor enforces.
+                        val maxLater = -5 - base
+                        val direction = stringResource(
+                            if (experimentLater) {
+                                R.string.insights_experiment_dir_later
+                            } else {
+                                R.string.insights_experiment_dir_earlier
+                            },
+                        )
                         Text(
                             text = stringResource(
                                 R.string.insights_experiment_confirm_text,
                                 stringResource(spec.titleRes),
+                                direction,
                                 experimentDelta,
                             ),
                             color = TextSecondary,
@@ -243,7 +257,36 @@ fun InsightsScreen(
                             color = TextTertiary,
                         )
                         Spacer(Modifier.height(8.dp))
+                        DirectionSelector(
+                            later = experimentLater,
+                            laterAvailable = maxLater >= 15,
+                            onSelect = { later ->
+                                experimentLater = later
+                                val amounts = if (later) {
+                                    DELTA_AMOUNTS.filter { it <= maxLater }
+                                } else {
+                                    DELTA_AMOUNTS
+                                }
+                                if (experimentDelta !in amounts) {
+                                    experimentDelta = amounts.lastOrNull() ?: 15
+                                }
+                            },
+                        )
+                        if (maxLater < 15) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = stringResource(R.string.insights_experiment_no_later),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = TextTertiary,
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
                         DeltaSelector(
+                            options = if (experimentLater) {
+                                DELTA_AMOUNTS.filter { it <= maxLater }
+                            } else {
+                                DELTA_AMOUNTS
+                            },
                             delta = experimentDelta,
                             onSelect = { experimentDelta = it },
                         )
@@ -252,7 +295,10 @@ fun InsightsScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         pendingExperiment = null
-                        onStartExperiment(key, -experimentDelta)
+                        onStartExperiment(
+                            key,
+                            if (experimentLater) experimentDelta else -experimentDelta,
+                        )
                     }) {
                         Text(stringResource(R.string.insights_experiment_start), color = MoonCream)
                     }
@@ -764,17 +810,69 @@ private fun ExperimentOption(spec: RitualStepSpec, onClick: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         Text(
-            text = stringResource(R.string.insights_experiment_earlier),
+            text = stringResource(R.string.insights_experiment_adjust),
             style = MaterialTheme.typography.labelMedium,
             color = AuroraTeal,
         )
     }
 }
 
+private val DELTA_AMOUNTS = listOf(15, 30, 45, 60)
+
 @Composable
-private fun DeltaSelector(delta: Int, onSelect: (Int) -> Unit) {
+private fun DirectionSelector(
+    later: Boolean,
+    laterAvailable: Boolean,
+    onSelect: (Boolean) -> Unit,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(15, 30, 45, 60).forEach { minutes ->
+        listOf(false, true).forEach { isLater ->
+            val selected = later == isLater
+            val enabled = !isLater || laterAvailable
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 40.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        when {
+                            selected -> Color.White.copy(alpha = 0.14f)
+                            enabled -> Color.White.copy(alpha = 0.05f)
+                            else -> Color.White.copy(alpha = 0.03f)
+                        },
+                    )
+                    .selectable(
+                        selected = selected,
+                        enabled = enabled,
+                        onClick = { onSelect(isLater) },
+                        role = Role.RadioButton,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(
+                        if (isLater) {
+                            R.string.insights_experiment_dir_later
+                        } else {
+                            R.string.insights_experiment_dir_earlier
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = when {
+                        selected -> MoonCream
+                        enabled -> TextSecondary
+                        else -> TextTertiary.copy(alpha = 0.45f)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeltaSelector(options: List<Int>, delta: Int, onSelect: (Int) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { minutes ->
             val selected = delta == minutes
             Box(
                 modifier = Modifier
@@ -806,6 +904,16 @@ private fun DeltaSelector(delta: Int, onSelect: (Int) -> Unit) {
 }
 
 @Composable
+private fun deltaPhrase(deltaMinutes: Int): String = stringResource(
+    if (deltaMinutes > 0) {
+        R.string.insights_experiment_phrase_later
+    } else {
+        R.string.insights_experiment_phrase_earlier
+    },
+    abs(deltaMinutes),
+)
+
+@Composable
 private fun ExperimentResult(
     comparison: ExperimentComparison,
     onStop: () -> Unit,
@@ -817,7 +925,7 @@ private fun ExperimentResult(
             text = stringResource(
                 R.string.insights_experiment_running,
                 stringResource(spec.titleRes),
-                abs(comparison.experiment.deltaMinutes),
+                deltaPhrase(comparison.experiment.deltaMinutes),
             ),
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary,
@@ -921,7 +1029,7 @@ private fun ExperimentHistoryRow(record: ExperimentArchive, onRepeat: (() -> Uni
             text = stringResource(
                 R.string.insights_history_entry,
                 stringResource(spec.titleRes),
-                abs(record.deltaMinutes),
+                deltaPhrase(record.deltaMinutes),
             ),
             style = MaterialTheme.typography.titleSmall,
             color = TextPrimary,

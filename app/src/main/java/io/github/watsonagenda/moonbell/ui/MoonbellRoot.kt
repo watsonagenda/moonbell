@@ -88,6 +88,7 @@ fun MoonbellRoot(
     seedInsights: Boolean = false,
     seedExperiment: Boolean = false,
     seedActiveExperiment: Boolean = false,
+    seedLaterExperiment: Boolean = false,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MoonbellApp
@@ -105,7 +106,7 @@ fun MoonbellRoot(
         }
     }
 
-    LaunchedEffect(seedInsights, seedExperiment, seedActiveExperiment) {
+    LaunchedEffect(seedInsights, seedExperiment, seedActiveExperiment, seedLaterExperiment) {
         if (seedInsights) {
             repo.seedDemoInsights(ZonedDateTime.now())
         }
@@ -114,6 +115,9 @@ fun MoonbellRoot(
         }
         if (seedActiveExperiment) {
             repo.seedActiveExperiment(ZonedDateTime.now())
+        }
+        if (seedLaterExperiment) {
+            repo.seedActiveExperiment(ZonedDateTime.now(), deltaMinutes = 30)
         }
     }
 

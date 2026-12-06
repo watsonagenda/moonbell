@@ -334,6 +334,23 @@ and the watch surfaces finally speak the watch's language.
   `values-en`, following the watch's language.
 - Both APKs are version 2.7.0 / versionCode 17.
 
+## v2.8 — Either-way experiments ✅ (released 2026-12-06)
+
+**What it is:** the local experiment is no longer one-directional.
+
+- **Move a step later as well as earlier:** choosing an experiment step now opens a
+  direction row (Earlier / Later) above the amount. The amount options follow the
+  direction, and a step that sits within 15 minutes of lights-out offers only
+  Earlier, with a one-line note saying why. The repository enforces the ritual
+  editor's own bound (the moved step must stay between 720 minutes before
+  lights-out and five minutes before it), so an experiment can never push a step
+  past bedtime; the old silent clamp is gone — an out-of-range request simply does
+  not start.
+- **Direction-aware wording:** the Tonight experiment line, the result card, the
+  history rows and the start dialog all read earlier / later (提前 / 推迟) with the
+  amount, and repeating an archived experiment replays its stored direction.
+- Both APKs are version 2.8.0 / versionCode 18.
+
 ## v2.x — Next
 
 More local experiments and ambient refinements. Still no cloud.
@@ -354,5 +371,6 @@ More local experiments and ambient refinements. Still no cloud.
 HarmonyOS night-window fix; `v2.4` = bedtime consistency, a bedside wake glance and the
 HarmonyOS bedside battery; `v2.5` = kept experiment changes, the period trend and the
 HarmonyOS bedside wake time; `v2.6` = repeatable experiments and the HarmonyOS bedside
-streak; `v2.7` = experiment status on Tonight and localized watch wording. We do
+streak; `v2.7` = experiment status on Tonight and localized watch wording; `v2.8` =
+experiments that can move a ritual step either earlier or later. We do
 not plan a "V3" until v2 has shipped and earned it.

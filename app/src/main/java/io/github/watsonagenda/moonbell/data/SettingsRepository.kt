@@ -20,6 +20,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -327,8 +328,11 @@ class SettingsRepository(private val context: Context) {
     // --- Local insights & 7-day experiment -------------------------------
 
     /**
-     * Moves one ritual step earlier for seven nights. The previous override is
-     * stored so [stopExperiment] can restore exactly what the user had before.
+     * Moves one ritual step earlier or later for seven nights; the sign of
+     * [deltaMinutes] picks the direction. The previous override is stored so
+     * [stopExperiment] can restore exactly what the user had before. The moved
+     * step has to stay inside the same range the ritual editor allows
+     * (720 minutes before lights-out … 5), otherwise nothing starts.
      */
     suspend fun startExperiment(
         stepKey: String,
@@ -339,11 +343,15 @@ class SettingsRepository(private val context: Context) {
         if (snapshot.experiment != null) return null
         if (stepKey == "lights_out" || stepKey in snapshot.disabledStepKeys) return null
         val spec = WindDownProtocol.steps.firstOrNull { it.key == stepKey } ?: return null
+        val amount = abs(deltaMinutes)
+        if (amount < 15 || amount > 120) return null
         val previous = snapshot.stepOffsets[stepKey]
         val base = previous ?: spec.offsetMinutes
+        val target = base + if (deltaMinutes > 0) amount else -amount
+        if (target < -720 || target > -5) return null
         val experiment = RitualExperiment(
             stepKey = stepKey,
-            deltaMinutes = deltaMinutes.coerceIn(-120, -15),
+            deltaMinutes = if (deltaMinutes > 0) amount else -amount,
             startEpochDay = today.toEpochDay(),
             endEpochDay = today.plusDays(6).toEpochDay(),
             previousOffsetMinutes = previous,
@@ -365,7 +373,7 @@ class SettingsRepository(private val context: Context) {
 
     /**
      * Starts a fresh run of an archived experiment's setup (same step, same
-     * advance) beginning today; [startExperiment]'s guards still apply.
+     * direction and amount) beginning today; [startExperiment]'s guards apply.
      */
     suspend fun repeatExperiment(archive: ExperimentArchive, today: LocalDate): RitualExperiment? =
         startExperiment(archive.stepKey, archive.deltaMinutes, today)
@@ -550,7 +558,7 @@ class SettingsRepository(private val context: Context) {
      * Debug-only fixture: an experiment in its fourth of seven nights so the
      * Tonight page can show the running line in screenshots.
      */
-    suspend fun seedActiveExperiment(now: ZonedDateTime) {
+    suspend fun seedActiveExperiment(now: ZonedDateTime, deltaMinutes: Int = -30) {
         val today = now.toLocalDate()
         context.moonbellDataStore.edit { prefs ->
             val offsets = parseOffsets(prefs[KEY_STEP_OFFSETS] ?: emptySet()).toMutableMap()
@@ -558,7 +566,7 @@ class SettingsRepository(private val context: Context) {
             val base = WindDownProtocol.steps.first { it.key == "phone_away" }.offsetMinutes
             val experiment = RitualExperiment(
                 stepKey = "phone_away",
-                deltaMinutes = -30,
+                deltaMinutes = deltaMinutes,
                 startEpochDay = today.minusDays(3).toEpochDay(),
                 endEpochDay = today.plusDays(3).toEpochDay(),
                 previousOffsetMinutes = null,
