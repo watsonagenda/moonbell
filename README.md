@@ -69,7 +69,7 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Repeat an experiment & HarmonyOS bedside streak (v2.6)** — saved experiments in the insights history gain a one-tap “Try this again”: the same step and the same advance, starting today (hidden while another experiment runs or the step is switched off). HarmonyOS 0.4.5 adds the current streak to its bedside screen.
 - **Experiment on the Tonight page & watch wording (v2.7)** — while a 7-day experiment runs, the Tonight screen shows which night you are on and which step moved; once it is over it offers a prompt to see the result. Tapping the line opens insights. The watch tile and complication wording now comes from string resources, so watches set to English see English text.
 - **Either-way experiments (v2.8)** — the 7-day experiment can move a ritual step earlier or later: pick the direction, then the amount. Options that would push a step past lights-out are not offered, and the result card, the history and the Tonight line all say which way the step moved.
-- **Proactive pulls (v2.9)** — the evening check-in notification gains an “Open Moonbell” action, and once a watched app has taken 45 minutes today, a full-screen pull-back appears: open Moonbell, take 15 more minutes, or jump straight to the display settings for eye comfort. The pull-back can be switched off in usage settings.
+- **Proactive pulls (v2.9)** — once a watched app has taken 45 minutes in the evening, the next check-in is a high-priority heads-up on its own channel: tap it for the “Time to wrap up” page — open Moonbell, take 15 more minutes, or jump straight to the display settings for eye comfort. The shade notification carries both exits too. The pull-back fires at most once a night and can be switched off in usage settings.
 - **Strict mode** — a full-screen, lock-screen-penetrating bedtime screen. One deliberate press-and-hold of the moon confirms you're in bed; nothing else stops the chain.
 - **Exact, self-healing scheduling** — `AlarmManager` alarm-clock alarms rescheduled on boot, timezone changes and app updates. No foreground service, no battery drain.
 - **Survives Do Not Disturb** — the bedtime channel uses the alarm audio stream, so it sounds when the system's "allow alarms" switch is on.
@@ -165,7 +165,7 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v2.6 ✅ | Repeat | Try a saved experiment again from history, HarmonyOS bedside streak |
 | v2.7 ✅ | Visibility | Experiment status on the Tonight page, watch tile/complication wording localized |
 | v2.8 ✅ | Two-way experiments | A ritual step can move earlier or later in the 7-day experiment |
-| v2.9 ✅ | Proactive pulls | “Open Moonbell” on the check-in, full-screen pull-back after 45 min in a watched app, eye-comfort shortcut |
+| v2.9 ✅ | Proactive pulls | High-priority pull-back after 45 min in a watched app, eye-comfort shortcut |
 | v2.x | Next | More local experiments and ambient refinements, still with no cloud |
 
 ## Build from source

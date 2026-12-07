@@ -9,6 +9,9 @@ import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.UsageMonitor
+import io.github.watsonagenda.moonbell.domain.PullBackGate
+import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.UsageLedger
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import java.time.ZonedDateTime
@@ -16,7 +19,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Fires every N minutes inside the evening usage window. If a watched app is
- * in front, posts the "wrap it up" check-in with one-tap state replies.
+ * in front, posts the "wrap it up" check-in with one-tap state replies — or,
+ * once that app has taken 45 minutes tonight, the high-priority pull-back.
  */
 class UsageCheckReceiver : BroadcastReceiver() {
 
@@ -25,8 +29,12 @@ class UsageCheckReceiver : BroadcastReceiver() {
         val app = context.applicationContext as? MoonbellApp ?: return
         val pending = goAsync()
         app.appScope.launch {
+            // Fall back to defaults if the store read fails: the next check
+            // must still be scheduled even on a bad read, or the one-shot
+            // alarm chain would stop for good.
+            val settings = runCatching { app.container.settingsRepository.settingsSnapshot() }
+                .getOrDefault(MoonbellSettings())
             try {
-                val settings = app.container.settingsRepository.settingsSnapshot()
                 val now = ZonedDateTime.now()
                 val inWindow = UsageSchedule.isInWindow(now, settings.bedtime, settings.usageStart)
                 var foreground: String? = null
@@ -38,32 +46,54 @@ class UsageCheckReceiver : BroadcastReceiver() {
                         settings.usageIntervalMinutes.toLong() + 5,
                     )
                     if (foreground != null && foreground in settings.watchedPackages) {
-                        val usageMs = UsageMonitor.todayUsageByPackage(context)[foreground] ?: 0L
+                        val usageTodayMs = UsageMonitor.todayUsageByPackage(context)[foreground] ?: 0L
+                        // Count from the start of the evening window, not from
+                        // midnight: with a 00:30 bedtime the window starts the
+                        // evening before, and a "today" total would reset at
+                        // 00:00 and hide the 45 minutes already spent.
+                        val window = UsageSchedule.windowsAround(
+                            now,
+                            settings.bedtime,
+                            settings.usageStart,
+                        ).firstOrNull { !now.isBefore(it.start) && now.isBefore(it.end) }
+                        val windowUsageMs = window?.let {
+                            UsageMonitor.usageBetween(
+                                context,
+                                it.start.toInstant().toEpochMilli(),
+                            )[foreground]
+                        } ?: 0L
+                        val usageMs = maxOf(usageTodayMs, windowUsageMs)
                         val minutes = (usageMs / 60_000L).toInt()
                         val usageText = AppLanguage.wrap(context)
                             .getString(R.string.usage_minutes_short, minutes)
-                        val nightOf = io.github.watsonagenda.moonbell.domain.SleepPlanEngine
-                            .currentNight(now, settings.bedtime)
-                        val weekStart = io.github.watsonagenda.moonbell.domain.UsageLedger
-                            .weekStart(now.toLocalDate())
-                        val borrowAvailable = io.github.watsonagenda.moonbell.domain.UsageLedger
-                            .canBorrow(settings, nightOf, weekStart)
-                        pullBack = io.github.watsonagenda.moonbell.domain.PullBackGate.due(
+                        val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
+                        val weekStart = UsageLedger.weekStart(now.toLocalDate())
+                        val borrowAvailable = UsageLedger.canBorrow(settings, nightOf, weekStart)
+                        pullBack = PullBackGate.due(
                             usageMs,
                             settings.pullBackShownNightEpochDay,
                             nightOf,
                             settings.usagePullBackEnabled,
                         )
-                        MoonbellNotifications.showUsageNudge(
-                            context,
-                            settings,
-                            UsageMonitor.appLabel(context, foreground),
-                            usageText,
-                            borrowAvailable,
-                            pullBack = pullBack,
-                        )
-                        if (pullBack) {
-                            app.container.settingsRepository.markPullBackShown(nightOf)
+                        val appLabel = UsageMonitor.appLabel(context, foreground)
+                        val posted = if (pullBack) {
+                            MoonbellNotifications.showPullBack(context, appLabel, usageText)
+                        } else {
+                            MoonbellNotifications.showUsageNudge(
+                                context,
+                                settings,
+                                appLabel,
+                                usageText,
+                                borrowAvailable,
+                            )
+                        }
+                        // Only burn the "once per night" slot if the pull-back
+                        // actually reached the shade; a blocked post must not
+                        // cost tonight's chance.
+                        if (pullBack && posted) {
+                            runCatching {
+                                app.container.settingsRepository.markPullBackShown(nightOf)
+                            }
                         }
                         nudged = true
                     }
@@ -74,8 +104,8 @@ class UsageCheckReceiver : BroadcastReceiver() {
                     "check inWindow=$inWindow fg=$foreground nudged=$nudged pullBack=$pullBack " +
                         "snoozeUntil=${settings.usageSnoozeUntilEpochMs}",
                 )
-                app.container.reminderScheduler.scheduleNextUsageCheck(settings)
             } finally {
+                runCatching { app.container.reminderScheduler.scheduleNextUsageCheck(settings) }
                 pending.finish()
             }
         }

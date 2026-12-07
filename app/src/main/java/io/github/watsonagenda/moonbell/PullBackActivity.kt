@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -16,10 +17,10 @@ import io.github.watsonagenda.moonbell.ui.theme.MoonbellTheme
 import kotlinx.coroutines.launch
 
 /**
- * Full-screen evening pull-back, shown through the nudge notification's
- * full-screen intent once a watched app has taken 45+ minutes tonight. Two
- * clear exits — open Moonbell, or snooze the nudges for 15 minutes — plus a
- * one-tap jump to the system display settings for eye comfort.
+ * The full "Time to wrap up" page, opened by tapping the v2.9 pull-back
+ * heads-up (or its notification in the shade). Two clear exits — open
+ * Moonbell, or snooze the nudges for 15 minutes — plus a one-tap jump to the
+ * system display settings for eye comfort.
  */
 class PullBackActivity : ComponentActivity() {
 
@@ -57,8 +58,20 @@ class PullBackActivity : ComponentActivity() {
                         }
                     },
                     onDisplaySettings = {
-                        runCatching {
+                        // OEMs occasionally drop ACTION_DISPLAY_SETTINGS;
+                        // fall back to the top-level settings and, if even that
+                        // is missing, say so instead of tapping into nothing.
+                        val opened = runCatching {
                             startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))
+                        }.isSuccess || runCatching {
+                            startActivity(Intent(Settings.ACTION_SETTINGS))
+                        }.isSuccess
+                        if (!opened) {
+                            Toast.makeText(
+                                this,
+                                R.string.pull_back_eye_failed,
+                                Toast.LENGTH_SHORT,
+                            ).show()
                         }
                     },
                 )

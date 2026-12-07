@@ -23,6 +23,7 @@ import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.domain.Escalation
+import io.github.watsonagenda.moonbell.domain.PullBackGate
 import io.github.watsonagenda.moonbell.domain.RitualStepSpec
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import java.time.LocalDate
@@ -34,6 +35,15 @@ object MoonbellNotifications {
     const val CHANNEL_WIND_DOWN = "wind_down"
     const val CHANNEL_BEDTIME = "bedtime"
     const val CHANNEL_USAGE = "usage_nudge"
+
+    /**
+     * Dedicated channel for the v2.9 pull-back. It must be created at
+     * IMPORTANCE_HIGH because Android only produces a heads-up banner (the one
+     * thing that reliably appears over another app) on a HIGH channel, and a
+     * channel's importance can never be raised after creation — so the ordinary
+     * IMPORTANCE_DEFAULT [CHANNEL_USAGE] cannot host it.
+     */
+    const val CHANNEL_PULL_BACK = "pull_back"
     const val CHANNEL_MORNING = "morning"
     const val CHANNEL_WIND_DOWN_LIVE = "wind_down_live"
     const val ID_STEP = 400
@@ -97,6 +107,22 @@ object MoonbellNotifications {
             enableVibration(true)
         }
 
+        val pullBack = NotificationChannel(
+            CHANNEL_PULL_BACK,
+            strings.getString(R.string.notification_channel_pull_back),
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = strings.getString(R.string.notification_channel_pull_back_desc)
+            setSound(
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                    .build(),
+            )
+            enableVibration(true)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        }
+
         val morning = NotificationChannel(
             CHANNEL_MORNING,
             strings.getString(R.string.notification_channel_morning),
@@ -123,7 +149,7 @@ object MoonbellNotifications {
             setShowBadge(false)
         }
 
-        manager.createNotificationChannels(listOf(windDown, bedtime, usage, morning, live))
+        manager.createNotificationChannels(listOf(windDown, bedtime, usage, pullBack, morning, live))
     }
 
     fun showTest(context: Context) {
@@ -309,6 +335,7 @@ object MoonbellNotifications {
     /**
      * The "wrap it up" check-in: shows the app we noticed plus one-tap replies
      * (and a budgeted "borrow 5 minutes" when the ledger still has room).
+     * Returns whether the notification was actually posted.
      */
     fun showUsageNudge(
         context: Context,
@@ -316,31 +343,16 @@ object MoonbellNotifications {
         appLabel: String,
         usageTodayText: String,
         borrowAvailable: Boolean,
-        pullBack: Boolean = false,
-    ) {
-        if (!canPost(context)) return
+    ): Boolean {
+        if (!canPost(context)) return false
         val strings = AppLanguage.wrap(context)
         val body = strings.getString(R.string.usage_nudge_text, appLabel, usageTodayText)
-        val openIntent = PendingIntent.getActivity(
-            context,
-            760_000,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
         val builder = base(context, CHANNEL_USAGE)
             .setContentTitle(strings.getString(R.string.usage_nudge_title))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
-            .setContentIntent(openIntent)
-        builder.addAction(
-            NotificationCompat.Action(
-                0,
-                strings.getString(R.string.usage_action_open),
-                openIntent,
-            ),
-        )
         if (borrowAvailable) {
             val borrowIntent = if (settings.hardFrictionEnabled) {
                 PendingIntent.getActivity(
@@ -391,21 +403,66 @@ object MoonbellNotifications {
                 usageReplyIntent(context, "stop", 4, appLabel),
             ),
         )
-        if (pullBack && canUseFullScreen(context)) {
-            val pullBackIntent = Intent(context, PullBackActivity::class.java).apply {
+        return notifyCompat(context, ID_USAGE, builder.build())
+    }
+
+    /**
+     * v2.9 pull-back. Once a watched app has taken 45+ minutes in the evening
+     * window, the next check-in becomes this high-priority heads-up instead of
+     * the ordinary nudge — the one notification type that reliably appears over
+     * another foreground app. Tapping the banner (or the notification in the
+     * shade) opens the full "Time to wrap up" page; the shade carries the same
+     * two exits. The notification reuses [ID_USAGE]: it replaces the pending
+     * check-in in the same slot.
+     */
+    fun showPullBack(context: Context, appLabel: String, usageText: String): Boolean {
+        if (!canPost(context)) return false
+        val strings = AppLanguage.wrap(context)
+        val body = strings.getString(R.string.pull_back_body, appLabel, usageText)
+        val pageIntent = PendingIntent.getActivity(
+            context,
+            760_100,
+            Intent(context, PullBackActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 putExtra(PullBackActivity.EXTRA_APP_LABEL, appLabel)
-                putExtra(PullBackActivity.EXTRA_USAGE_TEXT, usageTodayText)
-            }
-            val pullBackPending = PendingIntent.getActivity(
-                context,
-                760_100,
-                pullBackIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                putExtra(PullBackActivity.EXTRA_USAGE_TEXT, usageText)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val snoozeIntent = PendingIntent.getBroadcast(
+            context,
+            760_101,
+            Intent(context, NotificationActionReceiver::class.java).apply {
+                action = NotificationActionReceiver.ACTION_PULL_BACK_SNOOZE
+                putExtra(NotificationActionReceiver.EXTRA_APP_LABEL, appLabel)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val builder = NotificationCompat.Builder(context, CHANNEL_PULL_BACK)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(strings.getString(R.string.pull_back_title))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pageIntent)
+            .addAction(
+                NotificationCompat.Action(
+                    0,
+                    strings.getString(R.string.pull_back_open),
+                    openAppIntent(context),
+                ),
             )
-            builder.setFullScreenIntent(pullBackPending, true)
-        }
-        notifyCompat(context, ID_USAGE, builder.build())
+            .addAction(
+                NotificationCompat.Action(
+                    0,
+                    strings.getString(R.string.pull_back_snooze, PullBackGate.SNOOZE_MINUTES.toInt()),
+                    snoozeIntent,
+                ),
+            )
+        return notifyCompat(context, ID_USAGE, builder.build())
     }
 
     fun showBorrowGranted(context: Context, remainingTonight: Int, remainingWeek: Int) {
@@ -555,11 +612,12 @@ object MoonbellNotifications {
         return manager.canUseFullScreenIntent()
     }
 
-    private fun notifyCompat(context: Context, id: Int, notification: android.app.Notification) {
+    private fun notifyCompat(context: Context, id: Int, notification: android.app.Notification): Boolean =
         try {
             NotificationManagerCompat.from(context).notify(id, notification)
+            true
         } catch (_: SecurityException) {
             // Notification permission revoked between checks — nothing to do.
+            false
         }
-    }
 }

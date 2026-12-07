@@ -177,6 +177,8 @@
     <string name="usage_note">Everything stays on this device. Moonbell never uploads usage data.</string>
     <string name="notification_channel_usage">Usage nudges</string>
     <string name="notification_channel_usage_desc">A gentle “wrap it up” while you’re on a watched app</string>
+    <string name="notification_channel_pull_back">Pull-back reminder</string>
+    <string name="notification_channel_pull_back_desc">A high-priority banner once a watched app has taken 45 minutes</string>
     <string name="usage_nudge_title">Wrap this up</string>
     <string name="usage_nudge_text">%1$s · %2$s today</string>
     <string name="usage_action_video">Watching video</string>
@@ -187,15 +189,15 @@
 
     <!-- v0.3: borrow ledger, recap, editable ritual -->
     <string name="usage_action_borrow">Borrow 5 min</string>
-    <string name="usage_action_open">Open Moonbell</string>
     <string name="usage_pull_back_title">Pull me back</string>
-    <string name="usage_pull_back_desc">After 45 minutes in a watched app, a full-screen reminder appears. You can turn this off any time.</string>
+    <string name="usage_pull_back_desc">After 45 minutes in a watched app, a high-priority banner appears; tap it for the wrap-up page. You can turn this off any time.</string>
     <string name="pull_back_title">Time to wrap up</string>
     <string name="pull_back_body">%1$s has already had %2$s today. Open Moonbell and let the evening slow down.</string>
     <string name="pull_back_open">Open Moonbell</string>
     <string name="pull_back_snooze">%1$d more minutes</string>
     <string name="pull_back_eye">Tip: turn on the system eye comfort or night mode in display settings — it is easier on the eyes at night.</string>
     <string name="pull_back_eye_action">Open display settings</string>
+    <string name="pull_back_eye_failed">Couldn’t open display settings</string>
     <string name="usage_borrow_granted_title">Borrowed 5 minutes</string>
     <string name="usage_borrow_granted">Tonight: %1$d min left · This week: %2$d min left</string>
     <string name="usage_borrow_denied">No budget left tonight</string>

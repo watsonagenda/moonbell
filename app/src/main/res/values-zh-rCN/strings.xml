@@ -177,6 +177,8 @@
     <string name="usage_note">所有数据只留在本机；晚钟不上传任何使用记录。</string>
     <string name="notification_channel_usage">使用提醒</string>
     <string name="notification_channel_usage_desc">在你刷监视 App 时轻轻戳一下</string>
+    <string name="notification_channel_pull_back">刷久了拉回</string>
+    <string name="notification_channel_pull_back_desc">被勾选的应用用满 45 分钟后弹出的高优先级提醒</string>
     <string name="usage_nudge_title">结束这个，不要玩了</string>
     <string name="usage_nudge_text">%1$s · 今天已用 %2$s</string>
     <string name="usage_action_video">看视频</string>
@@ -187,15 +189,15 @@
 
     <!-- v0.3：借时额度、回顾、可调仪式 -->
     <string name="usage_action_borrow">借 5 分钟</string>
-    <string name="usage_action_open">打开晚钟</string>
     <string name="usage_pull_back_title">刷久了拉回</string>
-    <string name="usage_pull_back_desc">在被勾选的应用用了 45 分钟后，弹出整页提醒。可随时关闭。</string>
+    <string name="usage_pull_back_desc">被勾选的应用用满 45 分钟后，弹出高优先级横幅提醒，点按进入「该收一收了」整页。可随时关闭。</string>
     <string name="pull_back_title">该收一收了</string>
     <string name="pull_back_body">「%1$s」今天已经用了 %2$s。打开晚钟，让晚上慢下来吧。</string>
     <string name="pull_back_open">打开晚钟</string>
     <string name="pull_back_snooze">再刷 %1$d 分钟</string>
     <string name="pull_back_eye">顺手打开系统护眼或夜间模式，晚上的屏幕会舒服一些。</string>
     <string name="pull_back_eye_action">打开显示设置</string>
+    <string name="pull_back_eye_failed">无法打开显示设置</string>
     <string name="usage_borrow_granted_title">已借 5 分钟</string>
     <string name="usage_borrow_granted">今晚还剩 %1$d 分钟 · 本周还剩 %2$d 分钟</string>
     <string name="usage_borrow_denied">今晚额度已用完</string>

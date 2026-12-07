@@ -6,6 +6,7 @@ import android.content.Intent
 import io.github.watsonagenda.moonbell.BedtimeActivity
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.Diagnostics
+import io.github.watsonagenda.moonbell.domain.PullBackGate
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.UsageLedger
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
@@ -21,6 +22,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
             ACTION_ACK -> handleAck(context, app, intent)
             ACTION_USAGE_REPLY -> handleUsageReply(context, app, intent)
             ACTION_BORROW -> handleBorrow(context, app, intent)
+            ACTION_PULL_BACK_SNOOZE -> handlePullBackSnooze(context, app)
         }
     }
 
@@ -101,10 +103,30 @@ class NotificationActionReceiver : BroadcastReceiver() {
         }
     }
 
+    private fun handlePullBackSnooze(context: Context, app: MoonbellApp) {
+        val pending = goAsync()
+        app.appScope.launch {
+            try {
+                app.container.settingsRepository.snoozeUsageNudges(
+                    System.currentTimeMillis() + PullBackGate.SNOOZE_MINUTES * 60_000L,
+                )
+                MoonbellNotifications.cancelUsage(context)
+                Diagnostics.log(
+                    context,
+                    "Action",
+                    "pull-back snooze ${PullBackGate.SNOOZE_MINUTES}min",
+                )
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
     companion object {
         const val ACTION_ACK = "io.github.watsonagenda.moonbell.action.ACK_BEDTIME"
         const val ACTION_USAGE_REPLY = "io.github.watsonagenda.moonbell.action.USAGE_REPLY"
         const val ACTION_BORROW = "io.github.watsonagenda.moonbell.action.BORROW"
+        const val ACTION_PULL_BACK_SNOOZE = "io.github.watsonagenda.moonbell.action.PULL_BACK_SNOOZE"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_USAGE_REPLY = "usage_reply"
         const val EXTRA_APP_LABEL = "app_label"

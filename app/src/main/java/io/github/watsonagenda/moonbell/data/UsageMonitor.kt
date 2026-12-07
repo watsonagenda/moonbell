@@ -70,6 +70,42 @@ object UsageMonitor {
         return stats.associate { it.packageName to it.totalTimeInForeground }
     }
 
+    /**
+     * Foreground time per package from [startMs] to now, reconstructed from
+     * usage events so the total is clipped to the range. queryUsageStats()
+     * rounds up to whole daily buckets — a window that starts at 22:30 would
+     * otherwise count all of the previous day after midnight — so the pull-back
+     * gate uses this instead.
+     */
+    fun usageBetween(context: Context, startMs: Long): Map<String, Long> {
+        val usageStats = context.getSystemService(UsageStatsManager::class.java) ?: return emptyMap()
+        val end = System.currentTimeMillis()
+        if (startMs >= end) return emptyMap()
+        val events = usageStats.queryEvents(startMs, end) ?: return emptyMap()
+        val totals = mutableMapOf<String, Long>()
+        val event = UsageEvents.Event()
+        var current: String? = null
+        var since = startMs
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            val resumed = event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
+                (Build.VERSION.SDK_INT >= 29 && event.eventType == UsageEvents.Event.ACTIVITY_RESUMED)
+            val paused = event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND ||
+                (Build.VERSION.SDK_INT >= 29 && event.eventType == UsageEvents.Event.ACTIVITY_PAUSED)
+            if (resumed) {
+                current?.let { totals[it] = (totals[it] ?: 0L) + (event.timeStamp - since) }
+                current = event.packageName
+                since = event.timeStamp
+            } else if (paused && event.packageName == current) {
+                totals[event.packageName] =
+                    (totals[event.packageName] ?: 0L) + (event.timeStamp - since)
+                current = null
+            }
+        }
+        current?.let { totals[it] = (totals[it] ?: 0L) + (end - since) }
+        return totals
+    }
+
     fun appLabel(context: Context, packageName: String): String = try {
         val pm = context.packageManager
         val info = pm.getApplicationInfo(packageName, 0)

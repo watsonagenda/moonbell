@@ -359,22 +359,24 @@ and the watch surfaces finally speak the watch's language.
 
 **What it is:** the app now reaches into the evening, not just the bedroom.
 
-- **Open from the check-in:** the evening usage notification carries an “Open
-  Moonbell” action (and tapping the body opens the app), so a nudge can become a
-  wind-down in one press instead of a swipe-away.
-- **Full-screen pull-back:** once a watched app has taken 45 minutes today, the
-  next evening check-in escalates to a full-screen page through the existing
-  full-screen-intent path — no new permission; devices without full-screen-intent
-  access fall back to the heads-up notification. It offers one-tap “Open
+- **High-priority pull-back:** once a watched app has taken 45 minutes in the
+  evening window, the next check-in arrives on its own high-importance
+  notification channel — a heads-up banner over whatever is on screen. Tapping
+  the banner opens the full “Time to wrap up” page, which offers one-tap “Open
   Moonbell”, “15 more minutes” (snoozes the nudges), and a jump to the system
-  display settings for eye comfort. It runs at most once per night, and a switch
-  in usage settings turns it off. `PullBackGate` keeps the gating pure and
-  unit-tested.
+  display settings for eye comfort; the notification in the shade carries the
+  same two exits. It runs at most once per night, and a switch in usage settings
+  turns it off. The usage total counts from the start of the evening window, so
+  a 00:30 bedtime does not reset it at midnight. `PullBackGate` keeps the
+  gating pure and unit-tested.
 - Both APKs are version 2.9.0 / versionCode 19.
 
 **What it deliberately is not:** no accessibility-based app blocking, no
-background activity launch, no overlay permission. The pull-back is a choice the
-user can see and switch off, not a hijack.
+background activity launch, no overlay permission, and no full-screen hijack
+while the phone is already unlocked — Android 14+ refuses to start a full-screen
+intent in that state, and an IMPORTANCE_DEFAULT channel produces no heads-up at
+all. The pull-back is a banner the user can see, ignore or switch off, not a
+hijack.
 
 ## v2.x — Next
 
