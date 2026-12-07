@@ -15,7 +15,13 @@ data class UsageRecap(
     val replyCounts: Map<String, Int>,
     val topApp: String?,
     val busiestHour: Int?,
+    val pullBackCount: Int = 0,
+    val promiseCount: Int = 0,
+    val keptCount: Int = 0,
 )
+
+/** Reply markers that annotate the evening instead of being one-tap replies. */
+private val MARKER_REPLIES = setOf("pullback", "promise", "kept")
 
 /**
  * Pure helpers around the borrow ledger and the weekly recap. All times are
@@ -69,23 +75,29 @@ object UsageLedger {
         val since = weekStartDate.atStartOfDay(zone).toInstant().toEpochMilli()
         val weekEvents = events.filter { it.epochMs >= since && it.epochMs <= now.toInstant().toEpochMilli() }
         val counts = weekEvents.groupingBy { it.reply }.eachCount()
+        // Pull-back markers annotate the evening; they are not check-in replies,
+        // so they must not inflate the reply total, the top app or the peak hour.
+        val replyEvents = weekEvents.filter { it.reply !in MARKER_REPLIES }
         val borrowedMinutes = counts["borrow"]?.times(BORROW_STEP_MINUTES) ?: 0
-        val topApp = weekEvents
+        val topApp = replyEvents
             .filter { it.appLabel.isNotBlank() && it.reply != "borrow" }
             .groupingBy { it.appLabel }
             .eachCount()
             .maxByOrNull { it.value }
             ?.key
-        val busiestHour = weekEvents
+        val busiestHour = replyEvents
             .groupBy { Instant.ofEpochMilli(it.epochMs).atZone(zone).hour }
             .maxByOrNull { it.value.size }
             ?.key
         return UsageRecap(
-            totalReplies = weekEvents.size,
+            totalReplies = replyEvents.size,
             borrowedMinutes = borrowedMinutes,
             replyCounts = counts,
             topApp = topApp,
             busiestHour = busiestHour,
+            pullBackCount = counts["pullback"] ?: 0,
+            promiseCount = counts["promise"] ?: 0,
+            keptCount = counts["kept"] ?: 0,
         )
     }
 }

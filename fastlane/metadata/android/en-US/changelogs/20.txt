@@ -1,0 +1,1 @@
+v2.10.0: promise follow-through. “15 more minutes” is now a promise: when the snooze runs out and the same app is still in front, the pull-back returns once — no second snooze, just open Moonbell or put the phone down. The weekly recap counts pull-backs and kept promises. Still no network permission.

@@ -198,6 +198,8 @@
     <string name="pull_back_eye">Tip: turn on the system eye comfort or night mode in display settings — it is easier on the eyes at night.</string>
     <string name="pull_back_eye_action">Open display settings</string>
     <string name="pull_back_eye_failed">Couldn’t open display settings</string>
+    <string name="pull_back_promise_title">Your 15 minutes are up</string>
+    <string name="pull_back_promise_body">%1$s is still open — %2$s this evening. Put it down, or open Moonbell.</string>
     <string name="usage_borrow_granted_title">Borrowed 5 minutes</string>
     <string name="usage_borrow_granted">Tonight: %1$d min left · This week: %2$d min left</string>
     <string name="usage_borrow_denied">No budget left tonight</string>
@@ -223,6 +225,7 @@
     <string name="usage_recap_summary">%1$d replies · %2$d min borrowed</string>
     <string name="usage_recap_top_app">Most-nudged app: %1$s</string>
     <string name="usage_recap_busiest">Peak hour: %1$d:00</string>
+    <string name="usage_recap_pull_back">Pulled back %1$d× · kept the promise %2$d×</string>
     <string name="usage_recap_clear">Clear history</string>
     <string name="ritual_adjust">Adjust</string>
     <string name="ritual_adjust_title">Adjust time</string>

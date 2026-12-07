@@ -15,7 +15,9 @@ import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
@@ -105,6 +107,29 @@ class ReminderScheduler(
         )
         setExact(next.toInstant().toEpochMilli(), pending)
         Diagnostics.log(appContext, "Usage", "next check at $next")
+    }
+
+    /**
+     * v2.10 promise follow-up: arms the one-shot check that comes back when the
+     * 15-minute snooze ends, and moves the regular chain past it so the two
+     * cannot land back to back.
+     */
+    fun schedulePromiseFollowUp(settings: MoonbellSettings, snoozeUntilMs: Long) {
+        val at = snoozeUntilMs + PROMISE_GRACE_MS
+        val intent = Intent(appContext, UsageCheckReceiver::class.java)
+            .setAction(UsageCheckReceiver.ACTION_PROMISE_CHECK)
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            PROMISE_CHECK_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        setExact(at, pending)
+        scheduleNextUsageCheck(
+            settings,
+            ZonedDateTime.ofInstant(Instant.ofEpochMilli(at), ZoneId.systemDefault()),
+        )
+        Diagnostics.log(appContext, "Usage", "promise check at $at")
     }
 
     /**
@@ -296,6 +321,8 @@ class ReminderScheduler(
         const val NIGHTS_AHEAD = 7
         const val MAX_STEPS = 24
         const val USAGE_CHECK_REQUEST_CODE = 2_000_001
+        const val PROMISE_CHECK_REQUEST_CODE = 2_000_002
+        const val PROMISE_GRACE_MS = 5_000L
         const val CAPSULE_LEAD_MINUTES = 120L
     }
 }

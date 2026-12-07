@@ -155,6 +155,11 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
             adb exec-out screencap -p > screenshots/07-pullback-zh.png
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es language zh-CN --es screen pullback --es pullback_mode promise --es pullback_app 抖音 --es pullback_usage 2小时10分
+            sleep 12
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
+            sleep 1
+            adb exec-out screencap -p > screenshots/07b-pullback-promise-zh.png
             adb logcat -d -t 3000 > screenshots/logcat.txt
             ./gradlew connectedDebugAndroidTest
 

@@ -10,17 +10,22 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
-import io.github.watsonagenda.moonbell.domain.PullBackGate
 import io.github.watsonagenda.moonbell.data.AppLanguage
+import io.github.watsonagenda.moonbell.domain.PullBackGate
+import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.ui.screens.PullBackScreen
 import io.github.watsonagenda.moonbell.ui.theme.MoonbellTheme
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.coroutines.launch
 
 /**
- * The full "Time to wrap up" page, opened by tapping the v2.9 pull-back
- * heads-up (or its notification in the shade). Two clear exits — open
- * Moonbell, or snooze the nudges for 15 minutes — plus a one-tap jump to the
- * system display settings for eye comfort.
+ * The "Time to wrap up" page, opened by tapping the pull-back heads-up (or its
+ * notification in the shade). On the first pull-back it offers open Moonbell,
+ * snooze the nudges for 15 minutes, and a jump to the system display settings
+ * for eye comfort; the v2.10 promise follow-up reopens it without a second
+ * snooze, offering open Moonbell or putting the phone down for the night.
  */
 class PullBackActivity : ComponentActivity() {
 
@@ -34,14 +39,18 @@ class PullBackActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
-        val repository = (application as? MoonbellApp)?.container?.settingsRepository
+        val container = (application as? MoonbellApp)?.container
+        val repository = container?.settingsRepository
+        val scheduler = container?.reminderScheduler
         val appLabel = intent.getStringExtra(EXTRA_APP_LABEL).orEmpty()
         val usageText = intent.getStringExtra(EXTRA_USAGE_TEXT).orEmpty()
+        val promise = intent.getStringExtra(EXTRA_MODE) == MODE_PROMISE
         setContent {
             MoonbellTheme {
                 PullBackScreen(
                     appLabel = appLabel,
                     usageText = usageText,
+                    promise = promise,
                     onOpenMoonbell = {
                         startActivity(
                             Intent(this, MainActivity::class.java)
@@ -51,9 +60,38 @@ class PullBackActivity : ComponentActivity() {
                     },
                     onSnooze = {
                         lifecycleScope.launch {
-                            repository?.snoozeUsageNudges(
-                                System.currentTimeMillis() + PullBackGate.SNOOZE_MINUTES * 60_000L,
-                            )
+                            val until = System.currentTimeMillis() +
+                                PullBackGate.SNOOZE_MINUTES * 60_000L
+                            repository?.snoozeUsageNudges(until)
+                            val settings = runCatching {
+                                repository?.settingsSnapshot()
+                            }.getOrNull()
+                            if (settings != null) {
+                                runCatching {
+                                    scheduler?.schedulePromiseFollowUp(settings, until)
+                                }
+                            }
+                            finish()
+                        }
+                    },
+                    onPutDown = {
+                        lifecycleScope.launch {
+                            val settings = runCatching {
+                                repository?.settingsSnapshot()
+                            }.getOrNull()
+                            if (settings != null) {
+                                val now = ZonedDateTime.now()
+                                val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
+                                val windowEnd = SleepPlanEngine.bedtimeInstant(
+                                    nightOf,
+                                    settings.bedtime,
+                                    ZoneId.systemDefault(),
+                                ).plusMinutes(UsageSchedule.WINDOW_AFTER_BEDTIME_MINUTES)
+                                repository?.snoozeUsageNudges(
+                                    windowEnd.toInstant().toEpochMilli(),
+                                )
+                            }
+                            repository?.recordUsageMarker("kept", appLabel)
                             finish()
                         }
                     },
@@ -82,5 +120,7 @@ class PullBackActivity : ComponentActivity() {
     companion object {
         const val EXTRA_APP_LABEL = "pull_back_app_label"
         const val EXTRA_USAGE_TEXT = "pull_back_usage_text"
+        const val EXTRA_MODE = "pull_back_mode"
+        const val MODE_PROMISE = "promise"
     }
 }

@@ -33,9 +33,11 @@ import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 
 /**
- * The v2.9 evening pull-back page: a gentle but unmistakable interruption once
- * a watched app has taken 45+ minutes tonight. Two exits plus a one-tap jump to
- * the system display settings for eye comfort. Also used as a debug-only
+ * The evening pull-back page: a gentle but unmistakable interruption once a
+ * watched app has taken 45+ minutes tonight. The first pull-back offers open
+ * Moonbell, a 15-minute snooze, and a one-tap jump to the system display
+ * settings for eye comfort; the v2.10 promise follow-up ([promise]) drops the
+ * snooze and offers putting the phone down instead. Also used as a debug-only
  * preview route for CI screenshots.
  *
  * The content scrolls and keeps clear of the system bars so large font scales
@@ -48,7 +50,11 @@ fun PullBackScreen(
     onOpenMoonbell: () -> Unit,
     onSnooze: () -> Unit,
     onDisplaySettings: () -> Unit,
+    promise: Boolean = false,
+    onPutDown: () -> Unit = {},
 ) {
+    val titleRes = if (promise) R.string.pull_back_promise_title else R.string.pull_back_title
+    val bodyRes = if (promise) R.string.pull_back_promise_body else R.string.pull_back_body
     AuroraBackground(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
             Column(
@@ -63,14 +69,14 @@ fun PullBackScreen(
                 CrescentMoon(size = 96.dp)
                 Spacer(Modifier.height(28.dp))
                 Text(
-                    text = stringResource(R.string.pull_back_title),
+                    text = stringResource(titleRes),
                     style = MaterialTheme.typography.headlineLarge,
                     color = TextPrimary,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = stringResource(R.string.pull_back_body, appLabel, usageText),
+                    text = stringResource(bodyRes, appLabel, usageText),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary,
                     textAlign = TextAlign.Center,
@@ -81,14 +87,23 @@ fun PullBackScreen(
                     onClick = onOpenMoonbell,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                TextButton(onClick = onSnooze) {
-                    Text(
-                        text = stringResource(
-                            R.string.pull_back_snooze,
-                            PullBackGate.SNOOZE_MINUTES.toInt(),
-                        ),
-                        color = MoonCream,
-                    )
+                if (promise) {
+                    TextButton(onClick = onPutDown) {
+                        Text(
+                            text = stringResource(R.string.usage_action_stop),
+                            color = MoonCream,
+                        )
+                    }
+                } else {
+                    TextButton(onClick = onSnooze) {
+                        Text(
+                            text = stringResource(
+                                R.string.pull_back_snooze,
+                                PullBackGate.SNOOZE_MINUTES.toInt(),
+                            ),
+                            color = MoonCream,
+                        )
+                    }
                 }
                 Spacer(Modifier.height(24.dp))
                 Text(

@@ -86,4 +86,26 @@ class UsageLedgerTest {
         assertEquals(21, recap.busiestHour)
         assertEquals(2, recap.replyCounts["video"])
     }
+
+    @Test
+    fun `pull-back markers annotate the recap without inflating replies`() {
+        val now = ZonedDateTime.of(2026, 12, 3, 22, 0, 0, 0, zone)
+        fun at(day: Int, hour: Int) = ZonedDateTime.of(2026, 12, day, hour, 0, 0, 0, zone)
+            .toInstant().toEpochMilli()
+        val events = listOf(
+            UsageEvent(at(3, 20), "Douyin", "pullback"),
+            UsageEvent(at(3, 21), "Douyin", "video"),
+            UsageEvent(at(3, 21), "Douyin", "promise"),
+            UsageEvent(at(3, 21), "WeChat", "chat"),
+            UsageEvent(at(3, 22), "Douyin", "kept"),
+        )
+        val recap = UsageLedger.recap(events, now, weekStart)
+        assertEquals(2, recap.totalReplies)
+        assertEquals(1, recap.pullBackCount)
+        assertEquals(1, recap.promiseCount)
+        assertEquals(1, recap.keptCount)
+        assertEquals("Douyin", recap.topApp)
+        assertEquals(21, recap.busiestHour)
+        assertEquals(0, recap.borrowedMinutes)
+    }
 }

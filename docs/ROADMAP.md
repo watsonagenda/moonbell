@@ -378,6 +378,29 @@ intent in that state, and an IMPORTANCE_DEFAULT channel produces no heads-up at
 all. The pull-back is a banner the user can see, ignore or switch off, not a
 hijack.
 
+## v2.10 — Promise follow-through ✅ (released 2026-12-07)
+
+**What it is:** “15 more minutes” becomes a promise the app keeps for you.
+
+- **One follow-up, no second snooze:** pressing “15 more minutes” on the
+  pull-back now arms a one-shot follow-up for the moment the snooze ends. If
+  the same watched app is still in front, the pull-back returns once on the
+  same high-priority channel — this time with only two exits: open Moonbell, or
+  put the phone down (which silences the rest of the night's nudges and is
+  counted as a kept promise). The regular check-in chain is moved past that
+  moment so the two alarms cannot land back to back.
+- **Local pull-back ledger:** every pull-back shown, every promise follow-up
+  and every kept promise is appended to the same on-device event log that
+  powers the weekly recap; the recap now shows “pulled back N× · kept the
+  promise M×”. Markers never inflate reply counts, the most-nudged app or the
+  peak hour.
+- Both APKs are version 2.10.0 / versionCode 20.
+
+**What it deliberately is not:** no second infinite snooze chain — one promise,
+one follow-up. No accessibility or overlay tricks: the follow-up is the same
+heads-up banner the user has already seen and can switch off wholesale in usage
+settings.
+
 ## v2.x — Next
 
 More local experiments and ambient refinements. Still no cloud.
@@ -400,5 +423,6 @@ HarmonyOS bedside battery; `v2.5` = kept experiment changes, the period trend an
 HarmonyOS bedside wake time; `v2.6` = repeatable experiments and the HarmonyOS bedside
 streak; `v2.7` = experiment status on Tonight and localized watch wording; `v2.8` =
 experiments that can move a ritual step either earlier or later; `v2.9` = proactive
-pulls into the evening. We do
+pulls into the evening; `v2.10` = the 15-minute promise follow-up and a local pull-back
+recap. We do
 not plan a "V3" until v2 has shipped and earned it.

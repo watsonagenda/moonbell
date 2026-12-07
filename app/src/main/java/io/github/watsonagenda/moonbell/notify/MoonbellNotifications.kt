@@ -465,6 +465,63 @@ object MoonbellNotifications {
         return notifyCompat(context, ID_USAGE, builder.build())
     }
 
+    /**
+     * v2.10 promise follow-up. Fifteen minutes after "snooze", if the same app
+     * is still in front, the watch comes back once on the same high-priority
+     * channel — this time without another snooze: open Moonbell, or put it down
+     * (which silences the rest of the night's nudges).
+     */
+    fun showPromisePullBack(context: Context, appLabel: String, usageText: String): Boolean {
+        if (!canPost(context)) return false
+        val strings = AppLanguage.wrap(context)
+        val body = strings.getString(R.string.pull_back_promise_body, appLabel, usageText)
+        val pageIntent = PendingIntent.getActivity(
+            context,
+            760_100,
+            Intent(context, PullBackActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra(PullBackActivity.EXTRA_APP_LABEL, appLabel)
+                putExtra(PullBackActivity.EXTRA_USAGE_TEXT, usageText)
+                putExtra(PullBackActivity.EXTRA_MODE, PullBackActivity.MODE_PROMISE)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val putDownIntent = PendingIntent.getBroadcast(
+            context,
+            760_102,
+            Intent(context, NotificationActionReceiver::class.java).apply {
+                action = NotificationActionReceiver.ACTION_PROMISE_PUT_DOWN
+                putExtra(NotificationActionReceiver.EXTRA_APP_LABEL, appLabel)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val builder = NotificationCompat.Builder(context, CHANNEL_PULL_BACK)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(strings.getString(R.string.pull_back_promise_title))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pageIntent)
+            .addAction(
+                NotificationCompat.Action(
+                    0,
+                    strings.getString(R.string.pull_back_open),
+                    openAppIntent(context),
+                ),
+            )
+            .addAction(
+                NotificationCompat.Action(
+                    0,
+                    strings.getString(R.string.usage_action_stop),
+                    putDownIntent,
+                ),
+            )
+        return notifyCompat(context, ID_USAGE, builder.build())
+    }
+
     fun showBorrowGranted(context: Context, remainingTonight: Int, remainingWeek: Int) {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)

@@ -198,6 +198,8 @@
     <string name="pull_back_eye">顺手打开系统护眼或夜间模式，晚上的屏幕会舒服一些。</string>
     <string name="pull_back_eye_action">打开显示设置</string>
     <string name="pull_back_eye_failed">无法打开显示设置</string>
+    <string name="pull_back_promise_title">说好的 15 分钟到了</string>
+    <string name="pull_back_promise_body">「%1$s」还在前台——今晚已经用了 %2$s。放下它，或者打开晚钟。</string>
     <string name="usage_borrow_granted_title">已借 5 分钟</string>
     <string name="usage_borrow_granted">今晚还剩 %1$d 分钟 · 本周还剩 %2$d 分钟</string>
     <string name="usage_borrow_denied">今晚额度已用完</string>
@@ -223,6 +225,7 @@
     <string name="usage_recap_summary">%1$d 次回执 · 借出 %2$d 分钟</string>
     <string name="usage_recap_top_app">最常被点名：%1$s</string>
     <string name="usage_recap_busiest">高峰时段：%1$d 点</string>
+    <string name="usage_recap_pull_back">被拉回 %1$d 次 · 守约放下 %2$d 次</string>
     <string name="usage_recap_clear">清空记录</string>
     <string name="ritual_adjust">调整</string>
     <string name="ritual_adjust_title">调整时间</string>

@@ -221,6 +221,17 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    /**
+     * Appends a pull-back marker ("pullback", "promise" or "kept") to the local
+     * event log without touching the last-reply fields — markers annotate the
+     * evening for the weekly recap rather than answering a check-in.
+     */
+    suspend fun recordUsageMarker(kind: String, appLabel: String) {
+        context.moonbellDataStore.edit { prefs ->
+            appendEvent(prefs, UsageEvent(System.currentTimeMillis(), appLabel, kind))
+        }
+    }
+
     suspend fun clearUsageEvents() {
         context.moonbellDataStore.edit { it.remove(KEY_USAGE_EVENTS) }
     }
