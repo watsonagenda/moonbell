@@ -78,7 +78,7 @@ class UsageCheckReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handleRegularCheck(
+    private suspend fun handleRegularCheck(
         context: Context,
         app: MoonbellApp,
         settings: MoonbellSettings,
@@ -163,7 +163,7 @@ class UsageCheckReceiver : BroadcastReceiver() {
         )
     }
 
-    private fun handlePromise(
+    private suspend fun handlePromise(
         context: Context,
         app: MoonbellApp,
         settings: MoonbellSettings,
