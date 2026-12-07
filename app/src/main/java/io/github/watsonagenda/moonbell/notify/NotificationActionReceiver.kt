@@ -55,12 +55,18 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 Diagnostics.log(context, "Action", "usage reply=$reply app=$appLabel")
                 MoonbellNotifications.cancelUsage(context)
                 if (reply == REPLY_STOP) {
-                    // "Putting it down": no more usage nudges until the window ends.
+                    // "Putting it down": no more usage nudges until the window
+                    // ends. Only silence a window that is open right now — a
+                    // stale morning tap must not suppress the upcoming evening.
                     val now = ZonedDateTime.now()
-                    val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
-                    val windowEnd = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
-                        .plusMinutes(UsageSchedule.WINDOW_AFTER_BEDTIME_MINUTES)
-                    repository.snoozeUsageNudges(windowEnd.toInstant().toEpochMilli())
+                    val window = UsageSchedule.windowsAround(
+                        now,
+                        settings.bedtime,
+                        settings.usageStart,
+                    ).firstOrNull { !now.isBefore(it.start) && now.isBefore(it.end) }
+                    if (window != null) {
+                        repository.snoozeUsageNudges(window.end.toInstant().toEpochMilli())
+                    }
                 }
             } finally {
                 pending.finish()
