@@ -215,7 +215,7 @@ class ReminderReceiver : BroadcastReceiver() {
 
     private fun foregroundWatchedAppLabel(context: Context, settings: MoonbellSettings): String? {
         if (settings.watchedPackages.isEmpty() || !UsageMonitor.hasUsageAccess(context)) return null
-        val foreground = UsageMonitor.foregroundPackage(context, 12) ?: return null
+        val foreground = UsageMonitor.foregroundPackage(context) ?: return null
         return if (foreground in settings.watchedPackages) {
             UsageMonitor.appLabel(context, foreground)
         } else {

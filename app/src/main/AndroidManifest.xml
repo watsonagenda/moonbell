@@ -69,6 +69,7 @@
             android:name=".BedtimeActivity"
             android:excludeFromRecents="true"
             android:exported="false"
+            android:launchMode="singleInstance"
             android:showWhenLocked="true"
             android:theme="@style/Theme.Moonbell"
             android:turnScreenOn="true" />

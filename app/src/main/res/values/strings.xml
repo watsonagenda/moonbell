@@ -192,7 +192,7 @@
     <string name="usage_pull_back_title">Pull me back</string>
     <string name="usage_pull_back_desc">After 45 minutes in a watched app, a high-priority banner appears; tap it for the wrap-up page. You can turn this off any time.</string>
     <string name="pull_back_title">Time to wrap up</string>
-    <string name="pull_back_body">%1$s has already had %2$s today. Open Moonbell and let the evening slow down.</string>
+    <string name="pull_back_body">%1$s has already taken %2$s this evening. Open Moonbell and let the evening slow down.</string>
     <string name="pull_back_open">Open Moonbell</string>
     <string name="pull_back_snooze">%1$d more minutes</string>
     <string name="pull_back_eye">Tip: turn on the system eye comfort or night mode in display settings — it is easier on the eyes at night.</string>

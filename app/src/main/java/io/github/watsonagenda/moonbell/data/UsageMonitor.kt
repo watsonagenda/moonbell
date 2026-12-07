@@ -26,6 +26,12 @@ data class InstalledApp(
  */
 object UsageMonitor {
 
+    /**
+     * How far before a range start (or the current moment) usage events are
+     * read, so a session that began earlier is still reconstructed correctly.
+     */
+    private const val SESSION_LOOKBACK_MS = 12L * 60L * 60L * 1000L
+
     fun hasUsageAccess(context: Context): Boolean {
         val ops = context.getSystemService(AppOpsManager::class.java) ?: return false
         @Suppress("DEPRECATION")
@@ -44,20 +50,34 @@ object UsageMonitor {
         return keyguard?.isKeyguardLocked != true
     }
 
-    fun foregroundPackage(context: Context, lookbackMinutes: Long): String? {
+    /**
+     * The package actually in the foreground right now, or null.
+     *
+     * Rebuilt from resume/pause events rather than "the last resume seen in a
+     * few minutes": the last resume wins until that same package pauses, and
+     * the scan reaches back twelve hours, so a long uninterrupted session —
+     * exactly the case the evening nudges exist for — is still detected when
+     * no resume event happened recently.
+     */
+    fun foregroundPackage(context: Context): String? {
         val usageStats = context.getSystemService(UsageStatsManager::class.java) ?: return null
         val end = System.currentTimeMillis()
-        val begin = end - lookbackMinutes.coerceAtLeast(1) * 60_000L
-        val events = usageStats.queryEvents(begin, end) ?: return null
-        var last: String? = null
+        val events = usageStats.queryEvents(end - SESSION_LOOKBACK_MS, end) ?: return null
+        var current: String? = null
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
             val resumed = event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
                 (Build.VERSION.SDK_INT >= 29 && event.eventType == UsageEvents.Event.ACTIVITY_RESUMED)
-            if (resumed) last = event.packageName
+            val paused = event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND ||
+                (Build.VERSION.SDK_INT >= 29 && event.eventType == UsageEvents.Event.ACTIVITY_PAUSED)
+            if (resumed) {
+                current = event.packageName
+            } else if (paused && event.packageName == current) {
+                current = null
+            }
         }
-        return last
+        return current
     }
 
     fun todayUsageByPackage(context: Context): Map<String, Long> {
@@ -75,34 +95,41 @@ object UsageMonitor {
      * usage events so the total is clipped to the range. queryUsageStats()
      * rounds up to whole daily buckets — a window that starts at 22:30 would
      * otherwise count all of the previous day after midnight — so the pull-back
-     * gate uses this instead.
+     * gate uses this instead. Events are read from [SESSION_LOOKBACK_MS] before
+     * [startMs] so a session already running when the range began is counted
+     * from the range start rather than dropped.
      */
     fun usageBetween(context: Context, startMs: Long): Map<String, Long> {
         val usageStats = context.getSystemService(UsageStatsManager::class.java) ?: return emptyMap()
         val end = System.currentTimeMillis()
         if (startMs >= end) return emptyMap()
-        val events = usageStats.queryEvents(startMs, end) ?: return emptyMap()
+        val events = usageStats.queryEvents(startMs - SESSION_LOOKBACK_MS, end) ?: return emptyMap()
         val totals = mutableMapOf<String, Long>()
         val event = UsageEvents.Event()
         var current: String? = null
         var since = startMs
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
+            // Events before the range only establish who was in front; their
+            // timestamps are clamped so no time outside the range is credited.
+            val at = event.timeStamp.coerceAtLeast(startMs)
             val resumed = event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
                 (Build.VERSION.SDK_INT >= 29 && event.eventType == UsageEvents.Event.ACTIVITY_RESUMED)
             val paused = event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND ||
                 (Build.VERSION.SDK_INT >= 29 && event.eventType == UsageEvents.Event.ACTIVITY_PAUSED)
             if (resumed) {
-                current?.let { totals[it] = (totals[it] ?: 0L) + (event.timeStamp - since) }
+                current?.let { if (at > since) totals[it] = (totals[it] ?: 0L) + (at - since) }
                 current = event.packageName
-                since = event.timeStamp
+                since = at
             } else if (paused && event.packageName == current) {
-                totals[event.packageName] =
-                    (totals[event.packageName] ?: 0L) + (event.timeStamp - since)
+                if (at > since) {
+                    totals[event.packageName] =
+                        (totals[event.packageName] ?: 0L) + (at - since)
+                }
                 current = null
             }
         }
-        current?.let { totals[it] = (totals[it] ?: 0L) + (end - since) }
+        current?.let { if (end > since) totals[it] = (totals[it] ?: 0L) + (end - since) }
         return totals
     }
 

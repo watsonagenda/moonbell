@@ -107,6 +107,24 @@ class ReminderScheduler(
         Diagnostics.log(appContext, "Usage", "next check at $next")
     }
 
+    /**
+     * Arms one plain usage check after [delayMinutes], used only when the
+     * settings store could not be read: [scheduleNextUsageCheck] needs settings
+     * and would otherwise cancel the one-shot chain outright.
+     */
+    fun scheduleUsageCheckFallback(delayMinutes: Long = 30L) {
+        val intent = Intent(appContext, UsageCheckReceiver::class.java)
+            .setAction(UsageCheckReceiver.ACTION_USAGE_CHECK)
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            USAGE_CHECK_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        setExact(System.currentTimeMillis() + delayMinutes * 60_000L, pending)
+        Diagnostics.log(appContext, "Usage", "fallback check in $delayMinutes min")
+    }
+
     private fun cancelUsageCheck() {
         val pending = PendingIntent.getBroadcast(
             appContext,

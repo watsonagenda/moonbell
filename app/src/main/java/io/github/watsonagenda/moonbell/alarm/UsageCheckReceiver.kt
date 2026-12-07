@@ -20,7 +20,8 @@ import kotlinx.coroutines.launch
 /**
  * Fires every N minutes inside the evening usage window. If a watched app is
  * in front, posts the "wrap it up" check-in with one-tap state replies — or,
- * once that app has taken 45 minutes tonight, the high-priority pull-back.
+ * once that app has taken 45 minutes in this evening's window, the
+ * high-priority pull-back.
  */
 class UsageCheckReceiver : BroadcastReceiver() {
 
@@ -29,28 +30,30 @@ class UsageCheckReceiver : BroadcastReceiver() {
         val app = context.applicationContext as? MoonbellApp ?: return
         val pending = goAsync()
         app.appScope.launch {
-            // Fall back to defaults if the store read fails: the next check
-            // must still be scheduled even on a bad read, or the one-shot
-            // alarm chain would stop for good.
-            val settings = runCatching { app.container.settingsRepository.settingsSnapshot() }
-                .getOrDefault(MoonbellSettings())
+            val settings = runCatching {
+                app.container.settingsRepository.settingsSnapshot()
+            }.getOrNull()
             try {
+                if (settings == null) {
+                    // Without settings scheduleNextUsageCheck() would cancel
+                    // the chain outright, so arm a plain retry instead of
+                    // losing the rest of tonight's checks.
+                    Diagnostics.log(context, "Usage", "settings read failed; retry in 30 min")
+                    runCatching { app.container.reminderScheduler.scheduleUsageCheckFallback() }
+                    return@launch
+                }
                 val now = ZonedDateTime.now()
                 val inWindow = UsageSchedule.isInWindow(now, settings.bedtime, settings.usageStart)
                 var foreground: String? = null
                 var nudged = false
                 var pullBack = false
                 if (shouldNudge(context, settings, now)) {
-                    foreground = UsageMonitor.foregroundPackage(
-                        context,
-                        settings.usageIntervalMinutes.toLong() + 5,
-                    )
+                    foreground = UsageMonitor.foregroundPackage(context)
                     if (foreground != null && foreground in settings.watchedPackages) {
-                        val usageTodayMs = UsageMonitor.todayUsageByPackage(context)[foreground] ?: 0L
-                        // Count from the start of the evening window, not from
-                        // midnight: with a 00:30 bedtime the window starts the
-                        // evening before, and a "today" total would reset at
-                        // 00:00 and hide the 45 minutes already spent.
+                        // The pull-back gate counts this evening's window, not
+                        // the calendar day: with a 00:30 bedtime the window
+                        // starts the evening before, and a since-midnight
+                        // total would also let afternoon usage trigger it.
                         val window = UsageSchedule.windowsAround(
                             now,
                             settings.bedtime,
@@ -62,28 +65,35 @@ class UsageCheckReceiver : BroadcastReceiver() {
                                 it.start.toInstant().toEpochMilli(),
                             )[foreground]
                         } ?: 0L
-                        val usageMs = maxOf(usageTodayMs, windowUsageMs)
-                        val minutes = (usageMs / 60_000L).toInt()
-                        val usageText = AppLanguage.wrap(context)
-                            .getString(R.string.usage_minutes_short, minutes)
+                        val todayUsageMs =
+                            UsageMonitor.todayUsageByPackage(context)[foreground] ?: 0L
+                        val strings = AppLanguage.wrap(context)
                         val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
                         val weekStart = UsageLedger.weekStart(now.toLocalDate())
                         val borrowAvailable = UsageLedger.canBorrow(settings, nightOf, weekStart)
                         pullBack = PullBackGate.due(
-                            usageMs,
+                            windowUsageMs,
                             settings.pullBackShownNightEpochDay,
                             nightOf,
                             settings.usagePullBackEnabled,
                         )
                         val appLabel = UsageMonitor.appLabel(context, foreground)
                         val posted = if (pullBack) {
-                            MoonbellNotifications.showPullBack(context, appLabel, usageText)
+                            val tonightText = strings.getString(
+                                R.string.usage_minutes_short,
+                                (windowUsageMs / 60_000L).toInt(),
+                            )
+                            MoonbellNotifications.showPullBack(context, appLabel, tonightText)
                         } else {
+                            val todayText = strings.getString(
+                                R.string.usage_minutes_short,
+                                (todayUsageMs / 60_000L).toInt(),
+                            )
                             MoonbellNotifications.showUsageNudge(
                                 context,
                                 settings,
                                 appLabel,
-                                usageText,
+                                todayText,
                                 borrowAvailable,
                             )
                         }
@@ -105,7 +115,9 @@ class UsageCheckReceiver : BroadcastReceiver() {
                         "snoozeUntil=${settings.usageSnoozeUntilEpochMs}",
                 )
             } finally {
-                runCatching { app.container.reminderScheduler.scheduleNextUsageCheck(settings) }
+                if (settings != null) {
+                    runCatching { app.container.reminderScheduler.scheduleNextUsageCheck(settings) }
+                }
                 pending.finish()
             }
         }

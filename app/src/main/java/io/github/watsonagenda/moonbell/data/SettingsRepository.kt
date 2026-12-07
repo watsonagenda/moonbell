@@ -59,7 +59,7 @@ data class MoonbellSettings(
     val usageIntervalMinutes: Int = 20,
     val watchedPackages: Set<String> = emptySet(),
     val usageSnoozeUntilEpochMs: Long = 0L,
-    /** Full-screen pull-back after 45+ minutes in a watched app (v2.9). */
+    /** High-priority pull-back after 45+ minutes in a watched app this evening (v2.9). */
     val usagePullBackEnabled: Boolean = true,
     val pullBackShownNightEpochDay: Long = 0L,
     val lastUsageReply: String? = null,
@@ -208,7 +208,7 @@ class SettingsRepository(private val context: Context) {
         context.moonbellDataStore.edit { it[KEY_USAGE_PULL_BACK] = enabled }
     }
 
-    /** Remembers that the full-screen pull-back already ran for this night. */
+    /** Remembers that the pull-back already ran for this night. */
     suspend fun markPullBackShown(night: LocalDate) {
         context.moonbellDataStore.edit { it[KEY_PULL_BACK_NIGHT] = night.toEpochDay() }
     }

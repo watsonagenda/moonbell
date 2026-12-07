@@ -192,7 +192,7 @@
     <string name="usage_pull_back_title">刷久了拉回</string>
     <string name="usage_pull_back_desc">被勾选的应用用满 45 分钟后，弹出高优先级横幅提醒，点按进入「该收一收了」整页。可随时关闭。</string>
     <string name="pull_back_title">该收一收了</string>
-    <string name="pull_back_body">「%1$s」今天已经用了 %2$s。打开晚钟，让晚上慢下来吧。</string>
+    <string name="pull_back_body">「%1$s」今晚已经用了 %2$s。打开晚钟，让晚上慢下来吧。</string>
     <string name="pull_back_open">打开晚钟</string>
     <string name="pull_back_snooze">再刷 %1$d 分钟</string>
     <string name="pull_back_eye">顺手打开系统护眼或夜间模式，晚上的屏幕会舒服一些。</string>
