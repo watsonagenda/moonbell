@@ -12,11 +12,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.domain.PullBackGate
-import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.ui.screens.PullBackScreen
 import io.github.watsonagenda.moonbell.ui.theme.MoonbellTheme
-import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlinx.coroutines.launch
 
@@ -44,6 +42,7 @@ class PullBackActivity : ComponentActivity() {
         val scheduler = container?.reminderScheduler
         val appLabel = intent.getStringExtra(EXTRA_APP_LABEL).orEmpty()
         val usageText = intent.getStringExtra(EXTRA_USAGE_TEXT).orEmpty()
+        val packageName = intent.getStringExtra(EXTRA_PACKAGE).orEmpty()
         val promise = intent.getStringExtra(EXTRA_MODE) == MODE_PROMISE
         setContent {
             MoonbellTheme {
@@ -62,7 +61,7 @@ class PullBackActivity : ComponentActivity() {
                         lifecycleScope.launch {
                             val until = System.currentTimeMillis() +
                                 PullBackGate.SNOOZE_MINUTES * 60_000L
-                            repository?.snoozeUsageNudges(until)
+                            runCatching { repository?.beginPullBackSnooze(until, packageName) }
                             val settings = runCatching {
                                 repository?.settingsSnapshot()
                             }.getOrNull()
@@ -80,18 +79,26 @@ class PullBackActivity : ComponentActivity() {
                                 repository?.settingsSnapshot()
                             }.getOrNull()
                             if (settings != null) {
+                                // Only silence a window that is open right now:
+                                // a stale promise page tapped the next morning
+                                // must not suppress the upcoming evening.
                                 val now = ZonedDateTime.now()
-                                val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
-                                val windowEnd = SleepPlanEngine.bedtimeInstant(
-                                    nightOf,
+                                val window = UsageSchedule.windowsAround(
+                                    now,
                                     settings.bedtime,
-                                    ZoneId.systemDefault(),
-                                ).plusMinutes(UsageSchedule.WINDOW_AFTER_BEDTIME_MINUTES)
-                                repository?.snoozeUsageNudges(
-                                    windowEnd.toInstant().toEpochMilli(),
-                                )
+                                    settings.usageStart,
+                                ).firstOrNull {
+                                    !now.isBefore(it.start) && now.isBefore(it.end)
+                                }
+                                if (window != null) {
+                                    repository?.snoozeUsageNudges(
+                                        window.end.toInstant().toEpochMilli(),
+                                    )
+                                    repository?.recordUsageMarker("kept", appLabel)
+                                }
                             }
-                            repository?.recordUsageMarker("kept", appLabel)
+                            io.github.watsonagenda.moonbell.notify.MoonbellNotifications
+                                .cancelUsage(this@PullBackActivity)
                             finish()
                         }
                     },
@@ -120,6 +127,7 @@ class PullBackActivity : ComponentActivity() {
     companion object {
         const val EXTRA_APP_LABEL = "pull_back_app_label"
         const val EXTRA_USAGE_TEXT = "pull_back_usage_text"
+        const val EXTRA_PACKAGE = "pull_back_package"
         const val EXTRA_MODE = "pull_back_mode"
         const val MODE_PROMISE = "promise"
     }

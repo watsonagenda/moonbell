@@ -20,8 +20,6 @@ data class UsageRecap(
     val keptCount: Int = 0,
 )
 
-/** Reply markers that annotate the evening instead of being one-tap replies. */
-private val MARKER_REPLIES = setOf("pullback", "promise", "kept")
 
 /**
  * Pure helpers around the borrow ledger and the weekly recap. All times are
@@ -29,6 +27,9 @@ private val MARKER_REPLIES = setOf("pullback", "promise", "kept")
  */
 object UsageLedger {
     const val BORROW_STEP_MINUTES = 5
+
+    /** Reply markers that annotate the evening instead of being one-tap replies. */
+    val MARKER_REPLIES: Set<String> = setOf("pullback", "promise", "kept")
 
     fun weekStart(date: LocalDate): LocalDate =
         date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))

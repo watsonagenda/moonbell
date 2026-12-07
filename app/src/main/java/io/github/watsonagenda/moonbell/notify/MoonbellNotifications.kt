@@ -415,7 +415,12 @@ object MoonbellNotifications {
      * two exits. The notification reuses [ID_USAGE]: it replaces the pending
      * check-in in the same slot.
      */
-    fun showPullBack(context: Context, appLabel: String, usageText: String): Boolean {
+    fun showPullBack(
+        context: Context,
+        appLabel: String,
+        usageText: String,
+        packageName: String,
+    ): Boolean {
         if (!canPost(context)) return false
         val strings = AppLanguage.wrap(context)
         val body = strings.getString(R.string.pull_back_body, appLabel, usageText)
@@ -426,6 +431,7 @@ object MoonbellNotifications {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 putExtra(PullBackActivity.EXTRA_APP_LABEL, appLabel)
                 putExtra(PullBackActivity.EXTRA_USAGE_TEXT, usageText)
+                putExtra(PullBackActivity.EXTRA_PACKAGE, packageName)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -435,6 +441,7 @@ object MoonbellNotifications {
             Intent(context, NotificationActionReceiver::class.java).apply {
                 action = NotificationActionReceiver.ACTION_PULL_BACK_SNOOZE
                 putExtra(NotificationActionReceiver.EXTRA_APP_LABEL, appLabel)
+                putExtra(NotificationActionReceiver.EXTRA_PACKAGE, packageName)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

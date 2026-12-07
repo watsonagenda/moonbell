@@ -124,7 +124,7 @@ class UsageCheckReceiver : BroadcastReceiver() {
                         strings,
                         windowUsageMs / 60_000L,
                     )
-                    MoonbellNotifications.showPullBack(context, appLabel, tonightText)
+                    MoonbellNotifications.showPullBack(context, appLabel, tonightText, foreground)
                 } else {
                     val todayText = strings.getString(
                         R.string.usage_minutes_short,
@@ -173,6 +173,10 @@ class UsageCheckReceiver : BroadcastReceiver() {
         if (!shouldNudge(context, settings, now)) return
         val foreground = UsageMonitor.foregroundPackage(context) ?: return
         if (foreground !in settings.watchedPackages) return
+        // The promise belongs to the app the user asked 15 more minutes for;
+        // if they moved to a different app, the promise is fulfilled.
+        val expected = settings.pullBackSnoozePackage
+        if (expected.isBlank() || foreground != expected) return
         val window = UsageSchedule.windowsAround(now, settings.bedtime, settings.usageStart)
             .firstOrNull { !now.isBefore(it.start) && now.isBefore(it.end) } ?: return
         val usageMs = UsageMonitor.usageBetween(

@@ -226,6 +226,7 @@
     <string name="usage_recap_top_app">最常被点名：%1$s</string>
     <string name="usage_recap_busiest">高峰时段：%1$d 点</string>
     <string name="usage_recap_pull_back">被拉回 %1$d 次 · 守约放下 %2$d 次</string>
+    <string name="usage_recap_kept">守约放下 %1$d 次</string>
     <string name="usage_recap_clear">清空记录</string>
     <string name="ritual_adjust">调整</string>
     <string name="ritual_adjust_title">调整时间</string>

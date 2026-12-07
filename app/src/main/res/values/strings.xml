@@ -226,6 +226,7 @@
     <string name="usage_recap_top_app">Most-nudged app: %1$s</string>
     <string name="usage_recap_busiest">Peak hour: %1$d:00</string>
     <string name="usage_recap_pull_back">Pulled back %1$d× · kept the promise %2$d×</string>
+    <string name="usage_recap_kept">Kept the promise %1$d×</string>
     <string name="usage_recap_clear">Clear history</string>
     <string name="ritual_adjust">Adjust</string>
     <string name="ritual_adjust_title">Adjust time</string>

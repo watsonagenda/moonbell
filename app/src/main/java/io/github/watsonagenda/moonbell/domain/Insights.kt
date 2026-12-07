@@ -127,7 +127,9 @@ object InsightsEngine {
             .values
             .flatten()
         val borrowEvents = periodEvents.count { it.reply == BORROW_REPLY }
-        val nudgeEvents = periodEvents.filter { it.reply != BORROW_REPLY }
+        val nudgeEvents = periodEvents.filter {
+            it.reply != BORROW_REPLY && it.reply !in UsageLedger.MARKER_REPLIES
+        }
 
         return InsightsReport(
             start = start,
@@ -231,8 +233,14 @@ object InsightsEngine {
             delayMinutes = Duration.between(bedtime, ackedAt).toMinutes(),
             borrowedMinutes = events.count { it.reply == BORROW_REPLY } *
                 UsageLedger.BORROW_STEP_MINUTES,
-            nudgeCount = events.count { it.reply != BORROW_REPLY },
-            topApp = topApp(events.filter { it.reply != BORROW_REPLY }),
+            nudgeCount = events.count {
+                it.reply != BORROW_REPLY && it.reply !in UsageLedger.MARKER_REPLIES
+            },
+            topApp = topApp(
+                events.filter {
+                    it.reply != BORROW_REPLY && it.reply !in UsageLedger.MARKER_REPLIES
+                },
+            ),
         )
     }
 

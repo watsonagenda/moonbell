@@ -62,6 +62,8 @@ data class MoonbellSettings(
     /** High-priority pull-back after 45+ minutes in a watched app this evening (v2.9). */
     val usagePullBackEnabled: Boolean = true,
     val pullBackShownNightEpochDay: Long = 0L,
+    /** The watched app the v2.10 15-minute promise belongs to; blank when none. */
+    val pullBackSnoozePackage: String = "",
     val lastUsageReply: String? = null,
     val lastUsageReplyAtEpochMs: Long = 0L,
     // Borrow ledger & friction (v0.3)
@@ -113,6 +115,7 @@ class SettingsRepository(private val context: Context) {
             usageSnoozeUntilEpochMs = prefs[KEY_USAGE_SNOOZE_UNTIL] ?: 0L,
             usagePullBackEnabled = prefs[KEY_USAGE_PULL_BACK] ?: true,
             pullBackShownNightEpochDay = prefs[KEY_PULL_BACK_NIGHT] ?: 0L,
+            pullBackSnoozePackage = prefs[KEY_PULL_BACK_SNOOZE_PKG].orEmpty(),
             lastUsageReply = prefs[KEY_LAST_USAGE_REPLY],
             lastUsageReplyAtEpochMs = prefs[KEY_LAST_USAGE_REPLY_AT] ?: 0L,
             nightlyBorrowMinutes = prefs[KEY_NIGHTLY_BORROW] ?: DEFAULT_NIGHTLY_BORROW,
@@ -211,6 +214,18 @@ class SettingsRepository(private val context: Context) {
     /** Remembers that the pull-back already ran for this night. */
     suspend fun markPullBackShown(night: LocalDate) {
         context.moonbellDataStore.edit { it[KEY_PULL_BACK_NIGHT] = night.toEpochDay() }
+    }
+
+    /**
+     * Starts the v2.10 15-minute snooze and remembers which app the promise
+     * belongs to, so the follow-up only comes back if that same app is still
+     * in front.
+     */
+    suspend fun beginPullBackSnooze(untilEpochMs: Long, packageName: String) {
+        context.moonbellDataStore.edit { prefs ->
+            prefs[KEY_USAGE_SNOOZE_UNTIL] = untilEpochMs
+            prefs[KEY_PULL_BACK_SNOOZE_PKG] = packageName
+        }
     }
 
     suspend fun recordUsageReply(reply: String, appLabel: String?) {
@@ -794,6 +809,7 @@ class SettingsRepository(private val context: Context) {
         val KEY_USAGE_SNOOZE_UNTIL = longPreferencesKey("usage_snooze_until")
         val KEY_USAGE_PULL_BACK = booleanPreferencesKey("usage_pull_back")
         val KEY_PULL_BACK_NIGHT = longPreferencesKey("pull_back_night")
+        val KEY_PULL_BACK_SNOOZE_PKG = stringPreferencesKey("pull_back_snooze_pkg")
         val KEY_LAST_USAGE_REPLY = stringPreferencesKey("last_usage_reply")
         val KEY_LAST_USAGE_REPLY_AT = longPreferencesKey("last_usage_reply_at")
         val KEY_NIGHTLY_BORROW = intPreferencesKey("nightly_borrow_minutes")

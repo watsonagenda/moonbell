@@ -291,7 +291,10 @@ fun UsageScreen(
         item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column(Modifier.padding(16.dp)) {
-                    if (recap.totalReplies == 0 && recap.pullBackCount == 0) {
+                    if (recap.totalReplies == 0 &&
+                        recap.pullBackCount == 0 &&
+                        recap.keptCount == 0
+                    ) {
                         Text(
                             text = stringResource(R.string.usage_recap_empty),
                             style = MaterialTheme.typography.bodyMedium,
@@ -329,6 +332,15 @@ fun UsageScreen(
                                 text = stringResource(
                                     R.string.usage_recap_pull_back,
                                     recap.pullBackCount,
+                                    recap.keptCount,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary,
+                            )
+                        } else if (recap.keptCount > 0) {
+                            Text(
+                                text = stringResource(
+                                    R.string.usage_recap_kept,
                                     recap.keptCount,
                                 ),
                                 style = MaterialTheme.typography.bodySmall,

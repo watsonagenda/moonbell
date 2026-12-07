@@ -22,7 +22,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
             ACTION_ACK -> handleAck(context, app, intent)
             ACTION_USAGE_REPLY -> handleUsageReply(context, app, intent)
             ACTION_BORROW -> handleBorrow(context, app, intent)
-            ACTION_PULL_BACK_SNOOZE -> handlePullBackSnooze(context, app)
+            ACTION_PULL_BACK_SNOOZE -> handlePullBackSnooze(context, app, intent)
             ACTION_PROMISE_PUT_DOWN -> handlePromisePutDown(context, app, intent)
         }
     }
@@ -104,13 +104,14 @@ class NotificationActionReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handlePullBackSnooze(context: Context, app: MoonbellApp) {
+    private fun handlePullBackSnooze(context: Context, app: MoonbellApp, intent: Intent) {
+        val packageName = intent.getStringExtra(EXTRA_PACKAGE).orEmpty()
         val pending = goAsync()
         app.appScope.launch {
             try {
                 val repository = app.container.settingsRepository
                 val until = System.currentTimeMillis() + PullBackGate.SNOOZE_MINUTES * 60_000L
-                repository.snoozeUsageNudges(until)
+                repository.beginPullBackSnooze(until, packageName)
                 // v2.10: the 15 minutes are a promise — come back when they
                 // run out, and move the regular chain past that moment.
                 val settings = runCatching { repository.settingsSnapshot() }.getOrNull()
@@ -138,17 +139,23 @@ class NotificationActionReceiver : BroadcastReceiver() {
             try {
                 val repository = app.container.settingsRepository
                 val settings = runCatching { repository.settingsSnapshot() }.getOrNull()
-                if (settings != null) {
-                    val now = ZonedDateTime.now()
-                    val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
-                    val windowEnd = SleepPlanEngine.bedtimeInstant(
-                        nightOf,
-                        settings.bedtime,
-                        now.zone,
-                    ).plusMinutes(UsageSchedule.WINDOW_AFTER_BEDTIME_MINUTES)
-                    repository.snoozeUsageNudges(windowEnd.toInstant().toEpochMilli())
+                // A failed settings read means the choice cannot be applied;
+                // keep the notification so the user can retry, and do not
+                // record a promise as kept.
+                if (settings == null) return@launch
+                // Only silence a window that is open right now: a stale
+                // promise tapped the next morning must not suppress the
+                // upcoming evening.
+                val now = ZonedDateTime.now()
+                val window = UsageSchedule.windowsAround(
+                    now,
+                    settings.bedtime,
+                    settings.usageStart,
+                ).firstOrNull { !now.isBefore(it.start) && now.isBefore(it.end) }
+                if (window != null) {
+                    repository.snoozeUsageNudges(window.end.toInstant().toEpochMilli())
+                    repository.recordUsageMarker("kept", appLabel)
                 }
-                repository.recordUsageMarker("kept", appLabel)
                 MoonbellNotifications.cancelUsage(context)
                 Diagnostics.log(context, "Action", "promise put down app=$appLabel")
             } finally {
@@ -163,6 +170,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         const val ACTION_BORROW = "io.github.watsonagenda.moonbell.action.BORROW"
         const val ACTION_PULL_BACK_SNOOZE = "io.github.watsonagenda.moonbell.action.PULL_BACK_SNOOZE"
         const val ACTION_PROMISE_PUT_DOWN = "io.github.watsonagenda.moonbell.action.PROMISE_PUT_DOWN"
+        const val EXTRA_PACKAGE = "package_name"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_USAGE_REPLY = "usage_reply"
         const val EXTRA_APP_LABEL = "app_label"
