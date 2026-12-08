@@ -12,6 +12,7 @@ object WindDownProtocol {
     val steps: List<RitualStepSpec> = listOf(
         RitualStepSpec(
             key = "caffeine_cutoff",
+            kind = RitualStepKind.CUTOFF,
             offsetMinutes = -480,
             titleRes = R.string.step_caffeine_cutoff_title,
             bodyRes = R.string.step_caffeine_cutoff_body,
@@ -21,6 +22,7 @@ object WindDownProtocol {
         ),
         RitualStepSpec(
             key = "alcohol_cutoff",
+            kind = RitualStepKind.CUTOFF,
             offsetMinutes = -240,
             titleRes = R.string.step_alcohol_cutoff_title,
             bodyRes = R.string.step_alcohol_cutoff_body,
@@ -39,6 +41,7 @@ object WindDownProtocol {
         ),
         RitualStepSpec(
             key = "exercise_cutoff",
+            kind = RitualStepKind.CUTOFF,
             offsetMinutes = -150,
             titleRes = R.string.step_exercise_cutoff_title,
             bodyRes = R.string.step_exercise_cutoff_body,

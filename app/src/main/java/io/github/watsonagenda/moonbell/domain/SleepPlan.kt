@@ -21,6 +21,13 @@ enum class StepIcon { COFFEE, WINE, DINNER, DUMBBELL, LIGHT, LAPTOP, BATH, PHONE
 enum class EvidenceStrength { STRONG, MODERATE, WEAK, RITUAL }
 
 /**
+ * How a step's clock time reads. [MOMENT]: do the thing at that time.
+ * [CUTOFF]: after that time the banned thing stays out until lights-out, so
+ * the UI shows a window (cutoff → lights-out) instead of a single moment.
+ */
+enum class RitualStepKind { MOMENT, CUTOFF }
+
+/**
  * One step of the wind-down protocol. Offsets are minutes relative to lights-out
  * (negative = before bedtime, 0 = bedtime itself).
  */
@@ -33,6 +40,7 @@ data class RitualStepSpec(
     val strength: EvidenceStrength,
     val citationLabel: String? = null,
     val defaultEnabled: Boolean = true,
+    val kind: RitualStepKind = RitualStepKind.MOMENT,
 )
 
 data class PlannedStep(val spec: RitualStepSpec, val at: ZonedDateTime)
@@ -53,6 +61,16 @@ data class NightPlan(
         step.at.isAfter(now) -> if (step == nextStep(now)) StepState.NEXT else StepState.UPCOMING
         else -> StepState.PAST
     }
+
+    /**
+     * A passed cutoff whose ban window (cutoff → lights-out) is still open.
+     * After lights-out the window is over, even though [stateOf] keeps returning
+     * PAST for the rest of the night in progress.
+     */
+    fun cutoffWindowOpen(step: PlannedStep, now: ZonedDateTime): Boolean =
+        step.spec.kind == RitualStepKind.CUTOFF &&
+            !step.at.isAfter(now) &&
+            now.isBefore(bedtime)
 }
 
 object SleepPlanEngine {
