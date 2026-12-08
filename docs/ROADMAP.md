@@ -138,8 +138,9 @@ next step, and one large confirm button; once confirmed it reads "已确认上�
 The user preferred one repository and one releases page, so the native edition lives in
 `harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
 
-**Status:** 0.4.5 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and is
-published as an **unsigned** HAP in the `harmony-v0.4.5-alpha1` preview release. Debug HAP
+**Status:** 0.5.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`); its
+unsigned HAP is the edition's next artifact — the `harmony-v0.4.5-alpha1` preview release
+still carries the 0.4.5 build until the 0.5.0 one is attached. Debug HAP
 signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
 AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buildable artifact and signing/device testing wait.
 
@@ -149,7 +150,10 @@ card (lights-out, countdown, next step, streak, tap to open), per-step on/off sw
 15-minute offset editing, 12-step proxy reminders that follow those choices, an alarm-channel
 bedtime reminder (up to 30 min ring, snooze/close actions), in-app "I'm in bed" confirmation
 with streak, nightly + weekly snooze ledger with a weekly recap, local-only diagnostics with
-system-share export/clear, Simplified Chinese + English.
+system-share export/clear, 7-day single-variable experiments (pick an enabled step, move it
+earlier or later by 15–60 minutes, an honest start night that never counts a night already
+confirmed, keep-or-restore at the end, mirrored on the Tonight line as "实验中 · 第 N/7 晚"),
+Simplified Chinese + English.
 
 Deliberately absent on HarmonyOS NEXT: usage awareness / app-aware escalation (no public
 third-party API) and full-screen lock-screen takeover (reserved API).
