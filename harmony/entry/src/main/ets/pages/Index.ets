@@ -567,7 +567,7 @@ struct Index {
     }
     const night = this.experimentNight;
     const step = this.experimentStepLabel;
-    const arrow = this.experiment.direction === 'earlier'
+    const arrow = active.direction === 'earlier'
       ? tr('提前', 'earlier')
       : tr('推迟', 'later');
     if (night > EXPERIMENT_NIGHTS) {

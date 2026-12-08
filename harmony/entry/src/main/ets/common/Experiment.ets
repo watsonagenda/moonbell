@@ -109,27 +109,27 @@ export function withArchive(history: ExperimentArchive[], entry: ExperimentArchi
   return [entry, ...history].slice(0, 8);
 }
 
-function validExperiment(value: unknown): RitualExperiment | null {
-  if (typeof value !== 'object' || value === null) {
+// ArkTS bans `any`/`unknown`, so persisted JSON is decoded through explicit
+// Record types with typeof-narrowed field access.
+function validExperiment(value: Record<string, Object>): RitualExperiment | null {
+  const stepKey = value['stepKey'];
+  if (typeof stepKey !== 'string' || stepKey.length === 0) {
     return null;
   }
-  const raw = value as Record<string, unknown>;
-  if (typeof raw.stepKey !== 'string' || typeof raw.startNight !== 'string') {
+  const startNight = value['startNight'];
+  if (typeof startNight !== 'string' || startNight.length === 0) {
     return null;
   }
-  if (raw.direction !== 'earlier' && raw.direction !== 'later') {
+  const direction = value['direction'];
+  if (direction !== 'earlier' && direction !== 'later') {
     return null;
   }
-  const amount = Number(raw.amountMinutes);
-  if (!Number.isFinite(amount) || amount <= 0) {
+  const amountMinutes = value['amountMinutes'];
+  if (typeof amountMinutes !== 'number' || !Number.isFinite(amountMinutes) ||
+    amountMinutes <= 0) {
     return null;
   }
-  return {
-    stepKey: raw.stepKey,
-    direction: raw.direction,
-    amountMinutes: amount,
-    startNight: raw.startNight
-  };
+  return { stepKey: stepKey, direction: direction, amountMinutes: amountMinutes, startNight: startNight };
 }
 
 export function encodeExperiment(active: RitualExperiment | null): string {
@@ -141,7 +141,8 @@ export function decodeExperiment(raw: string): RitualExperiment | null {
     return null;
   }
   try {
-    return validExperiment(JSON.parse(raw));
+    const parsed = JSON.parse(raw) as Record<string, Object>;
+    return validExperiment(parsed);
   } catch (error) {
     // A corrupt preference must never take the ritual screen down.
     return null;
@@ -157,25 +158,31 @@ export function decodeHistory(raw: string): ExperimentArchive[] {
     return [];
   }
   try {
-    const parsed: unknown = JSON.parse(raw);
+    const parsed = JSON.parse(raw) as Object[];
     if (!Array.isArray(parsed)) {
       return [];
     }
     const result: ExperimentArchive[] = [];
     for (const item of parsed) {
-      if (typeof item === 'object' && item !== null) {
-        const rawItem = item as Record<string, unknown>;
-        if (typeof rawItem.stepKey === 'string' && typeof rawItem.endNight === 'string') {
-          result.push({
-            stepKey: rawItem.stepKey,
-            direction: rawItem.direction === 'later' ? 'later' : 'earlier',
-            amountMinutes: Number(rawItem.amountMinutes) || 0,
-            startNight: String(rawItem.startNight ?? ''),
-            endNight: rawItem.endNight,
-            applied: rawItem.applied === true
-          });
-        }
+      if (typeof item !== 'object' || item === null) {
+        continue;
       }
+      const rawItem = item as Record<string, Object>;
+      const stepKey = rawItem['stepKey'];
+      const endNight = rawItem['endNight'];
+      if (typeof stepKey !== 'string' || typeof endNight !== 'string') {
+        continue;
+      }
+      const amountMinutes = rawItem['amountMinutes'];
+      const applied = rawItem['applied'];
+      result.push({
+        stepKey: stepKey,
+        direction: rawItem['direction'] === 'later' ? 'later' : 'earlier',
+        amountMinutes: typeof amountMinutes === 'number' ? amountMinutes : 0,
+        startNight: String(rawItem['startNight'] ?? ''),
+        endNight: endNight,
+        applied: applied === true
+      });
     }
     return result;
   } catch (error) {
