@@ -5,6 +5,10 @@ on:
     paths:
       - "harmony/**"
       - ".github/workflows/harmony.yml"
+  pull_request:
+    paths:
+      - "harmony/**"
+      - ".github/workflows/harmony.yml"
   workflow_dispatch:
 
 permissions:
