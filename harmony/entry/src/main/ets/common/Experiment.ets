@@ -121,7 +121,7 @@ function validExperiment(value: Record<string, Object>): RitualExperiment | null
     return null;
   }
   const direction = value['direction'];
-  if (direction !== 'earlier' && direction !== 'later') {
+  if (typeof direction !== 'string' || (direction !== 'earlier' && direction !== 'later')) {
     return null;
   }
   const amountMinutes = value['amountMinutes'];
@@ -129,7 +129,9 @@ function validExperiment(value: Record<string, Object>): RitualExperiment | null
     amountMinutes <= 0) {
     return null;
   }
-  return { stepKey: stepKey, direction: direction, amountMinutes: amountMinutes, startNight: startNight };
+  // Exclusion checks do not narrow Object to the literal union, so build it.
+  const moved: ExperimentDirection = direction === 'later' ? 'later' : 'earlier';
+  return { stepKey: stepKey, direction: moved, amountMinutes: amountMinutes, startNight: startNight };
 }
 
 export function encodeExperiment(active: RitualExperiment | null): string {
@@ -175,11 +177,13 @@ export function decodeHistory(raw: string): ExperimentArchive[] {
       }
       const amountMinutes = rawItem['amountMinutes'];
       const applied = rawItem['applied'];
+      const direction = rawItem['direction'];
+      const startNight = rawItem['startNight'];
       result.push({
         stepKey: stepKey,
-        direction: rawItem['direction'] === 'later' ? 'later' : 'earlier',
+        direction: typeof direction === 'string' && direction === 'later' ? 'later' : 'earlier',
         amountMinutes: typeof amountMinutes === 'number' ? amountMinutes : 0,
-        startNight: String(rawItem['startNight'] ?? ''),
+        startNight: typeof startNight === 'string' ? startNight : '',
         endNight: endNight,
         applied: applied === true
       });
