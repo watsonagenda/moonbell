@@ -9,6 +9,11 @@ export interface RitualExperiment {
   amountMinutes: number;
   /** dateKey of the night the run counts from (the first experiment night). */
   startNight: string;
+  /**
+   * The step's own offset before the run, when the user had customized it;
+   * restoring puts exactly this back. Absent means "no custom override".
+   */
+  previousOffsetMinutes?: number;
 }
 
 /** A finished experiment, frozen for the history list. */
@@ -55,13 +60,18 @@ export function experimentStartNight(now: Date, displayedBedtime: Date): string 
   return dateKey(next);
 }
 
-/** The tested offset for a step, clamped to the ritual editor's ±60 range. */
+/**
+ * The tested offset for a step, clamped to the ritual editor's ±60 range.
+ * [baseOffset] is the step's current effective offset, so a step the user
+ * already customized moves from where it stands, not from the default.
+ */
 export function experimentOffset(
   defaultOffset: number,
+  baseOffset: number,
   direction: ExperimentDirection,
   amountMinutes: number
 ): number {
-  const moved = defaultOffset + (direction === 'later' ? amountMinutes : -amountMinutes);
+  const moved = baseOffset + (direction === 'later' ? amountMinutes : -amountMinutes);
   return Math.max(defaultOffset - EXPERIMENT_SPAN_MINUTES, Math.min(defaultOffset + EXPERIMENT_SPAN_MINUTES, moved));
 }
 
@@ -131,7 +141,17 @@ function validExperiment(value: Record<string, Object>): RitualExperiment | null
   }
   // Exclusion checks do not narrow Object to the literal union, so build it.
   const moved: ExperimentDirection = direction === 'later' ? 'later' : 'earlier';
-  return { stepKey: stepKey, direction: moved, amountMinutes: amountMinutes, startNight: startNight };
+  const experiment: RitualExperiment = {
+    stepKey: stepKey,
+    direction: moved,
+    amountMinutes: amountMinutes,
+    startNight: startNight
+  };
+  const previousOffsetMinutes = value['previousOffsetMinutes'];
+  if (typeof previousOffsetMinutes === 'number' && Number.isFinite(previousOffsetMinutes)) {
+    experiment.previousOffsetMinutes = previousOffsetMinutes;
+  }
+  return experiment;
 }
 
 export function encodeExperiment(active: RitualExperiment | null): string {

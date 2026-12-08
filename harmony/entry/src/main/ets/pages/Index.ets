@@ -51,6 +51,8 @@ interface StepRow {
   enabled: boolean;
   offsetMinutes: number;
   defaultOffset: number;
+  /** The step the running experiment owns; the editor leaves it alone. */
+  locked: boolean;
 }
 
 @Entry
@@ -224,6 +226,7 @@ struct Index {
     this.nextTimeText = upcoming === null ? '' : this.timeText(stepTime(bedtime, stepOffset(s, upcoming)));
     const list: StepRow[] = [];
     const ritual: StepRow[] = [];
+    const activeExperiment = decodeExperiment(s.experimentJson);
     for (let index = 0; index < RITUAL_STEPS.length; index++) {
       const step = RITUAL_STEPS[index];
       const offset = stepOffset(s, step);
@@ -238,7 +241,8 @@ struct Index {
         isNext: upcoming !== null && upcoming.key === step.key,
         enabled: enabled,
         offsetMinutes: offset,
-        defaultOffset: step.offsetMinutes
+        defaultOffset: step.offsetMinutes,
+        locked: activeExperiment !== null && activeExperiment.stepKey === step.key
       };
       ritual.push(row);
       if (enabled) {
@@ -247,7 +251,7 @@ struct Index {
     }
     this.rows = list;
     this.ritualRows = ritual;
-    this.experiment = decodeExperiment(s.experimentJson);
+    this.experiment = activeExperiment;
     this.experimentHistory = decodeHistory(s.experimentHistoryJson);
     const active = this.experiment;
     if (active === null) {
@@ -458,6 +462,10 @@ struct Index {
   }
 
   private async toggleStep(key: string, enabled: boolean): Promise<void> {
+    // The running experiment owns its step for the seven nights.
+    if (this.experiment !== null && this.experiment.stepKey === key) {
+      return;
+    }
     const context = getContext(this) as common.UIAbilityContext;
     setStepEnabled(SettingsStore.current, key, enabled);
     Diagnostics.log(context, 'Ritual', `step ${key} enabled=${enabled}`);
@@ -465,6 +473,9 @@ struct Index {
   }
 
   private async shiftStep(key: string, delta: number): Promise<void> {
+    if (this.experiment !== null && this.experiment.stepKey === key) {
+      return;
+    }
     const s = SettingsStore.current;
     for (let index = 0; index < RITUAL_STEPS.length; index++) {
       const step = RITUAL_STEPS[index];
@@ -483,6 +494,9 @@ struct Index {
   }
 
   private async resetStep(key: string): Promise<void> {
+    if (this.experiment !== null && this.experiment.stepKey === key) {
+      return;
+    }
     SettingsStore.current.stepOffsets =
       withoutStepOffset(SettingsStore.current.stepOffsets, key);
     await this.persistRitual();
@@ -528,12 +542,18 @@ struct Index {
       // from a night that has already happened.
       startNight: experimentStartNight(now, bedtimeForDisplay(now, s))
     };
+    // The run moves the step from where it stands now, and remembers the
+    // user's own offset so an un-keep puts exactly that back.
+    const currentOffset = stepOffset(s, step);
+    if (currentOffset !== step.offsetMinutes) {
+      active.previousOffsetMinutes = currentOffset;
+    }
     // The step must be on: a moved toggle nobody hears would fake 7 nights.
     setStepEnabled(s, key, true);
     s.stepOffsets = withStepOffset(
       s.stepOffsets,
       key,
-      experimentOffset(step.offsetMinutes, active.direction, active.amountMinutes)
+      experimentOffset(step.offsetMinutes, currentOffset, active.direction, active.amountMinutes)
     );
     s.experimentJson = encodeExperiment(active);
     this.experimentPickerOpen = false;
@@ -550,7 +570,10 @@ struct Index {
     const context = getContext(this) as common.UIAbilityContext;
     const endNight = dateKey(bedtimeForDisplay(new Date(), s));
     if (!applied) {
-      s.stepOffsets = withoutStepOffset(s.stepOffsets, active.stepKey);
+      const previous = active.previousOffsetMinutes;
+      s.stepOffsets = previous === undefined
+        ? withoutStepOffset(s.stepOffsets, active.stepKey)
+        : withStepOffset(s.stepOffsets, active.stepKey, previous);
     }
     s.experimentHistoryJson = encodeHistory(
       withArchive(decodeHistory(s.experimentHistoryJson), archiveFrom(active, endNight, applied))
@@ -1073,6 +1096,7 @@ struct Index {
 
             if (row.key !== 'lightsout') {
               Toggle({ type: ToggleType.Switch, isOn: row.enabled })
+                .enabled(!row.locked)
                 .onChange((isOn: boolean): void => {
                   this.toggleStep(row.key, isOn);
                 })
@@ -1080,7 +1104,7 @@ struct Index {
           }
           .width('100%')
 
-          if (row.key !== 'lightsout' && row.enabled) {
+          if (row.key !== 'lightsout' && row.enabled && !row.locked) {
             Row({ space: 6 }) {
               Text(this.offsetLabel(row))
                 .fontSize(10)
