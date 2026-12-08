@@ -1,0 +1,1 @@
+v2.11.0: the Quick Settings tile starts and stops the wind-down rain. Inside the wind-down window a tap begins the locally synthesized rain and a second tap stops it; the tile subtitle switches from the countdown to the rain action, and outside the window the tile still opens Moonbell. Same local-first rules: no network, no new permissions.

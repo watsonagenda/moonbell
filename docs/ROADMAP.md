@@ -193,7 +193,7 @@ Android APK.
 
 The Quick Settings tile and 2×2 phone widget shipped in v0.5.1, the launcher shortcut in
 v1.1, and the watch-face complications in v2.1. A tile that can also start the wind-down
-is still open.
+started and stopped the wind-down rain from v2.11.
 
 ## v2.0 — Local insights ✅ (released 2026-12-04)
 
@@ -400,6 +400,23 @@ hijack.
 one follow-up. No accessibility or overlay tricks: the follow-up is the same
 heads-up banner the user has already seen and can switch off wholesale in usage
 settings.
+
+## v2.11 — Tile wind-down toggle ✅ (this release)
+
+**What it is:** the Quick Settings tile becomes the evening's one-tap switch, not just a clock.
+
+- **Contextual tap:** inside the wind-down window (the capsule's two-hour lead, while
+  tonight is unconfirmed and local rain is enabled in settings), a tap starts the
+  synthesized wind-down rain; while the rain plays, the same tap stops it. Outside the
+  window the tap still opens Moonbell, so the tile keeps its familiar countdown behavior.
+- **State on the tile:** the subtitle switches from the countdown to "Start wind-down
+  rain" or "Rain playing · tap to stop", and the tile reads ACTIVE whenever the rain is
+  running.
+- **Same local-first rules:** the tile only sends the existing start/stop intents to
+  `WindDownAudioService` — no new permissions, no network, no audio assets, no service
+  lifecycles invented. The decision rule is a pure function covered by unit tests.
+
+- Both APKs are version 2.11.0 / versionCode 21.
 
 ## v2.x — Next
 

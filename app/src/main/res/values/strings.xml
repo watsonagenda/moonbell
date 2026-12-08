@@ -307,6 +307,8 @@
     <string name="tile_countdown">%1$s to lights-out</string>
     <string name="tile_past">Past lights-out</string>
     <string name="tile_acked">Confirmed · good night</string>
+    <string name="tile_rain_start">Start wind-down rain</string>
+    <string name="tile_rain_playing">Rain playing · tap to stop</string>
     <string name="shortcut_ack_short">I’m in bed</string>
     <string name="shortcut_ack_long">Confirm you’re in bed and stop tonight’s nudges</string>
     <string name="shortcut_ack_disabled">Shortcut unavailable</string>
