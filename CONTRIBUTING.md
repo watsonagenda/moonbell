@@ -28,6 +28,17 @@ You do **not** need an Android SDK locally to contribute:
 
 If you do build locally: `./gradlew :app:assembleDebug` (JDK 21 + Android SDK 37.1).
 
+## Branches and pull requests (humans and agents)
+
+- One task per branch; branch prefix `claude/` or `codex/`; never push `main`
+  directly.
+- `main` is protected: open a pull request and keep the `Android CI` run
+  (job `Build & unit tests`) green; the reviewer merges after CI passes.
+- Two agents may work in parallel only on disjoint files, and the task brief
+  must whitelist which files each agent may touch.
+- Pull requests use [.github/pull_request_template.md](.github/pull_request_template.md);
+  keep commits free of AI attribution (no `Co-Authored-By` lines, no "Generated with").
+
 ## Toolchain notes (December 2026)
 
 - Kotlin 2.4.21 runs through **AGP 9's built-in Kotlin**; do not apply
