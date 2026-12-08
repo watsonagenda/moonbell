@@ -23,6 +23,7 @@
     <string name="home_now">现在</string>
     <string name="home_done">已完成</string>
     <string name="home_tonight_ritual">今晚的仪式</string>
+    <string name="home_ritual_window">睡前流程 %1$s → %2$s</string>
     <string name="home_streak">已连续 %1$d 晚</string>
     <string name="home_streak_none">从今晚开始你的连续记录</string>
     <string name="home_experiment_running">实验中 · %1$s %2$s · 第 %3$d/7 晚</string>
@@ -119,21 +120,23 @@
 
     <!-- Protocol steps -->
     <string name="step_caffeine_cutoff_title">最后一杯咖啡</string>
-    <string name="step_caffeine_cutoff_body">13:00 前停掉咖啡、浓茶、可乐和能量饮料，让大部分咖啡因在 21:00 前代谢掉。</string>
+    <string name="step_caffeine_cutoff_body">睡前 8 小时停掉咖啡、浓茶、可乐和能量饮料——这个时候摄入的咖啡因仍会偷走约一小时的睡眠。</string>
     <string name="step_alcohol_cutoff_title">今晚的最后一杯酒</string>
-    <string name="step_alcohol_cutoff_body">酒精能让你更快入睡，却会把后半夜撕成碎片。17:00 前结束。</string>
+    <string name="step_alcohol_cutoff_body">酒精能让你更快入睡，却会把后半夜撕成碎片。睡前 4 小时结束最后一杯。不喝酒？可以在仪式设置里关掉这一步。</string>
     <string name="step_dinner_title">晚餐收尾</string>
-    <string name="step_dinner_body">18:00 前吃完一顿适量的晚饭；带着太饱的胃上床，反酸和不适会拖累睡眠。</string>
+    <string name="step_dinner_body">睡前约 3 小时吃完一顿适量的晚饭；带着太饱的胃上床，反酸和不适会拖累睡眠。</string>
     <string name="step_exercise_cutoff_title">高强度运动收工</string>
-    <string name="step_exercise_cutoff_body">剧烈训练在 18:30 前结束。这是舒适规则而非禁令——对大多数人，傍晚运动并不伤害睡眠。</string>
+    <string name="step_exercise_cutoff_body">剧烈训练在睡前约 2.5 小时结束。这是舒适规则而非禁令——对大多数人，傍晚运动并不伤害睡眠。</string>
+    <string name="step_cutoff_until">直到 %1$s 熄灯</string>
+    <string name="step_cutoff_in_effect">生效中</string>
     <string name="step_dim_lights_title">灯光调暗，屏幕转暖</string>
     <string name="step_dim_lights_body">用台灯代替顶灯，手机电脑切到最暖的夜间模式。这场“光线的日落”会告诉生物钟：夜晚来了。</string>
     <string name="step_work_shutdown_title">工作下线，明早再说</string>
-    <string name="step_work_shutdown_body">19:30 前合上电脑、退出工作消息，给大脑一条清晰的分界线。</string>
+    <string name="step_work_shutdown_body">睡前约 90 分钟合上电脑、退出工作消息，给大脑一条清晰的分界线。</string>
     <string name="step_warm_shower_title">泡个热水澡</string>
     <string name="step_warm_shower_body">40–42.5 °C、至少 10 分钟，在熄灯前 1–1.5 小时结束；随后核心体温的下降会带来睡意。</string>
     <string name="step_phone_away_title">手机去客厅充电</string>
-    <string name="step_phone_away_body">20:00 前把手机放到卧室外充电——闹钟照样会响，但诱惑的引线被拔掉了。</string>
+    <string name="step_phone_away_body">睡前约 1 小时把手机放到卧室外充电——闹钟照样会响，但诱惑的引线被拔掉了。</string>
     <string name="step_bedroom_mode_title">卧室进入睡眠模式</string>
     <string name="step_bedroom_mode_body">睡衣、刷牙、洗漱，然后是凉爽、黑暗、安静的房间。每晚同样的短序列，就是入睡的开关。</string>
     <string name="step_brain_dump_title">写下明天的事</string>

@@ -23,6 +23,7 @@
     <string name="home_now">now</string>
     <string name="home_done">done</string>
     <string name="home_tonight_ritual">Tonight’s ritual</string>
+    <string name="home_ritual_window">Wind-down %1$s → %2$s</string>
     <string name="home_streak">%1$d-night streak</string>
     <string name="home_streak_none">Start your streak tonight</string>
     <string name="home_experiment_running">Experiment · %1$s %2$s · night %3$d/7</string>
@@ -119,21 +120,23 @@
 
     <!-- Protocol steps -->
     <string name="step_caffeine_cutoff_title">Last caffeine</string>
-    <string name="step_caffeine_cutoff_body">Stop coffee, strong tea, cola and energy drinks by 13:00 so most caffeine clears before 21:00.</string>
+    <string name="step_caffeine_cutoff_body">Stop coffee, strong tea, cola and energy drinks 8 hours before lights-out — caffeine that late still costs about an hour of sleep.</string>
     <string name="step_alcohol_cutoff_title">Last alcoholic drink</string>
-    <string name="step_alcohol_cutoff_body">A nightcap shortens sleep onset but fragments the second half of the night. Stop by 17:00.</string>
+    <string name="step_alcohol_cutoff_body">A nightcap shortens sleep onset but fragments the second half of the night. Stop 4 hours before lights-out. Not a drinker? You can switch this step off in the ritual settings.</string>
     <string name="step_dinner_title">Finish dinner</string>
-    <string name="step_dinner_body">Finish a moderate main meal by 18:00 — going to bed overly full can worsen reflux and sleep.</string>
+    <string name="step_dinner_body">Finish a moderate main meal about 3 hours before lights-out — going to bed overly full can worsen reflux and sleep.</string>
     <string name="step_exercise_cutoff_title">End hard workouts</string>
-    <string name="step_exercise_cutoff_body">Finish vigorous training by about 18:30. A comfort rule, not a prohibition — evening exercise doesn’t hurt most sleep.</string>
+    <string name="step_exercise_cutoff_body">Finish vigorous training about 2.5 hours before lights-out. A comfort rule, not a prohibition — evening exercise doesn’t hurt most sleep.</string>
+    <string name="step_cutoff_until">until %1$s lights-out</string>
+    <string name="step_cutoff_in_effect">in effect</string>
     <string name="step_dim_lights_title">Dim the lights, warm the screens</string>
     <string name="step_dim_lights_body">Lamps instead of overhead lights, screens on the warmest night mode. The light drop tells your clock that night is coming.</string>
     <string name="step_work_shutdown_title">Work offline</string>
-    <string name="step_work_shutdown_body">Close the laptop and work chat by 19:30 — give the brain a clear boundary between work and wind-down.</string>
+    <string name="step_work_shutdown_body">Close the laptop and work chat about 90 minutes before lights-out — give the brain a clear boundary between work and wind-down.</string>
     <string name="step_warm_shower_title">Warm shower or bath</string>
     <string name="step_warm_shower_body">40–42.5 °C for at least 10 minutes, finishing 1–1.5 h before lights-out. The later core-temperature drop brings sleep.</string>
     <string name="step_phone_away_title">Phone to the hallway</string>
-    <string name="step_phone_away_body">Charger outside the bedroom by 20:00. The alarm still rings; the temptation cue is gone.</string>
+    <string name="step_phone_away_body">Charger outside the bedroom about an hour before lights-out. The alarm still rings; the temptation cue is gone.</string>
     <string name="step_bedroom_mode_title">Bedroom to sleep mode</string>
     <string name="step_bedroom_mode_body">Pajamas, teeth, wash — then a cool, dark, quiet room. The same short sequence every night is the cue.</string>
     <string name="step_brain_dump_title">Dump tomorrow’s list</string>

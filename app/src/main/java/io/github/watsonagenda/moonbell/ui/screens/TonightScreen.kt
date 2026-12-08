@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.domain.PlannedStep
+import io.github.watsonagenda.moonbell.domain.RitualStepKind
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
@@ -87,15 +88,34 @@ fun TonightScreen(
             RainCard(audioPlaying, onToggleAudio)
         }
         AmbientCard(onOpenAmbient)
-        SectionLabel(
-            text = stringResource(R.string.home_tonight_ritual),
-            modifier = Modifier.padding(top = 8.dp, start = 4.dp),
-        )
+        Column(Modifier.padding(top = 8.dp, start = 4.dp)) {
+            SectionLabel(text = stringResource(R.string.home_tonight_ritual))
+            ui.plan.steps.firstOrNull { it.spec.key != "lights_out" }?.let { first ->
+                Text(
+                    text = stringResource(
+                        R.string.home_ritual_window,
+                        MoonbellFormat.time(context, first.at.toLocalTime()),
+                        MoonbellFormat.time(context, ui.settings.bedtime),
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextTertiary,
+                )
+            }
+        }
         ui.plan.steps.forEach { step ->
             RitualStepRow(
                 step = step,
                 state = ui.plan.stateOf(step, ui.now),
                 timeText = MoonbellFormat.time(context, step.at.toLocalTime()),
+                caption = if (step.spec.kind == RitualStepKind.CUTOFF) {
+                    stringResource(
+                        R.string.step_cutoff_until,
+                        MoonbellFormat.time(context, ui.settings.bedtime),
+                    )
+                } else {
+                    null
+                },
+                cutoffInEffect = ui.plan.cutoffWindowOpen(step, ui.now),
             )
         }
         when {

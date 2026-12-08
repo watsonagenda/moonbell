@@ -143,6 +143,11 @@ jobs:
             adb shell input swipe 540 1900 540 700 400
             sleep 2
             adb exec-out screencap -p > screenshots/04c-usage-comfort-zh.png
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen ritual
+            sleep 8
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
+            sleep 1
+            adb exec-out screencap -p > screenshots/04d-ritual-zh.png
             adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --es screen bedtime
             sleep 6
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true

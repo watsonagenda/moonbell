@@ -187,8 +187,12 @@ fun RitualStepRow(
     timeText: String,
     modifier: Modifier = Modifier,
     showBody: Boolean = false,
+    caption: String? = null,
+    cutoffInEffect: Boolean = false,
 ) {
-    val dimmed = state == StepState.PAST
+    // A passed cutoff is not "done" while its ban window is still open; once
+    // lights-out passes the row becomes a finished step like any other.
+    val dimmed = state == StepState.PAST && !cutoffInEffect
     GlassPanel(
         modifier = modifier
             .fillMaxWidth()
@@ -222,6 +226,13 @@ fun RitualStepRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (caption != null) {
+                    Text(
+                        text = caption,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextTertiary,
+                    )
+                }
                 if (showBody) {
                     Text(
                         text = stringResource(step.spec.bodyRes),
@@ -232,14 +243,19 @@ fun RitualStepRow(
                     )
                 }
             }
-            when (state) {
-                StepState.PAST -> Icon(
+            when {
+                cutoffInEffect -> Text(
+                    text = stringResource(R.string.step_cutoff_in_effect),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = io.github.watsonagenda.moonbell.ui.theme.MoonCream,
+                )
+                state == StepState.PAST -> Icon(
                     Icons.Outlined.Check,
                     contentDescription = stringResource(R.string.home_done),
                     tint = Success,
                     modifier = Modifier.size(17.dp),
                 )
-                StepState.NEXT -> Box(
+                state == StepState.NEXT -> Box(
                     Modifier
                         .size(8.dp)
                         .clip(CircleShape)
