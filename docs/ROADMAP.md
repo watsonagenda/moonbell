@@ -138,9 +138,8 @@ next step, and one large confirm button; once confirmed it reads "已确认上�
 The user preferred one repository and one releases page, so the native edition lives in
 `harmony/` (ArkTS/ArkUI, Stage model) instead of a separate project.
 
-**Status:** 0.5.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`); its
-unsigned HAP is the edition's next artifact — the `harmony-v0.4.5-alpha1` preview release
-still carries the 0.4.5 build until the 0.5.0 one is attached. Debug HAP
+**Status:** 0.5.0 alpha compiles in GitHub Actions (`.github/workflows/harmony.yml`) and its
+**unsigned** HAP is published in the `harmony-v0.5.0-alpha1` preview release. Debug HAP
 signing requires Huawei-issued certificates/profiles (debug profiles bind device UDIDs);
 AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buildable artifact and signing/device testing wait.
 
