@@ -11,6 +11,7 @@ import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.Escalation
+import io.github.watsonagenda.moonbell.domain.DayEyeCareRule
 import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
@@ -36,6 +37,7 @@ class ReminderScheduler(
         val now = ZonedDateTime.now()
         cancelWindow(now)
         scheduleNextUsageCheck(settings, now)
+        scheduleDayEyeCareCheck(settings, now)
         scheduleMorningAnchors(settings, now)
         scheduleCapsuleStarts(settings, now)
         val enabled = WindDownProtocol.enabledKeys(settings.disabledStepKeys)
@@ -112,6 +114,45 @@ class ReminderScheduler(
         )
         setExact(next.toInstant().toEpochMilli(), pending)
         Diagnostics.log(appContext, "Usage", "next check at $next")
+    }
+
+    /**
+     * The daytime 20-20-20 chain: one exact alarm every
+     * [DayEyeCareRule.CHECK_INTERVAL_MINUTES] minutes inside the day window,
+     * re-armed by [DayEyeCareReceiver] after every check. Off by default; the
+     * receiver stays silent inside the evening usage window.
+     */
+    fun scheduleDayEyeCareCheck(
+        settings: MoonbellSettings?,
+        now: ZonedDateTime = ZonedDateTime.now(),
+    ) {
+        cancelDayEyeCareCheck()
+        if (settings?.dayEyeCareEnabled != true) return
+        if (!UsageMonitor.hasUsageAccess(appContext)) return
+        val next = DayEyeCareRule.nextCheck(now)
+        val intent = Intent(appContext, DayEyeCareReceiver::class.java)
+            .setAction(DayEyeCareReceiver.ACTION_DAY_EYE_CARE)
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            DAY_EYE_CARE_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        setExact(next.toInstant().toEpochMilli(), pending)
+        Diagnostics.log(appContext, "EyeCare", "next check at $next")
+    }
+
+    fun cancelDayEyeCareCheck() {
+        val intent = Intent(appContext, DayEyeCareReceiver::class.java)
+            .setAction(DayEyeCareReceiver.ACTION_DAY_EYE_CARE)
+        alarmManager.cancel(
+            PendingIntent.getBroadcast(
+                appContext,
+                DAY_EYE_CARE_REQUEST_CODE,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            ),
+        )
     }
 
     /**
@@ -327,6 +368,7 @@ class ReminderScheduler(
         const val MAX_STEPS = 24
         const val USAGE_CHECK_REQUEST_CODE = 2_000_001
         const val PROMISE_CHECK_REQUEST_CODE = 2_000_002
+        const val DAY_EYE_CARE_REQUEST_CODE = 2_000_010
         const val PROMISE_GRACE_MS = 5_000L
         const val CAPSULE_LEAD_MINUTES = 120L
     }

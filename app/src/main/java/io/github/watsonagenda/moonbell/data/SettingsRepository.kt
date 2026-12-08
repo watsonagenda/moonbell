@@ -82,6 +82,13 @@ data class MoonbellSettings(
     val nightLog: List<NightLogEntry> = emptyList(),
     val experiment: RitualExperiment? = null,
     val experimentHistory: List<ExperimentArchive> = emptyList(),
+    // Daytime eye care (opt-in 20-20-20)
+    val dayEyeCareEnabled: Boolean = false,
+    val dayEyeCareSessionStartEpochMs: Long = 0L,
+    val dayEyeCareLastCheckEpochMs: Long = 0L,
+    val dayEyeCareLastReminderEpochMs: Long = 0L,
+    val dayEyeCareReminderDayEpochDay: Long = 0L,
+    val dayEyeCareRemindersToday: Int = 0,
 ) {
     fun isAckedFor(nightOf: LocalDate): Boolean = ackedNightEpochDay == nightOf.toEpochDay()
 
@@ -134,6 +141,12 @@ class SettingsRepository(private val context: Context) {
             nightLog = parseNightLog(prefs[KEY_NIGHT_LOG]),
             experiment = parseExperiment(prefs[KEY_EXPERIMENT]),
             experimentHistory = parseExperimentHistory(prefs[KEY_EXPERIMENT_HISTORY]),
+            dayEyeCareEnabled = prefs[KEY_DAY_EYE_CARE] ?: false,
+            dayEyeCareSessionStartEpochMs = prefs[KEY_DAY_EYE_CARE_SESSION] ?: 0L,
+            dayEyeCareLastCheckEpochMs = prefs[KEY_DAY_EYE_CARE_LAST_CHECK] ?: 0L,
+            dayEyeCareLastReminderEpochMs = prefs[KEY_DAY_EYE_CARE_LAST_REMINDER] ?: 0L,
+            dayEyeCareReminderDayEpochDay = prefs[KEY_DAY_EYE_CARE_REMINDER_DAY] ?: 0L,
+            dayEyeCareRemindersToday = prefs[KEY_DAY_EYE_CARE_REMINDERS_TODAY] ?: 0,
         )
     }
 
@@ -163,6 +176,42 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setOnboardingDone(done: Boolean) {
         context.moonbellDataStore.edit { it[KEY_ONBOARDING_DONE] = done }
+    }
+
+    // --- Daytime eye care (opt-in 20-20-20) --------------------------------
+
+    /** Turning the reminder off also clears the live session and counters. */
+    suspend fun setDayEyeCareEnabled(enabled: Boolean) {
+        context.moonbellDataStore.edit { prefs ->
+            prefs[KEY_DAY_EYE_CARE] = enabled
+            if (!enabled) {
+                prefs[KEY_DAY_EYE_CARE_SESSION] = 0L
+                prefs[KEY_DAY_EYE_CARE_LAST_CHECK] = 0L
+                prefs[KEY_DAY_EYE_CARE_LAST_REMINDER] = 0L
+                prefs[KEY_DAY_EYE_CARE_REMINDER_DAY] = 0L
+                prefs[KEY_DAY_EYE_CARE_REMINDERS_TODAY] = 0
+            }
+        }
+    }
+
+    suspend fun markDayEyeCareSessionStart(epochMs: Long) {
+        context.moonbellDataStore.edit { it[KEY_DAY_EYE_CARE_SESSION] = epochMs }
+    }
+
+    suspend fun clearDayEyeCareSession() {
+        context.moonbellDataStore.edit { it[KEY_DAY_EYE_CARE_SESSION] = 0L }
+    }
+
+    suspend fun markDayEyeCareLastCheck(epochMs: Long) {
+        context.moonbellDataStore.edit { it[KEY_DAY_EYE_CARE_LAST_CHECK] = epochMs }
+    }
+
+    suspend fun markDayEyeCareReminder(epochMs: Long, epochDay: Long, count: Int) {
+        context.moonbellDataStore.edit { prefs ->
+            prefs[KEY_DAY_EYE_CARE_LAST_REMINDER] = epochMs
+            prefs[KEY_DAY_EYE_CARE_REMINDER_DAY] = epochDay
+            prefs[KEY_DAY_EYE_CARE_REMINDERS_TODAY] = count
+        }
     }
 
     suspend fun setStepEnabled(key: String, enabled: Boolean) {
@@ -808,6 +857,12 @@ class SettingsRepository(private val context: Context) {
         val KEY_WAKE_MINUTES = intPreferencesKey("wake_minutes")
         val KEY_MORNING_ANCHOR = booleanPreferencesKey("morning_anchor_enabled")
         val KEY_WIND_DOWN_AUDIO = booleanPreferencesKey("wind_down_audio")
+        val KEY_DAY_EYE_CARE = booleanPreferencesKey("day_eye_care_enabled")
+        val KEY_DAY_EYE_CARE_SESSION = longPreferencesKey("day_eye_care_session_start")
+        val KEY_DAY_EYE_CARE_LAST_CHECK = longPreferencesKey("day_eye_care_last_check")
+        val KEY_DAY_EYE_CARE_LAST_REMINDER = longPreferencesKey("day_eye_care_last_reminder")
+        val KEY_DAY_EYE_CARE_REMINDER_DAY = longPreferencesKey("day_eye_care_reminder_day")
+        val KEY_DAY_EYE_CARE_REMINDERS_TODAY = intPreferencesKey("day_eye_care_reminders_today")
         val KEY_DISABLED_STEPS = stringSetPreferencesKey("disabled_steps")
         val KEY_STEP_OFFSETS = stringSetPreferencesKey("step_offsets")
         val KEY_STRICT_MODE = booleanPreferencesKey("strict_mode")

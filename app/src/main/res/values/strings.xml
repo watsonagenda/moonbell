@@ -264,6 +264,10 @@
 
     <!-- v0.4: morning light anchor -->
     <string name="notification_channel_morning">Morning anchor</string>
+    <string name="notification_channel_eye_care">Daytime eye care</string>
+    <string name="notification_channel_eye_care_desc">Gentle 20-20-20 reminders during long stretches of screen use</string>
+    <string name="eye_care_title">Give your eyes a break</string>
+    <string name="eye_care_text">Look at something 6 m away for 20 seconds. Screens have been on for %1$s.</string>
     <string name="notification_channel_morning_desc">A gentle wake-time reminder to catch morning light</string>
     <string name="morning_anchor_title">Good morning ☀️</string>
     <string name="morning_anchor_text">Time to get up. Open the curtains — morning light is the strongest anchor for your body clock.</string>
@@ -281,6 +285,8 @@
     <string name="wear_prepare_bed">Get into bed</string>
     <string name="settings_wind_down_audio">Local wind-down rain</string>
     <string name="settings_wind_down_audio_desc">Synthesized on this phone. No network. Play it from Tonight.</string>
+    <string name="settings_day_eye_care">Daytime eye care (20-20-20)</string>
+    <string name="settings_day_eye_care_desc">After a long stretch of continuous screen use, a quiet reminder to look about 6 m away for 20 seconds. Off by default. Needs the same optional usage access as evening nudges.</string>
     <string name="audio_card_title">Local rain</string>
     <string name="audio_card_desc">Pink + brown noise generated on this phone. Up to 60 minutes.</string>
     <string name="audio_play">Play rain</string>

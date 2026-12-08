@@ -137,6 +137,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".alarm.DayEyeCareReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".alarm.TestAlarmReceiver"
             android:exported="false" />
 

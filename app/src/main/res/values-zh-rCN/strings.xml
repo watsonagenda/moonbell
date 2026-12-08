@@ -264,6 +264,10 @@
 
     <!-- v0.4：晨间光照锚点 -->
     <string name="notification_channel_morning">晨间锚点</string>
+    <string name="notification_channel_eye_care">白天护眼</string>
+    <string name="notification_channel_eye_care_desc">长时间连续用机后的温和 20-20-20 提醒</string>
+    <string name="eye_care_title">让眼睛休息一下</string>
+    <string name="eye_care_text">看一眼 6 米外，20 秒。已连续用机 %1$s。</string>
     <string name="notification_channel_morning_desc">起床时提醒你接触晨光</string>
     <string name="morning_anchor_title">早上好 ☀️</string>
     <string name="morning_anchor_text">起床时间到。拉开窗帘，让晨光进来——这是校准生物钟最有效的一步。</string>
@@ -281,6 +285,8 @@
     <string name="wear_prepare_bed">准备上床</string>
     <string name="settings_wind_down_audio">本地睡前雨声</string>
     <string name="settings_wind_down_audio_desc">手机实时合成，不联网；可在“今晚”页播放。</string>
+    <string name="settings_day_eye_care">白天护眼（20-20-20）</string>
+    <string name="settings_day_eye_care_desc">长时间连续用机后，温和提醒看一眼 6 米外约 20 秒。默认关闭，复用晚间监督所需的使用权限。</string>
     <string name="audio_card_title">本地雨声</string>
     <string name="audio_card_desc">手机实时合成的粉红/布朗噪声，最多播放 60 分钟。</string>
     <string name="audio_play">播放雨声</string>

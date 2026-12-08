@@ -431,6 +431,29 @@ settings.
 **What it deliberately is not:** no overlay, no forced settings change and no
 new permission — the note points at the system setting and lets the user decide.
 
+## v2.12 — Daytime eye care (in review)
+
+**What it is:** the first opt-in daytime layer: a quiet 20-20-20 companion for long
+stretches of screen use.
+
+- **Gentle breaks, graded honestly:** a new exact-alarm chain checks every 20 minutes
+  between 08:00 and 22:00. After 40 minutes of continuous foreground app use (idle,
+  launcher or overnight time resets the session) it posts one silent, low-importance
+  reminder to look about 6 m away for 20 seconds. The evidence is moderate and labelled
+  as such: a 2026 controlled study (PMID 42929271) found adherence preserved
+  accommodation and vergence measures during prolonged digital work, and cross-sectional
+  work (PMID 39559302) links prolonged phone use to accommodation and convergence strain.
+  It is not a myopia treatment, so a 20-minute cooldown and a daily cap of 8 keep it
+  a habit, not a nag.
+- **Opt-in, off by default:** a switch in Settings. The night stays with the
+  wind-down chain: reminders never fire inside the evening usage window.
+- **Same rules:** no new permissions (it reuses the optional usage access), no
+  network, no analytics.
+
+**What it deliberately is not:** not a screen-time shamer with chat-style banners
+(the interruption evidence says those cost attention), not a myopia claim, and not
+  another nag on top of the evening chain.
+
 ## v2.x — Next
 
 More local experiments and ambient refinements. Still no cloud.

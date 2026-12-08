@@ -314,6 +314,18 @@ fun MoonbellRoot(
                                 scope.launch { repo.setWindDownAudioEnabled(it) }
                                 if (!it) WindDownAudioService.stop(context)
                             },
+                            onDayEyeCareChange = {
+                                scope.launch {
+                                    repo.setDayEyeCareEnabled(it)
+                                    if (it) {
+                                        app.container.reminderScheduler
+                                            .scheduleDayEyeCareCheck(repo.settingsSnapshot())
+                                    } else {
+                                        app.container.reminderScheduler.cancelDayEyeCareCheck()
+                                        MoonbellNotifications.cancelEyeCare(context)
+                                    }
+                                }
+                            },
                             onStrictChange = { scope.launch { repo.setStrictMode(it) } },
                             onRequestNotifications = requestNotifications,
                             onOpenUsage = { showUsage = true },
