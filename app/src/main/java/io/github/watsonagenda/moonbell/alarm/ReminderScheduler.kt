@@ -89,8 +89,13 @@ class ReminderScheduler(
      */
     fun scheduleNextUsageCheck(settings: MoonbellSettings, now: ZonedDateTime = ZonedDateTime.now()) {
         cancelUsageCheck()
-        if (!settings.usageNudgesEnabled || settings.watchedPackages.isEmpty()) return
-        if (!UsageMonitor.hasUsageAccess(appContext)) return
+        // Usage nudges need the master switch, a watch list and usage access;
+        // the v2.11 warm-screen reminder has its own switch and needs none of
+        // them, so the evening chain also arms for it alone.
+        val usageActive = settings.usageNudgesEnabled &&
+            settings.watchedPackages.isNotEmpty() &&
+            UsageMonitor.hasUsageAccess(appContext)
+        if (!usageActive && !settings.warmScreenReminderEnabled) return
         val next = UsageSchedule.nextCheck(
             now = now,
             bedtime = settings.bedtime,
