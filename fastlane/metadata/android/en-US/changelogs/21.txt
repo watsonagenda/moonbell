@@ -1,0 +1,1 @@
+v2.11.0: warm-screen reminder. Once a night, when the system night mode is off (or unreadable on this ROM), a quiet shade note — not a banner — suggests turning it on: one tap opens the display settings, the other says “not tonight”. The reminder has its own switch and works without usage access; the usage screen shows the current night-mode state. Still no network permission.

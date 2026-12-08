@@ -24,6 +24,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
             ACTION_BORROW -> handleBorrow(context, app, intent)
             ACTION_PULL_BACK_SNOOZE -> handlePullBackSnooze(context, app, intent)
             ACTION_PROMISE_PUT_DOWN -> handlePromisePutDown(context, app, intent)
+            ACTION_WARM_SCREEN_SKIP -> handleWarmScreenSkip(context, app)
         }
     }
 
@@ -138,6 +139,35 @@ class NotificationActionReceiver : BroadcastReceiver() {
         }
     }
 
+    private fun handleWarmScreenSkip(context: Context, app: MoonbellApp) {
+        val pending = goAsync()
+        app.appScope.launch {
+            try {
+                val repository = app.container.settingsRepository
+                val settings = runCatching { repository.settingsSnapshot() }.getOrNull()
+                if (settings != null) {
+                    // Only burn a night whose evening window is open right now:
+                    // a stale morning tap on a night-old note (bedtime already
+                    // past) must not silence the upcoming evening's reminder.
+                    val now = ZonedDateTime.now()
+                    val window = UsageSchedule.windowsAround(
+                        now,
+                        settings.bedtime,
+                        settings.usageStart,
+                    ).firstOrNull { !now.isBefore(it.start) && now.isBefore(it.end) }
+                    if (window != null) {
+                        val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
+                        runCatching { repository.markWarmScreenShown(nightOf) }
+                    }
+                }
+                MoonbellNotifications.cancelWarmScreen(context)
+                Diagnostics.log(context, "Action", "warm-screen skipped tonight")
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
     private fun handlePromisePutDown(context: Context, app: MoonbellApp, intent: Intent) {
         val appLabel = intent.getStringExtra(EXTRA_APP_LABEL).orEmpty()
         val pending = goAsync()
@@ -176,6 +206,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         const val ACTION_BORROW = "io.github.watsonagenda.moonbell.action.BORROW"
         const val ACTION_PULL_BACK_SNOOZE = "io.github.watsonagenda.moonbell.action.PULL_BACK_SNOOZE"
         const val ACTION_PROMISE_PUT_DOWN = "io.github.watsonagenda.moonbell.action.PROMISE_PUT_DOWN"
+        const val ACTION_WARM_SCREEN_SKIP = "io.github.watsonagenda.moonbell.action.WARM_SCREEN_SKIP"
         const val EXTRA_PACKAGE = "package_name"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_USAGE_REPLY = "usage_reply"

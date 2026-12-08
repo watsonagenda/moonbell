@@ -64,6 +64,9 @@ data class MoonbellSettings(
     val pullBackShownNightEpochDay: Long = 0L,
     /** The watched app the v2.10 15-minute promise belongs to; blank when none. */
     val pullBackSnoozePackage: String = "",
+    /** v2.11: quietly suggest the system eye comfort / night mode once a night. */
+    val warmScreenReminderEnabled: Boolean = true,
+    val warmScreenShownNightEpochDay: Long = 0L,
     val lastUsageReply: String? = null,
     val lastUsageReplyAtEpochMs: Long = 0L,
     // Borrow ledger & friction (v0.3)
@@ -116,6 +119,8 @@ class SettingsRepository(private val context: Context) {
             usagePullBackEnabled = prefs[KEY_USAGE_PULL_BACK] ?: true,
             pullBackShownNightEpochDay = prefs[KEY_PULL_BACK_NIGHT] ?: 0L,
             pullBackSnoozePackage = prefs[KEY_PULL_BACK_SNOOZE_PKG].orEmpty(),
+            warmScreenReminderEnabled = prefs[KEY_WARM_SCREEN] ?: true,
+            warmScreenShownNightEpochDay = prefs[KEY_WARM_SCREEN_NIGHT] ?: 0L,
             lastUsageReply = prefs[KEY_LAST_USAGE_REPLY],
             lastUsageReplyAtEpochMs = prefs[KEY_LAST_USAGE_REPLY_AT] ?: 0L,
             nightlyBorrowMinutes = prefs[KEY_NIGHTLY_BORROW] ?: DEFAULT_NIGHTLY_BORROW,
@@ -226,6 +231,15 @@ class SettingsRepository(private val context: Context) {
             prefs[KEY_USAGE_SNOOZE_UNTIL] = untilEpochMs
             prefs[KEY_PULL_BACK_SNOOZE_PKG] = packageName
         }
+    }
+
+    suspend fun setWarmScreenReminderEnabled(enabled: Boolean) {
+        context.moonbellDataStore.edit { it[KEY_WARM_SCREEN] = enabled }
+    }
+
+    /** Remembers that the warm-screen reminder already ran for this night. */
+    suspend fun markWarmScreenShown(night: LocalDate) {
+        context.moonbellDataStore.edit { it[KEY_WARM_SCREEN_NIGHT] = night.toEpochDay() }
     }
 
     suspend fun recordUsageReply(reply: String, appLabel: String?) {
@@ -810,6 +824,8 @@ class SettingsRepository(private val context: Context) {
         val KEY_USAGE_PULL_BACK = booleanPreferencesKey("usage_pull_back")
         val KEY_PULL_BACK_NIGHT = longPreferencesKey("pull_back_night")
         val KEY_PULL_BACK_SNOOZE_PKG = stringPreferencesKey("pull_back_snooze_pkg")
+        val KEY_WARM_SCREEN = booleanPreferencesKey("warm_screen_reminder")
+        val KEY_WARM_SCREEN_NIGHT = longPreferencesKey("warm_screen_night")
         val KEY_LAST_USAGE_REPLY = stringPreferencesKey("last_usage_reply")
         val KEY_LAST_USAGE_REPLY_AT = longPreferencesKey("last_usage_reply_at")
         val KEY_NIGHTLY_BORROW = intPreferencesKey("nightly_borrow_minutes")

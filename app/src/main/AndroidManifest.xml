@@ -82,6 +82,12 @@
             android:theme="@style/Theme.Moonbell"
             android:turnScreenOn="true" />
 
+        <activity
+            android:name=".WarmSettingsActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <service
             android:name=".tile.MoonbellTileService"
             android:exported="true"

@@ -401,6 +401,32 @@ one follow-up. No accessibility or overlay tricks: the follow-up is the same
 heads-up banner the user has already seen and can switch off wholesale in usage
 settings.
 
+## v2.11 — Warm-screen reminder ✅ (released 2026-12-08)
+
+**What it is:** the evening check now looks at the screen, not only the apps.
+
+- **One quiet suggestion a night:** the regular evening check also reads the
+  system night-display state (`Settings.Secure` keys `night_display_activated`
+  / `night_display_auto_mode` — read-only, no permission). When night mode is
+  off — or the ROM does not expose the keys — one quiet default-importance
+  shade note suggests turning it on, with one tap to the display settings and
+  a “Not tonight” action that silences it for the rest of the night. The
+  once-per-night slot burns only once the post reaches the shade, and an
+  explicit “Not tonight” tap inside an open evening window burns it too.
+- **Its own switch, no usage access:** the warm-screen reminder arms and fires
+  with no watched apps, no usage access and the usage-nudges master switch off
+  — it shares only the snooze and the evening window. While Moonbell itself is
+  in front it is skipped, tracked by the app's own activity lifecycle so that
+  works without usage access too. The notification's settings shortcut goes
+  through a tiny translucent activity that falls back to the top-level settings
+  when a ROM drops `ACTION_DISPLAY_SETTINGS`. `WarmScreenGate` keeps the
+  once-per-night matrix pure and unit-tested; the usage screen shows the
+  current system state, refreshed when the page opens.
+- Both APKs are version 2.11.0 / versionCode 21.
+
+**What it deliberately is not:** no overlay, no forced settings change and no
+new permission — the note points at the system setting and lets the user decide.
+
 ## v2.x — Next
 
 More local experiments and ambient refinements. Still no cloud.
@@ -424,5 +450,5 @@ HarmonyOS bedside wake time; `v2.6` = repeatable experiments and the HarmonyOS b
 streak; `v2.7` = experiment status on Tonight and localized watch wording; `v2.8` =
 experiments that can move a ritual step either earlier or later; `v2.9` = proactive
 pulls into the evening; `v2.10` = the 15-minute promise follow-up and a local pull-back
-recap. We do
+recap; `v2.11` = the once-a-night warm-screen suggestion. We do
 not plan a "V3" until v2 has shipped and earned it.

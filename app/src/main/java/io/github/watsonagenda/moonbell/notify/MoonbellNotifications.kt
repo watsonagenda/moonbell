@@ -19,6 +19,7 @@ import io.github.watsonagenda.moonbell.BorrowActivity
 import io.github.watsonagenda.moonbell.MainActivity
 import io.github.watsonagenda.moonbell.PullBackActivity
 import io.github.watsonagenda.moonbell.R
+import io.github.watsonagenda.moonbell.WarmSettingsActivity
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
@@ -44,6 +45,7 @@ object MoonbellNotifications {
      * IMPORTANCE_DEFAULT [CHANNEL_USAGE] cannot host it.
      */
     const val CHANNEL_PULL_BACK = "pull_back"
+    const val CHANNEL_WARM_SCREEN = "warm_screen"
     const val CHANNEL_MORNING = "morning"
     const val CHANNEL_WIND_DOWN_LIVE = "wind_down_live"
     const val ID_STEP = 400
@@ -51,6 +53,7 @@ object MoonbellNotifications {
     const val ID_BEDTIME = 500
     const val ID_MORNING = 550
     const val ID_CAPSULE = 420
+    const val ID_WARM = 452
     const val ID_TEST = 560
 
     fun ensureChannels(context: Context) {
@@ -123,6 +126,18 @@ object MoonbellNotifications {
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         }
 
+        val warmScreen = NotificationChannel(
+            CHANNEL_WARM_SCREEN,
+            strings.getString(R.string.notification_channel_warm_screen),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = strings.getString(R.string.notification_channel_warm_screen_desc)
+            // A quiet comfort tip, not an alarm: no sound, no vibration.
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        }
+
         val morning = NotificationChannel(
             CHANNEL_MORNING,
             strings.getString(R.string.notification_channel_morning),
@@ -149,7 +164,9 @@ object MoonbellNotifications {
             setShowBadge(false)
         }
 
-        manager.createNotificationChannels(listOf(windDown, bedtime, usage, pullBack, morning, live))
+        manager.createNotificationChannels(
+            listOf(windDown, bedtime, usage, pullBack, warmScreen, morning, live),
+        )
     }
 
     fun showTest(context: Context) {
@@ -529,6 +546,57 @@ object MoonbellNotifications {
         return notifyCompat(context, ID_USAGE, builder.build())
     }
 
+    /**
+     * v2.11 warm-screen reminder: a quiet once-a-night shade note suggesting
+     * the system eye comfort / night mode while it is off. One tap opens the
+     * display settings (a direct activity pending intent — the standard way to
+     * deep-link Settings from a notification); the second action clears it for
+     * tonight.
+     */
+    fun showWarmScreen(context: Context): Boolean {
+        if (!canPost(context)) return false
+        val strings = AppLanguage.wrap(context)
+        val text = strings.getString(R.string.warm_screen_text)
+        // Route through our translucent activity: it opens display settings
+        // with the same ACTION_SETTINGS fallback the pull-back page uses, so a
+        // ROM that drops ACTION_DISPLAY_SETTINGS is not a dead tap.
+        val openSettings = PendingIntent.getActivity(
+            context,
+            762_000,
+            Intent(context, WarmSettingsActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val skipIntent = PendingIntent.getBroadcast(
+            context,
+            762_001,
+            Intent(context, NotificationActionReceiver::class.java)
+                .setAction(NotificationActionReceiver.ACTION_WARM_SCREEN_SKIP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val builder = base(context, CHANNEL_WARM_SCREEN)
+            .setContentTitle(strings.getString(R.string.warm_screen_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .addAction(
+                NotificationCompat.Action(
+                    0,
+                    strings.getString(R.string.pull_back_eye_action),
+                    openSettings,
+                ),
+            )
+            .addAction(
+                NotificationCompat.Action(
+                    0,
+                    strings.getString(R.string.warm_screen_action_skip),
+                    skipIntent,
+                ),
+            )
+        return notifyCompat(context, ID_WARM, builder.build())
+    }
+
     fun showBorrowGranted(context: Context, remainingTonight: Int, remainingWeek: Int) {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)
@@ -547,12 +615,17 @@ object MoonbellNotifications {
         NotificationManagerCompat.from(context).cancel(ID_USAGE)
     }
 
+    fun cancelWarmScreen(context: Context) {
+        NotificationManagerCompat.from(context).cancel(ID_WARM)
+    }
+
     fun cancelAll(context: Context) {
         val manager = NotificationManagerCompat.from(context)
         manager.cancel(ID_STEP)
         manager.cancel(ID_USAGE)
         manager.cancel(ID_BEDTIME)
         manager.cancel(ID_CAPSULE)
+        manager.cancel(ID_WARM)
     }
 
     private fun base(context: Context, channel: String): NotificationCompat.Builder =

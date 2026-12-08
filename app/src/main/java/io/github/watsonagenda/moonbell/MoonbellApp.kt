@@ -1,5 +1,6 @@
 package io.github.watsonagenda.moonbell
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.Application
 import android.content.BroadcastReceiver
@@ -7,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.Bundle
 import androidx.core.content.ContextCompat
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.Diagnostics
@@ -26,12 +28,34 @@ class MoonbellApp : Application() {
 
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    @Volatile
+    private var foregroundCount = 0
+
+    /** True while one of our activities is visible; needs no usage-access permission. */
+    val isInForeground: Boolean
+        get() = foregroundCount > 0
+
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppLanguage.wrap(base))
     }
 
     override fun onCreate() {
         super.onCreate()
+        registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: Activity) {
+                foregroundCount++
+            }
+
+            override fun onActivityStopped(activity: Activity) {
+                foregroundCount = (foregroundCount - 1).coerceAtLeast(0)
+            }
+
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+            override fun onActivityResumed(activity: Activity) = Unit
+            override fun onActivityPaused(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+            override fun onActivityDestroyed(activity: Activity) = Unit
+        })
         container = AppContainer(this)
         MoonbellNotifications.ensureChannels(this)
 

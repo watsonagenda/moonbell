@@ -58,8 +58,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.InstalledApp
+import io.github.watsonagenda.moonbell.data.ScreenComfort
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.domain.UsageLedger
+import io.github.watsonagenda.moonbell.domain.WarmScreenGate
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.Permissions
@@ -85,6 +87,7 @@ fun UsageScreen(
     onStartChange: (LocalTime) -> Unit,
     onIntervalChange: (Int) -> Unit,
     onPullBackChange: (Boolean) -> Unit,
+    onWarmScreenChange: (Boolean) -> Unit,
     onToggleWatched: (String, Boolean) -> Unit,
     onNightlyAllowanceChange: (Int) -> Unit,
     onWeeklyAllowanceChange: (Int) -> Unit,
@@ -105,6 +108,7 @@ fun UsageScreen(
     }
 
     val usageGranted = remember(refresh) { Permissions.usageAccessGranted(context) }
+    val nightState = remember(refresh) { ScreenComfort.state(context) }
     val apps = remember(refresh) { UsageMonitor.launchableApps(context) }
     var search by rememberSaveable { mutableStateOf("") }
     var showStartPicker by remember { mutableStateOf(false) }
@@ -226,6 +230,37 @@ fun UsageScreen(
                                 ),
                             )
                         },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.usage_warm_screen_title),
+                        subtitle = stringResource(R.string.usage_warm_screen_desc),
+                        trailing = {
+                            Switch(
+                                checked = settings.warmScreenReminderEnabled,
+                                onCheckedChange = onWarmScreenChange,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                    checkedThumbColor = MoonCream,
+                                ),
+                            )
+                        },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.usage_warm_screen_status),
+                        valueText = stringResource(
+                            when (nightState) {
+                                WarmScreenGate.NightModeState.ON ->
+                                    R.string.usage_warm_screen_state_on
+                                WarmScreenGate.NightModeState.AUTO ->
+                                    R.string.usage_warm_screen_state_auto
+                                WarmScreenGate.NightModeState.OFF ->
+                                    R.string.usage_warm_screen_state_off
+                                WarmScreenGate.NightModeState.UNKNOWN ->
+                                    R.string.usage_warm_screen_state_unknown
+                            },
+                        ),
                     )
                 }
             }

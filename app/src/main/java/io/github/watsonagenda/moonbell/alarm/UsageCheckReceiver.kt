@@ -8,11 +8,13 @@ import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.ScreenComfort
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.domain.PullBackGate
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.UsageLedger
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
+import io.github.watsonagenda.moonbell.domain.WarmScreenGate
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import java.time.ZonedDateTime
@@ -88,9 +90,13 @@ class UsageCheckReceiver : BroadcastReceiver() {
         var foreground: String? = null
         var nudged = false
         var pullBack = false
-        if (shouldNudge(context, settings, now)) {
+        var warm = false
+        if (canCheck(context, settings, now)) {
             foreground = UsageMonitor.foregroundPackage(context)
-            if (foreground != null && foreground in settings.watchedPackages) {
+            val usageActive = settings.usageNudgesEnabled &&
+                settings.watchedPackages.isNotEmpty() &&
+                UsageMonitor.hasUsageAccess(context)
+            if (usageActive && foreground != null && foreground in settings.watchedPackages) {
                 // The pull-back gate counts this evening's window, not the
                 // calendar day: with a 00:30 bedtime the window starts the
                 // evening before, and a since-midnight total would also let
@@ -154,13 +160,52 @@ class UsageCheckReceiver : BroadcastReceiver() {
                 }
                 nudged = true
             }
+            warm = maybeWarmScreen(context, app, settings, now, foreground)
         }
         Diagnostics.log(
             context,
             "Usage",
             "check inWindow=$inWindow fg=$foreground nudged=$nudged pullBack=$pullBack " +
-                "snoozeUntil=${settings.usageSnoozeUntilEpochMs}",
+                "warm=$warm snoozeUntil=${settings.usageSnoozeUntilEpochMs}",
         )
+    }
+
+    /**
+     * v2.11: once a night inside the evening window, quietly suggest turning on
+     * the system night display when it is off (or unreadable on this ROM) —
+     * independent of the watch list and of usage access.
+     */
+    private suspend fun maybeWarmScreen(
+        context: Context,
+        app: MoonbellApp,
+        settings: MoonbellSettings,
+        now: ZonedDateTime,
+        foreground: String?,
+    ): Boolean {
+        if (!settings.warmScreenReminderEnabled) return false
+        // The reminder targets the phone in hand; while Moonbell itself is in
+        // front the user is already inside the app that has the setting. The
+        // lifecycle flag covers devices without usage access, where the
+        // foreground package cannot be read.
+        if (foreground == context.packageName || app.isInForeground) return false
+        val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
+        val state = ScreenComfort.state(context)
+        val due = WarmScreenGate.due(
+            settings.warmScreenReminderEnabled,
+            settings.warmScreenShownNightEpochDay,
+            nightOf,
+            state,
+        )
+        if (!due) return false
+        // The once-per-night slot burns only when the post reached the shade.
+        val posted = MoonbellNotifications.showWarmScreen(context)
+        if (posted) {
+            runCatching {
+                app.container.settingsRepository.markWarmScreenShown(nightOf)
+            }
+        }
+        Diagnostics.log(context, "Usage", "warm-screen state=$state posted=$posted")
+        return posted
     }
 
     private suspend fun handlePromise(
@@ -201,17 +246,26 @@ class UsageCheckReceiver : BroadcastReceiver() {
         )
     }
 
-    private fun shouldNudge(
+    /** Gates shared by every evening check: not snoozed, unlocked, in window. */
+    private fun canCheck(
         context: Context,
         settings: MoonbellSettings,
         now: ZonedDateTime,
     ): Boolean {
-        if (!settings.usageNudgesEnabled || settings.watchedPackages.isEmpty()) return false
         if (System.currentTimeMillis() < settings.usageSnoozeUntilEpochMs) return false
-        if (!UsageMonitor.hasUsageAccess(context)) return false
         if (!UsageMonitor.isScreenUnlocked(context)) return false
         return UsageSchedule.isInWindow(now, settings.bedtime, settings.usageStart)
     }
+
+    /** The usage-nudge gate: [canCheck] plus the master switch, watch list and usage access. */
+    private fun shouldNudge(
+        context: Context,
+        settings: MoonbellSettings,
+        now: ZonedDateTime,
+    ): Boolean = settings.usageNudgesEnabled &&
+        canCheck(context, settings, now) &&
+        settings.watchedPackages.isNotEmpty() &&
+        UsageMonitor.hasUsageAccess(context)
 
     companion object {
         const val ACTION_USAGE_CHECK = "io.github.watsonagenda.moonbell.action.USAGE_CHECK"
