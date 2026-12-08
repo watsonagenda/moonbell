@@ -1,0 +1,184 @@
+import { dateKey } from './Plan';
+
+export type ExperimentDirection = 'earlier' | 'later';
+
+/** One running 7-day experiment: a single ritual step moved by one amount. */
+export interface RitualExperiment {
+  stepKey: string;
+  direction: ExperimentDirection;
+  amountMinutes: number;
+  /** dateKey of the night the run counts from (the first experiment night). */
+  startNight: string;
+}
+
+/** A finished experiment, frozen for the history list. */
+export interface ExperimentArchive {
+  stepKey: string;
+  direction: ExperimentDirection;
+  amountMinutes: number;
+  startNight: string;
+  endNight: string;
+  /** True when the tested offset was kept; false when it was restored. */
+  applied: boolean;
+}
+
+export const EXPERIMENT_NIGHTS = 7;
+export const EXPERIMENT_AMOUNTS = [15, 30, 45, 60];
+/** The ritual editor's own guardrail: a moved step stays ±60 minutes from default. */
+export const EXPERIMENT_SPAN_MINUTES = 60;
+
+export function canStartExperiment(active: RitualExperiment | null): boolean {
+  // One at a time, same as Android: a second run would fight over offsets.
+  return active === null;
+}
+
+export function canExperimentStep(key: string, active: RitualExperiment | null): boolean {
+  // Lights-out is the anchor of the whole plan and never moves.
+  if (key === 'lightsout') {
+    return false;
+  }
+  return active === null || active.stepKey !== key;
+}
+
+/**
+ * The night a fresh experiment counts from: the night currently displayed,
+ * unless its lights-out has already passed, in which case tomorrow's — a run
+ * started after midnight counts from the next evening, never from a night
+ * that has already happened.
+ */
+export function experimentStartNight(now: Date, displayedBedtime: Date): string {
+  if (displayedBedtime.getTime() >= now.getTime()) {
+    return dateKey(displayedBedtime);
+  }
+  const next = new Date(displayedBedtime.getTime());
+  next.setDate(next.getDate() + 1);
+  return dateKey(next);
+}
+
+/** The tested offset for a step, clamped to the ritual editor's ±60 range. */
+export function experimentOffset(
+  defaultOffset: number,
+  direction: ExperimentDirection,
+  amountMinutes: number
+): number {
+  const moved = defaultOffset + (direction === 'later' ? amountMinutes : -amountMinutes);
+  return Math.max(defaultOffset - EXPERIMENT_SPAN_MINUTES, Math.min(defaultOffset + EXPERIMENT_SPAN_MINUTES, moved));
+}
+
+function parseDay(key: string): Date {
+  const parts = key.split('-');
+  return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+}
+
+/** 1-based experiment night for the displayed night; 0 before the run starts. */
+export function experimentNightIndex(active: RitualExperiment, displayedNightKey: string): number {
+  if (displayedNightKey < active.startNight) {
+    return 0;
+  }
+  const diff = Math.round(
+    (parseDay(displayedNightKey).getTime() - parseDay(active.startNight).getTime()) / 86400000
+  );
+  return diff + 1;
+}
+
+export function experimentDaysLeft(active: RitualExperiment, displayedNightKey: string): number {
+  return Math.max(0, EXPERIMENT_NIGHTS - experimentNightIndex(active, displayedNightKey) + 1);
+}
+
+export function experimentFinished(active: RitualExperiment, displayedNightKey: string): boolean {
+  return experimentNightIndex(active, displayedNightKey) > EXPERIMENT_NIGHTS;
+}
+
+export function archiveFrom(
+  active: RitualExperiment,
+  endNight: string,
+  applied: boolean
+): ExperimentArchive {
+  return {
+    stepKey: active.stepKey,
+    direction: active.direction,
+    amountMinutes: active.amountMinutes,
+    startNight: active.startNight,
+    endNight: endNight,
+    applied: applied
+  };
+}
+
+/** Newest first, capped: a local list, not an archive. */
+export function withArchive(history: ExperimentArchive[], entry: ExperimentArchive): ExperimentArchive[] {
+  return [entry, ...history].slice(0, 8);
+}
+
+function validExperiment(value: unknown): RitualExperiment | null {
+  if (typeof value !== 'object' || value === null) {
+    return null;
+  }
+  const raw = value as Record<string, unknown>;
+  if (typeof raw.stepKey !== 'string' || typeof raw.startNight !== 'string') {
+    return null;
+  }
+  if (raw.direction !== 'earlier' && raw.direction !== 'later') {
+    return null;
+  }
+  const amount = Number(raw.amountMinutes);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return null;
+  }
+  return {
+    stepKey: raw.stepKey,
+    direction: raw.direction,
+    amountMinutes: amount,
+    startNight: raw.startNight
+  };
+}
+
+export function encodeExperiment(active: RitualExperiment | null): string {
+  return active === null ? '' : JSON.stringify(active);
+}
+
+export function decodeExperiment(raw: string): RitualExperiment | null {
+  if (raw.length === 0) {
+    return null;
+  }
+  try {
+    return validExperiment(JSON.parse(raw));
+  } catch (error) {
+    // A corrupt preference must never take the ritual screen down.
+    return null;
+  }
+}
+
+export function encodeHistory(history: ExperimentArchive[]): string {
+  return JSON.stringify(history);
+}
+
+export function decodeHistory(raw: string): ExperimentArchive[] {
+  if (raw.length === 0) {
+    return [];
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    const result: ExperimentArchive[] = [];
+    for (const item of parsed) {
+      if (typeof item === 'object' && item !== null) {
+        const rawItem = item as Record<string, unknown>;
+        if (typeof rawItem.stepKey === 'string' && typeof rawItem.endNight === 'string') {
+          result.push({
+            stepKey: rawItem.stepKey,
+            direction: rawItem.direction === 'later' ? 'later' : 'earlier',
+            amountMinutes: Number(rawItem.amountMinutes) || 0,
+            startNight: String(rawItem.startNight ?? ''),
+            endNight: rawItem.endNight,
+            applied: rawItem.applied === true
+          });
+        }
+      }
+    }
+    return result;
+  } catch (error) {
+    return [];
+  }
+}

@@ -6,7 +6,7 @@ Android APKs, so no Kotlin code is reused.
 
 ## Status
 
-- **v0.4.5 alpha**: an immersive bedside mode (dimmed, keep-screen-on big clock with the
+- **v0.5.0 alpha**: an immersive bedside mode (dimmed, keep-screen-on big clock with the
   lights-out countdown and next step; the status and navigation bars are hidden while it
   is open and restored on exit; screen-on is released after confirming), a Tonight ritual
   progress bar, a 2×2 home-screen service card (lights-out, countdown, next step, tap to
@@ -17,8 +17,14 @@ Android APKs, so no Kotlin code is reused.
   export/clear, Simplified Chinese + English. The night window now matches Android: after
   midnight the countdown, progress and confirmation stay on the night in progress until
   eight hours after lights-out. The bedside screen also shows battery level and charging state, and while the night is in progress it shows the wake time, the time left and the current streak.
+ 7-day single-variable experiments: pick an enabled ritual step, move it earlier or later by
+ 15–60 minutes, and the step is locked while the run counts seven honest nights (a run
+ started after lights-out begins the next evening); at the end keep the tested time or
+ restore the original. Android's confirmation-delay comparisons stay Android-only: the
+ HarmonyOS edition keeps the experiment mechanics without the insight charts.
 - **Builds in GitHub Actions** (`.github/workflows/harmony.yml`, unsigned HAP artifact;
-  see the `harmony-v0.4.5-alpha1` preview release). Huawei signing is required before
+  see the `harmony-v0.4.5-alpha1` preview release; the 0.5.0 HAP builds in CI as this
+  edition's next artifact). Huawei signing is required before
   installing on a device; signing and device testing are deferred until a HarmonyOS device is available.
 - **Not available on HarmonyOS**: usage awareness / app-aware escalation (system-only
   APIs) and full-screen lock-screen takeover (reserved API). The Android edition keeps

@@ -23,6 +23,10 @@ export class MoonbellSettings {
   disabledSteps: string = '';
   /** Comma-separated key=offset overrides in minutes relative to lights-out. */
   stepOffsets: string = '';
+  /** The running 7-day experiment as JSON; empty when none. */
+  experimentJson: string = '';
+  /** Finished experiments (newest first) as JSON. */
+  experimentHistoryJson: string = '';
 }
 
 export class SettingsStore {
@@ -76,6 +80,8 @@ export class SettingsStore {
     s.weekConfirmCount = await store.get('weekConfirmCount', 0) as number;
     s.disabledSteps = await store.get('disabledSteps', '') as string;
     s.stepOffsets = await store.get('stepOffsets', '') as string;
+    s.experimentJson = await store.get('experimentJson', '') as string;
+    s.experimentHistoryJson = await store.get('experimentHistoryJson', '') as string;
   }
 
   static async save(context: common.UIAbilityContext): Promise<void> {
@@ -106,6 +112,8 @@ export class SettingsStore {
     await store.put('weekConfirmCount', s.weekConfirmCount);
     await store.put('disabledSteps', s.disabledSteps);
     await store.put('stepOffsets', s.stepOffsets);
+    await store.put('experimentJson', s.experimentJson);
+    await store.put('experimentHistoryJson', s.experimentHistoryJson);
     await store.flush();
   }
 }

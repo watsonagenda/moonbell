@@ -22,6 +22,24 @@ import {
 import { Reminders } from '../common/Reminders';
 import { Diagnostics } from '../common/Diagnostics';
 import { CardStore } from '../common/CardStore';
+import {
+  EXPERIMENT_AMOUNTS,
+  EXPERIMENT_NIGHTS,
+  ExperimentArchive,
+  ExperimentDirection,
+  RitualExperiment,
+  archiveFrom,
+  canExperimentStep,
+  canStartExperiment,
+  decodeExperiment,
+  decodeHistory,
+  encodeExperiment,
+  encodeHistory,
+  experimentNightIndex,
+  experimentOffset,
+  experimentStartNight,
+  withArchive
+} from '../common/Experiment';
 
 interface StepRow {
   key: string;
@@ -72,6 +90,16 @@ struct Index {
   @State ambientWake: string = '';
   @State ritualDone: number = 0;
   @State ritualTotal: number = 0;
+  // 7-day experiment (local, opt-in, one at a time)
+  @State experiment: RitualExperiment | null = null;
+  @State experimentHistory: ExperimentArchive[] = [];
+  @State experimentNight: number = 0;
+  @State experimentStartLabel: string = '';
+  @State experimentStepLabel: string = '';
+  @State experimentPickerOpen: boolean = false;
+  @State experimentChosenKey: string = '';
+  @State experimentDirection: ExperimentDirection = 'earlier';
+  @State experimentAmount: number = 30;
   private timerId: number = -1;
 
   aboutToAppear(): void {
@@ -219,6 +247,22 @@ struct Index {
     }
     this.rows = list;
     this.ritualRows = ritual;
+    this.experiment = decodeExperiment(s.experimentJson);
+    this.experimentHistory = decodeHistory(s.experimentHistoryJson);
+    const active = this.experiment;
+    if (active === null) {
+      this.experimentNight = 0;
+      this.experimentStartLabel = '';
+      this.experimentStepLabel = '';
+      if (this.experimentPickerOpen) {
+        this.experimentPickerOpen = false;
+      }
+    } else {
+      this.experimentNight = experimentNightIndex(active, dateKey(bedtime));
+      this.experimentStartLabel = active.startNight;
+      const step = this.stepByKey(active.stepKey);
+      this.experimentStepLabel = step === undefined ? active.stepKey : stepTitle(step);
+    }
     this.ackedToday = s.ackedDate === dateKey(bedtime);
     // Match Android: the in-bed button only appears near or past lights-out,
     // so a daytime tap cannot confirm a night that has not happened.
@@ -444,6 +488,106 @@ struct Index {
     await this.persistRitual();
   }
 
+  // --- 7-day experiment ----------------------------------------------------
+
+  private stepByKey(key: string): RitualStep | undefined {
+    for (let index = 0; index < RITUAL_STEPS.length; index++) {
+      if (RITUAL_STEPS[index].key === key) {
+        return RITUAL_STEPS[index];
+      }
+    }
+    return undefined;
+  }
+
+  private openExperimentPicker(): void {
+    this.experimentChosenKey = '';
+    this.experimentDirection = 'earlier';
+    this.experimentAmount = 30;
+    this.experimentPickerOpen = true;
+  }
+
+  private chooseExperimentStep(key: string, label: string): void {
+    this.experimentChosenKey = key;
+    this.experimentStepLabel = label;
+  }
+
+  private async startExperiment(): Promise<void> {
+    const s = SettingsStore.current;
+    const key = this.experimentChosenKey;
+    const step = this.stepByKey(key);
+    if (step === undefined || !canStartExperiment(this.experiment)) {
+      return;
+    }
+    const context = getContext(this) as common.UIAbilityContext;
+    const now = new Date();
+    const active: RitualExperiment = {
+      stepKey: key,
+      direction: this.experimentDirection,
+      amountMinutes: this.experimentAmount,
+      // A run started after lights-out counts from the next evening, never
+      // from a night that has already happened.
+      startNight: experimentStartNight(now, bedtimeForDisplay(now, s))
+    };
+    // The step must be on: a moved toggle nobody hears would fake 7 nights.
+    setStepEnabled(s, key, true);
+    s.stepOffsets = withStepOffset(
+      s.stepOffsets,
+      key,
+      experimentOffset(step.offsetMinutes, active.direction, active.amountMinutes)
+    );
+    s.experimentJson = encodeExperiment(active);
+    this.experimentPickerOpen = false;
+    Diagnostics.log(context, 'Experiment', `start ${key} ${active.direction} ${active.amountMinutes}m`);
+    await this.persistRitual();
+  }
+
+  private async finishExperiment(applied: boolean): Promise<void> {
+    const s = SettingsStore.current;
+    const active = this.experiment;
+    if (active === null) {
+      return;
+    }
+    const context = getContext(this) as common.UIAbilityContext;
+    const endNight = dateKey(bedtimeForDisplay(new Date(), s));
+    if (!applied) {
+      s.stepOffsets = withoutStepOffset(s.stepOffsets, active.stepKey);
+    }
+    s.experimentHistoryJson = encodeHistory(
+      withArchive(decodeHistory(s.experimentHistoryJson), archiveFrom(active, endNight, applied))
+    );
+    s.experimentJson = encodeExperiment(null);
+    Diagnostics.log(context, 'Experiment', `end ${active.stepKey} applied=${applied}`);
+    await this.persistRitual();
+  }
+
+  private experimentLineText(): string {
+    const active = this.experiment;
+    if (active === null) {
+      return '';
+    }
+    const night = this.experimentNight;
+    const step = this.experimentStepLabel;
+    const arrow = this.experiment.direction === 'earlier'
+      ? tr('提前', 'earlier')
+      : tr('推迟', 'later');
+    if (night > EXPERIMENT_NIGHTS) {
+      return tr(
+        `7 天实验已结束 · ${step} ${arrow} ${active.amountMinutes} 分钟 · 去保留或恢复`,
+        `7-day experiment over · ${step} ${arrow} ${active.amountMinutes} min · keep or restore`
+      );
+    }
+    if (night <= 0) {
+      return tr(
+        `实验中 · ${step} ${arrow} ${active.amountMinutes} 分钟 · 明天开始`,
+        `Experiment set · ${step} ${arrow} ${active.amountMinutes} min · starts tomorrow`
+      );
+    }
+    return tr(
+      `实验中 · ${step} ${arrow} ${active.amountMinutes} 分钟 · 第 ${night}/${EXPERIMENT_NIGHTS} 晚`,
+      `Experiment · ${step} ${arrow} ${active.amountMinutes} min · night ${night}/${EXPERIMENT_NIGHTS}`
+    );
+  }
+
   private async shareLog(): Promise<void> {
     const context = getContext(this) as common.UIAbilityContext;
     const shared = await Diagnostics.share(context);
@@ -541,6 +685,27 @@ struct Index {
       .borderRadius(30)
       .backgroundColor('#14FFFFFF')
       .border({ width: 1, color: '#2EFFFFFF' })
+
+      // Experiment status: the line Android shows on Tonight, tapping jumps to the ritual.
+      if (this.experiment !== null) {
+        Row() {
+          Text(this.experimentLineText())
+            .fontSize(11)
+            .fontColor('#F7E8C2')
+            .layoutWeight(1)
+            .maxLines(1)
+          Text(tr('查看', 'View'))
+            .fontSize(11)
+            .fontColor('#6E6A93')
+        }
+        .width('100%')
+        .padding({ left: 16, right: 16, top: 10, bottom: 10 })
+        .borderRadius(16)
+        .backgroundColor('#12FFFFFF')
+        .onClick((): void => {
+          this.tab = 1;
+        })
+      }
 
       Row() {
         Column() {
@@ -711,6 +876,181 @@ struct Index {
       .fontSize(13)
       .fontColor('#A9A5CC')
       .width('100%')
+      // 7-day single-variable experiment, mirroring the Android ritual editor.
+      if (this.experiment === null && !this.experimentPickerOpen) {
+        Column({ space: 6 }) {
+          Text(tr('7 天单变量实验', '7-day experiment')).fontSize(14).fontColor('#F5F3FF')
+          Text(tr(
+            '选一个步骤，把它提前或推迟，连做七晚，再决定保留还是恢复。实验期间这一步被锁定。',
+            'Move one step earlier or later for seven nights, then keep it or restore it. The step is locked while it runs.'
+          ))
+          .fontSize(11)
+          .fontColor('#6E6A93')
+          Button(tr('开始一个实验', 'Start an experiment'))
+            .height(36)
+            .fontSize(13)
+            .fontColor('#F5F3FF')
+            .backgroundColor('#22FFFFFF')
+            .borderRadius(18)
+            .onClick((): void => {
+              this.openExperimentPicker();
+            })
+        }
+        .width('100%')
+        .padding(16)
+        .borderRadius(22)
+        .backgroundColor('#12FFFFFF')
+        .alignItems(HorizontalAlign.Start)
+      }
+
+      if (this.experimentPickerOpen) {
+        Column({ space: 10 }) {
+          Text(tr('选择要移动的步骤', 'Step to move')).fontSize(13).fontColor('#6E6A93')
+          ForEach(
+            this.ritualRows.filter((row: StepRow) => row.enabled && canExperimentStep(row.key, null)),
+            (row: StepRow) => {
+              Button(`${row.title}`)
+                .width('100%')
+                .height(38)
+                .fontSize(13)
+                .textAlign(TextAlign.Start)
+                .fontColor(this.experimentChosenKey === row.key ? '#0B0E1E' : '#F5F3FF')
+                .backgroundColor(this.experimentChosenKey === row.key ? '#F7E8C2' : '#1AFFFFFF')
+                .borderRadius(14)
+                .onClick((): void => {
+                  this.chooseExperimentStep(row.key, row.title);
+                })
+            }
+          )
+          Row({ space: 8 }) {
+            Text(tr('方向', 'Direction')).fontSize(13).fontColor('#6E6A93')
+            Blank()
+            Button(tr('提前', 'Earlier'))
+              .height(32)
+              .fontSize(12)
+              .fontColor(this.experimentDirection === 'earlier' ? '#0B0E1E' : '#F5F3FF')
+              .backgroundColor(this.experimentDirection === 'earlier' ? '#F7E8C2' : '#1AFFFFFF')
+              .borderRadius(16)
+              .onClick((): void => {
+                this.experimentDirection = 'earlier';
+              })
+            Button(tr('推迟', 'Later'))
+              .height(32)
+              .fontSize(12)
+              .fontColor(this.experimentDirection === 'later' ? '#0B0E1E' : '#F5F3FF')
+              .backgroundColor(this.experimentDirection === 'later' ? '#F7E8C2' : '#1AFFFFFF')
+              .borderRadius(16)
+              .onClick((): void => {
+                this.experimentDirection = 'later';
+              })
+          }
+          .width('100%')
+          Row({ space: 8 }) {
+            Text(tr('幅度', 'Amount')).fontSize(13).fontColor('#6E6A93')
+            Blank()
+            ForEach(EXPERIMENT_AMOUNTS, (amount: number) => {
+              Button(tr(`${amount} 分钟`, `${amount} min`))
+                .height(32)
+                .fontSize(12)
+                .fontColor(this.experimentAmount === amount ? '#0B0E1E' : '#F5F3FF')
+                .backgroundColor(this.experimentAmount === amount ? '#F7E8C2' : '#1AFFFFFF')
+                .borderRadius(16)
+                .onClick((): void => {
+                  this.experimentAmount = amount;
+                })
+            })
+          }
+          .width('100%')
+          Row({ space: 8 }) {
+            Button(tr('取消', 'Cancel'))
+              .layoutWeight(1)
+              .height(38)
+              .fontSize(13)
+              .fontColor('#F5F3FF')
+              .backgroundColor('#00000000')
+              .onClick((): void => {
+                this.experimentPickerOpen = false;
+              })
+            Button(tr('开始 7 晚', 'Start 7 nights'))
+              .layoutWeight(1)
+              .height(38)
+              .fontSize(13)
+              .fontColor('#0B0E1E')
+              .backgroundColor(this.experimentChosenKey.length > 0 ? '#F7E8C2' : '#33FFFFFF')
+              .enabled(this.experimentChosenKey.length > 0)
+              .onClick((): void => {
+                this.startExperiment();
+              })
+          }
+          .width('100%')
+        }
+        .width('100%')
+        .padding(16)
+        .borderRadius(22)
+        .backgroundColor('#12FFFFFF')
+        .alignItems(HorizontalAlign.Start)
+      }
+
+      if (this.experiment !== null) {
+        Column({ space: 6 }) {
+          Text(this.experimentLineText())
+            .fontSize(13)
+            .fontColor('#F7E8C2')
+          if (this.experimentNight > EXPERIMENT_NIGHTS) {
+            Text(tr(
+              '七晚已记满。保留这一步的新时间，或恢复到实验前。',
+              'Seven nights are in. Keep the tested time, or restore the original.'
+            ))
+            .fontSize(11)
+            .fontColor('#6E6A93')
+            Row({ space: 8 }) {
+              Button(tr('保留新时间', 'Keep it'))
+                .layoutWeight(1)
+                .height(36)
+                .fontSize(13)
+                .fontColor('#0B0E1E')
+                .backgroundColor('#F7E8C2')
+                .borderRadius(18)
+                .onClick((): void => {
+                  this.finishExperiment(true);
+                })
+              Button(tr('恢复原时间', 'Restore'))
+                .layoutWeight(1)
+                .height(36)
+                .fontSize(13)
+                .fontColor('#F5F3FF')
+                .backgroundColor('#22FFFFFF')
+                .borderRadius(18)
+                .onClick((): void => {
+                  this.finishExperiment(false);
+                })
+            }
+            .width('100%')
+          } else {
+            Text(tr(
+              `实验期间这一步被锁定，第 1 晚从 ${this.experimentStartLabel} 算起。`,
+              `Locked while it runs; night 1 counts from ${this.experimentStartLabel}.`
+            ))
+            .fontSize(11)
+            .fontColor('#6E6A93')
+            Button(tr('提前结束', 'End early'))
+              .height(34)
+              .fontSize(12)
+              .fontColor('#F5F3FF')
+              .backgroundColor('#1AFFFFFF')
+              .borderRadius(17)
+              .onClick((): void => {
+                this.finishExperiment(false);
+              })
+          }
+        }
+        .width('100%')
+        .padding(16)
+        .borderRadius(22)
+        .backgroundColor('#12FFFFFF')
+        .alignItems(HorizontalAlign.Start)
+      }
+
       ForEach(this.ritualRows, (row: StepRow) => {
         Column({ space: 8 }) {
           Row() {
