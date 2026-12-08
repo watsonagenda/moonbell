@@ -96,6 +96,8 @@ struct Index {
   @State experiment: RitualExperiment | null = null;
   @State experimentHistory: ExperimentArchive[] = [];
   @State experimentNight: number = 0;
+  @State tonightDetailsOpen: boolean = false;
+  @State advancedOpen: boolean = false;
   @State experimentStartLabel: string = '';
   @State experimentStepLabel: string = '';
   @State experimentPickerOpen: boolean = false;
@@ -775,11 +777,38 @@ struct Index {
           .padding(12)
       }
 
+      // The nightly extras live behind one tap, so the glance stays clean:
+      // one row summarises them, and the full cards open on demand.
+      Row() {
+        Text(tr('今晚', 'Tonight')).fontSize(13).fontColor('#F5F3FF')
+        Text(tr(
+          `借时 ${this.nightlyBudget - this.borrowedTonight} · 本周 ${this.weeklyBudget - this.borrowedThisWeek}`,
+          `${this.nightlyBudget - this.borrowedTonight} min · ${this.weeklyBudget - this.borrowedThisWeek} min this week`
+        ))
+        .fontSize(11)
+        .fontColor('#6E6A93')
+        .layoutWeight(1)
+        .maxLines(1)
+        .textAlign(TextAlign.End)
+        .margin({ right: 8 })
+        Text(this.tonightDetailsOpen ? tr('收起', 'Less') : tr('展开', 'More'))
+          .fontSize(11)
+          .fontColor('#F7E8C2')
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+      .borderRadius(16)
+      .backgroundColor('#0EFFFFFF')
+      .onClick((): void => {
+        this.tonightDetailsOpen = !this.tonightDetailsOpen;
+      })
+
+      if (this.tonightDetailsOpen) {
       Column({ space: 8 }) {
         Row() {
           Text(tr('借时额度', 'Snooze budget')).fontSize(14).fontColor('#F5F3FF')
           Blank()
-          Text(tr('每周上限 ${this.weeklyBudget} 分钟', `${this.weeklyBudget} min/week`))
+          Text(tr(`每周上限 ${this.weeklyBudget} 分钟`, `${this.weeklyBudget} min/week`))
             .fontSize(11)
             .fontColor('#6E6A93')
         }
@@ -854,6 +883,7 @@ struct Index {
         .borderRadius(22)
         .backgroundColor('#0EFFFFFF')
         .alignItems(HorizontalAlign.Start)
+      }
       }
     }
     .width('100%')
@@ -1199,6 +1229,24 @@ struct Index {
       .borderRadius(22)
       .backgroundColor('#12FFFFFF')
 
+      // The advanced section stays folded by default: the glance shows
+      // schedule and strict mode only.
+      Row() {
+        Text(tr('高级', 'Advanced')).fontSize(13).fontColor('#F5F3FF')
+        Blank()
+        Text(this.advancedOpen ? tr('收起', 'Hide') : tr('展开', 'Show'))
+          .fontSize(11)
+          .fontColor('#F7E8C2')
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+      .borderRadius(16)
+      .backgroundColor('#0EFFFFFF')
+      .onClick((): void => {
+        this.advancedOpen = !this.advancedOpen;
+      })
+
+      if (this.advancedOpen) {
       Row() {
         Text(tr('诊断日志（仅本地）', 'Diagnostics (local only)')).fontSize(14).fontColor('#F5F3FF')
         Blank()
@@ -1243,6 +1291,7 @@ struct Index {
 
       if (this.logMessage.length > 0) {
         Text(this.logMessage).fontSize(11).fontColor('#F7E8C2').width('100%')
+      }
       }
 
       Text(tr(
