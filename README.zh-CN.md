@@ -111,7 +111,7 @@
 
 F-Droid 元数据已经放进仓库，但尚未进入 F-Droid 索引；在此之前请使用 Releases。从 v0.5.0 起，Release APK 使用晚钟的稳定发布密钥（`CN=Moonbell`）签名，手机与手表 APK 共用同一签名（CI 会校验）。如果你装过 v0.4.0 或更早的 debug 签名版本，需要先卸载一次——Android 不接受签名变更——再安装最新版（v2.12.0）；之后的版本可以原地升级。F-Droid 会用其自己的密钥重新签名。
 
-**鸿蒙：** APK 可以在 HarmonyOS 4.x 及更早（安卓内核）设备上运行；HarmonyOS 5/6/7（NEXT）无法安装 APK，所以同一仓库新增了原生 ArkTS/ArkUI 版（[`harmony/`](harmony/README.md)）。目前是实验性的 0.4.5 alpha（提醒版）：GitHub Actions 已能编译，并在 [HarmonyOS 预览 Release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.4.5-alpha1) 提供**未签名** HAP 供开发者自签测试。0.4.5 在 2×2 服务卡片、每步开关与 15 分钟偏移、沉浸床头与仪式进度条之上，保持与安卓一致的午夜后夜窗口（倒计时、进度与确认状态保持当晚，直到熄灯后 8 小时），并让床头界面显示电量、充电状态、起床时间、剩余时长与当前连续记录。华为签名与真机测试等有鸿蒙设备后再做；AppGallery 上架不是当前目标。
+**鸿蒙：** APK 可以在 HarmonyOS 4.x 及更早（安卓内核）设备上运行；HarmonyOS 5/6/7（NEXT）无法安装 APK，所以同一仓库新增了原生 ArkTS/ArkUI 版（[`harmony/`](harmony/README.md)）。目前是实验性的 0.5.0 alpha：GitHub Actions 已能编译，并在 [HarmonyOS 预览 Release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.5.0-alpha1) 提供**未签名** HAP 供开发者自签测试。0.5.0 新增 7 天仪式实验（单变量、诚实的起始夜、沿用/恢复）与首页收纳（“今晚”摘要行、设置“高级”折叠）；同时保留 2×2 服务卡片、每步开关与 15 分钟偏移、沉浸床头与仪式进度条，保持与安卓一致的午夜后夜窗口（倒计时、进度与确认状态保持当晚，直到熄灯后 8 小时），并让床头界面显示电量、充电状态、起床时间、剩余时长与当前连续记录。华为签名与真机测试等有鸿蒙设备后再做；AppGallery 上架不是当前目标。
 
 ## 国产生态适配
 
@@ -148,7 +148,7 @@ F-Droid 元数据已经放进仓库，但尚未进入 F-Droid 索引；在此之
 | v0.4 ✅ | 仪式与国产界面 | 晨间光照锚点、实时活动胶囊、手环友好通知 |
 | v0.5 ✅ | 穿戴 | Wear OS 伴侣（表端倒计时、下一项、附近蓝牙“我上床了”） |
 | v0.5.1 ✅ | 环境 | 2×2 桌面小组件、手表磁贴、本地合成的雨声 |
-| v0.6 🧪 alpha | 鸿蒙 | 同仓库 `harmony/` 原生 ArkTS 版（0.4.5 alpha 已云端出包；未签名 HAP 预览；签名/真机后续） |
+| v0.6 🧪 alpha | 鸿蒙 | 同仓库 `harmony/` 原生 ArkTS 版（0.5.0 alpha 已云端出包；未签名 HAP 预览；签名/真机后续） |
 | v1.0 ✅ | 稳定 | 后台/闹钟检查、国产 ROM 向导、F-Droid 元数据、可复现构建 CI |
 | v1.1 ✅ | 环境入口 | 快捷设置磁贴、桌面“我上床了”快捷方式、统一确认链路 |
 | v2.0 ✅ | 本地洞察 | 7/30 晚确认报告、CSV 导出、7 天单变量实验 |

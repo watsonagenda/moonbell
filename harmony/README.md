@@ -22,10 +22,10 @@ Android APKs, so no Kotlin code is reused.
  started after lights-out begins the next evening); at the end keep the tested time or
  restore the original. Android's confirmation-delay comparisons stay Android-only: the
  HarmonyOS edition keeps the experiment mechanics without the insight charts.
-- **Builds in GitHub Actions** (`.github/workflows/harmony.yml`, unsigned HAP artifact;
-  see the `harmony-v0.4.5-alpha1` preview release; the 0.5.0 HAP builds in CI as this
-  edition's next artifact). Huawei signing is required before
-  installing on a device; signing and device testing are deferred until a HarmonyOS device is available.
+- **Builds in GitHub Actions** (`.github/workflows/harmony.yml`), and the unsigned HAP is
+  published in the `harmony-v0.5.0-alpha1` preview release. Huawei signing is required
+  before installing on a device; signing and device testing are deferred until a HarmonyOS
+  device is available.
 - **Not available on HarmonyOS**: usage awareness / app-aware escalation (system-only
   APIs) and full-screen lock-screen takeover (reserved API). The Android edition keeps
   those features; the HarmonyOS edition is intentionally reminder-only.
