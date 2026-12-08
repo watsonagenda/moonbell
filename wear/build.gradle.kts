@@ -26,8 +26,8 @@ android {
         applicationId = "io.github.watsonagenda.moonbell"
         minSdk = 30
         targetSdk = 36
-        versionCode = 21
-        versionName = "2.11.0"
+        versionCode = 22
+        versionName = "2.12.0"
     }
 
     signingConfigs {

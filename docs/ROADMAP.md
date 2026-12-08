@@ -153,7 +153,8 @@ with streak, nightly + weekly snooze ledger with a weekly recap, local-only diag
 system-share export/clear, 7-day single-variable experiments (pick an enabled step, move it
 earlier or later by 15–60 minutes, an honest start night that never counts a night already
 confirmed, keep-or-restore at the end, mirrored on the Tonight line as "实验中 · 第 N/7 晚"),
-Simplified Chinese + English.
+a decluttered home (one Tonight row folds the nightly extras, an Advanced toggle folds the
+log tools), Simplified Chinese + English.
 
 Deliberately absent on HarmonyOS NEXT: usage awareness / app-aware escalation (no public
 third-party API) and full-screen lock-screen takeover (reserved API).
@@ -431,28 +432,37 @@ settings.
 **What it deliberately is not:** no overlay, no forced settings change and no
 new permission — the note points at the system setting and lets the user decide.
 
-## v2.12 — Daytime eye care (in review)
+## v2.12 — Honest ritual windows & optional daytime eye care ✅ (released 2026-12-09)
 
-**What it is:** the first opt-in daytime layer: a quiet 20-20-20 companion for long
-stretches of screen use.
+**What it is:** the ritual now says *when things stop*, not just when they happen — plus the first opt-in daytime layer.
 
+- **Cutoff windows, honesty first:** the caffeine (−8 h), alcohol (−4 h) and hard-workout
+  (−2.5 h) steps are cutoffs, not moments: their copy states the offset instead of a fixed
+  clock time (the old copy hardcoded 13:00/17:00/18:30, true only for one bedtime), Tonight
+  shows “until HH:MM lights-out” under the title, and the row stays bright with “in effect”
+  until lights-out instead of showing a done check. `RitualStepKind`, `NightPlan.cutoffWindowOpen`
+  and the row rendering are pure and unit-tested; after lights-out a cutoff dims like any
+  finished step. The dinner, work-shutdown and phone-away bodies became time-free the same way.
 - **Gentle breaks, graded honestly:** a new exact-alarm chain checks every 20 minutes
-  between 08:00 and 22:00. After 40 minutes of continuous foreground app use (idle,
-  launcher or overnight time resets the session) it posts one silent, low-importance
-  reminder to look about 6 m away for 20 seconds. The evidence is moderate and labelled
-  as such: a 2026 controlled study (PMID 42929271) found adherence preserved
+  between 08:00 and 22:00. After 40 minutes of continuous foreground app use (the launcher,
+  the overnight gap and missed checks all reset the session) it posts one silent,
+  low-importance reminder to look about 6 m away for 20 seconds. The evidence is moderate
+  and labelled as such: a 2026 controlled study (PMID 42929271) found adherence preserved
   accommodation and vergence measures during prolonged digital work, and cross-sectional
   work (PMID 39559302) links prolonged phone use to accommodation and convergence strain.
   It is not a myopia treatment, so a 20-minute cooldown and a daily cap of 8 keep it
-  a habit, not a nag.
+  a habit, not a nag; the cap only burns when the note actually posts.
 - **Opt-in, off by default:** a switch in Settings. The night stays with the
-  wind-down chain: reminders never fire inside the evening usage window.
-- **Same rules:** no new permissions (it reuses the optional usage access), no
-  network, no analytics.
+  wind-down chain: reminders never fire inside the evening usage window. Acknowledging
+  bedtime or switching the feature off dismisses the note.
+- **Same rules:** no new permissions for either layer (eye care reuses the optional usage
+  access), no network, no analytics.
+- Both APKs are version 2.12.0 / versionCode 22.
 
 **What it deliberately is not:** not a screen-time shamer with chat-style banners
-(the interruption evidence says those cost attention), not a myopia claim, and not
-  another nag on top of the evening chain.
+(the interruption evidence says those cost attention), not a myopia claim, not another
+nag on top of the evening chain — and the cutoff rows never pretend a passed window is
+still running.
 
 ## v2.x — Next
 
@@ -477,5 +487,6 @@ HarmonyOS bedside wake time; `v2.6` = repeatable experiments and the HarmonyOS b
 streak; `v2.7` = experiment status on Tonight and localized watch wording; `v2.8` =
 experiments that can move a ritual step either earlier or later; `v2.9` = proactive
 pulls into the evening; `v2.10` = the 15-minute promise follow-up and a local pull-back
-recap; `v2.11` = the once-a-night warm-screen suggestion. We do
+recap; `v2.11` = the once-a-night warm-screen suggestion; `v2.12` = honest ritual cutoff
+windows and opt-in daytime eye care. We do
 not plan a "V3" until v2 has shipped and earned it.
