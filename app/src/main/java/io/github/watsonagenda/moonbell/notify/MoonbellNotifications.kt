@@ -46,10 +46,12 @@ object MoonbellNotifications {
      */
     const val CHANNEL_PULL_BACK = "pull_back"
     const val CHANNEL_WARM_SCREEN = "warm_screen"
+    const val CHANNEL_EYE_CARE = "eye_care"
     const val CHANNEL_MORNING = "morning"
     const val CHANNEL_WIND_DOWN_LIVE = "wind_down_live"
     const val ID_STEP = 400
     const val ID_USAGE = 450
+    const val ID_EYE_CARE = 470
     const val ID_BEDTIME = 500
     const val ID_MORNING = 550
     const val ID_CAPSULE = 420
@@ -164,8 +166,21 @@ object MoonbellNotifications {
             setShowBadge(false)
         }
 
+        // Daytime 20-20-20 reminders. Deliberately LOW and silent: the feature
+        // is a gentle habit with a daily cap, and a channel's importance can
+        // never be raised after creation, so it starts quiet by design.
+        val eyeCare = NotificationChannel(
+            CHANNEL_EYE_CARE,
+            strings.getString(R.string.notification_channel_eye_care),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = strings.getString(R.string.notification_channel_eye_care_desc)
+            setSound(null, null)
+            enableVibration(false)
+        }
+
         manager.createNotificationChannels(
-            listOf(windDown, bedtime, usage, pullBack, warmScreen, morning, live),
+            listOf(windDown, bedtime, usage, pullBack, warmScreen, eyeCare, morning, live),
         )
     }
 
@@ -179,6 +194,19 @@ object MoonbellNotifications {
             .setAutoCancel(true)
             .setContentIntent(openAppIntent(context))
         notifyCompat(context, ID_TEST, builder.build())
+    }
+
+    fun showEyeCare(context: Context, text: String): Boolean {
+        if (!canPost(context)) return false
+        val strings = AppLanguage.wrap(context)
+        val builder = NotificationCompat.Builder(context, CHANNEL_EYE_CARE)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(strings.getString(R.string.eye_care_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(openAppIntent(context))
+        return notifyCompat(context, ID_EYE_CARE, builder.build())
     }
 
     fun showMorningAnchor(context: Context) {
@@ -619,6 +647,10 @@ object MoonbellNotifications {
         NotificationManagerCompat.from(context).cancel(ID_WARM)
     }
 
+    fun cancelEyeCare(context: Context) {
+        NotificationManagerCompat.from(context).cancel(ID_EYE_CARE)
+    }
+
     fun cancelAll(context: Context) {
         val manager = NotificationManagerCompat.from(context)
         manager.cancel(ID_STEP)
@@ -626,6 +658,7 @@ object MoonbellNotifications {
         manager.cancel(ID_BEDTIME)
         manager.cancel(ID_CAPSULE)
         manager.cancel(ID_WARM)
+        manager.cancel(ID_EYE_CARE)
     }
 
     private fun base(context: Context, channel: String): NotificationCompat.Builder =
