@@ -913,7 +913,6 @@ struct Index {
                 .width('100%')
                 .height(38)
                 .fontSize(13)
-                .textAlign(TextAlign.Start)
                 .fontColor(this.experimentChosenKey === row.key ? '#0B0E1E' : '#F5F3FF')
                 .backgroundColor(this.experimentChosenKey === row.key ? '#F7E8C2' : '#1AFFFFFF')
                 .borderRadius(14)
