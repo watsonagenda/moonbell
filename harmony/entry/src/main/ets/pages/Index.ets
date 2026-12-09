@@ -645,12 +645,20 @@ struct Index {
       experimentOffset(step.offsetMinutes, currentOffset, entry.direction, entry.amountMinutes)
     );
     s.experimentJson = encodeExperiment(active);
+    // Flip the visible state synchronously: the persists below await native
+    // calls, and a second tap in that window would stack another run.
+    this.experimentPickerOpen = false;
+    this.experiment = active;
     Diagnostics.log(context, 'Experiment', `repeat ${entry.stepKey} ${entry.direction} ${entry.amountMinutes}m`);
     await this.persistRitual();
   }
 
   private canRepeatExperiment(entry: ExperimentArchive): boolean {
-    return canStartExperiment(this.experiment) && isStepEnabled(SettingsStore.current, entry.stepKey);
+    // The step must still exist in the protocol and be switched on, and no
+    // other run may be in flight.
+    return this.stepByKey(entry.stepKey) !== undefined
+      && canStartExperiment(this.experiment)
+      && isStepEnabled(SettingsStore.current, entry.stepKey);
   }
 
   private async clearExperimentHistory(): Promise<void> {
@@ -1210,7 +1218,7 @@ struct Index {
                 }
               }
               .width('100%')
-            }, (entry: ExperimentArchive, index: number) => `${entry.stepKey}-${entry.startNight}-${index}`)
+            }, (entry: ExperimentArchive, index: number) => `${entry.stepKey}-${entry.startNight}-${index}-${this.canRepeatExperiment(entry) ? 'on' : 'off'}`)
             Button(tr('清空记录', 'Clear'))
               .width('100%')
               .height(34)
