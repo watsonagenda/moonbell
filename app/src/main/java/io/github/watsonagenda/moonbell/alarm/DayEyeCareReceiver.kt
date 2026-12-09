@@ -130,7 +130,8 @@ class DayEyeCareReceiver : BroadcastReceiver() {
          * pressed; a phone sitting on its launcher is not an app in use.
          */
         private fun isLauncher(context: Context, packageName: String): Boolean {
-            val cached = launcherPackages ?: runCatching {
+            launcherPackages?.let { return packageName in it }
+            val queried = runCatching {
                 context.packageManager
                     .queryIntentActivities(
                         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
@@ -138,8 +139,14 @@ class DayEyeCareReceiver : BroadcastReceiver() {
                     )
                     .mapNotNull { it.activityInfo?.packageName }
                     .toSet()
-            }.getOrDefault(emptySet()).also { launcherPackages = it }
-            return packageName in cached
+            }.getOrNull()
+            // Cache only a non-empty answer: a failed or visibility-filtered
+            // query must retry on the next check instead of pinning "nothing
+            // is a launcher" for the rest of the process.
+            if (queried != null && queried.isNotEmpty()) {
+                launcherPackages = queried
+            }
+            return queried?.contains(packageName) ?: false
         }
     }
 }
