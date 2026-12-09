@@ -98,6 +98,7 @@ struct Index {
   @State experimentNight: number = 0;
   @State tonightDetailsOpen: boolean = false;
   @State advancedOpen: boolean = false;
+  @State historyOpen: boolean = false;
   @State experimentStartLabel: string = '';
   @State experimentStepLabel: string = '';
   @State experimentPickerOpen: boolean = false;
@@ -613,6 +614,77 @@ struct Index {
     );
   }
 
+  /** Re-runs an archived experiment: same step, direction and amount, a fresh honest start night. */
+  private async repeatExperiment(entry: ExperimentArchive): Promise<void> {
+    const s = SettingsStore.current;
+    const step = this.stepByKey(entry.stepKey);
+    if (step === undefined || !canStartExperiment(this.experiment)) {
+      return;
+    }
+    // The step must still be on; a switched-off step cannot repeat.
+    if (!isStepEnabled(s, entry.stepKey)) {
+      return;
+    }
+    const context = getContext(this) as common.UIAbilityContext;
+    const now = new Date();
+    const active: RitualExperiment = {
+      stepKey: entry.stepKey,
+      direction: entry.direction,
+      amountMinutes: entry.amountMinutes,
+      startNight: experimentStartNight(now, bedtimeForDisplay(now, s))
+    };
+    // Same honesty as a fresh start: move from where the step stands now and
+    // remember the user's own offset so an un-keep puts exactly that back.
+    const currentOffset = stepOffset(s, step);
+    if (currentOffset !== step.offsetMinutes) {
+      active.previousOffsetMinutes = currentOffset;
+    }
+    s.stepOffsets = withStepOffset(
+      s.stepOffsets,
+      entry.stepKey,
+      experimentOffset(step.offsetMinutes, currentOffset, entry.direction, entry.amountMinutes)
+    );
+    s.experimentJson = encodeExperiment(active);
+    // Flip the visible state synchronously: the persists below await native
+    // calls, and a second tap in that window would stack another run.
+    this.experimentPickerOpen = false;
+    this.experiment = active;
+    Diagnostics.log(context, 'Experiment', `repeat ${entry.stepKey} ${entry.direction} ${entry.amountMinutes}m`);
+    await this.persistRitual();
+  }
+
+  private canRepeatExperiment(entry: ExperimentArchive): boolean {
+    // The step must still exist in the protocol and be switched on, and no
+    // other run may be in flight.
+    return this.stepByKey(entry.stepKey) !== undefined
+      && canStartExperiment(this.experiment)
+      && isStepEnabled(SettingsStore.current, entry.stepKey);
+  }
+
+  private async clearExperimentHistory(): Promise<void> {
+    SettingsStore.current.experimentHistoryJson = encodeHistory([]);
+    this.experimentHistory = [];
+    this.historyOpen = false;
+    const context = getContext(this) as common.UIAbilityContext;
+    Diagnostics.log(context, 'Experiment', 'history cleared');
+    await this.persistRitual();
+  }
+
+  private historyEntryLabel(entry: ExperimentArchive): string {
+    const step = this.stepByKey(entry.stepKey);
+    const title = step === undefined ? entry.stepKey : stepTitle(step);
+    const arrow = entry.direction === 'earlier'
+      ? tr('提前', 'earlier')
+      : tr('推迟', 'later');
+    const outcome = entry.applied
+      ? tr('已保留', 'kept')
+      : tr('已恢复', 'restored');
+    return tr(
+      `${entry.startNight} 起 · ${title} ${arrow} ${entry.amountMinutes} 分钟 · ${outcome}`,
+      `from ${entry.startNight} · ${title} ${arrow} ${entry.amountMinutes} min · ${outcome}`
+    );
+  }
+
   private async shareLog(): Promise<void> {
     const context = getContext(this) as common.UIAbilityContext;
     const shared = await Diagnostics.share(context);
@@ -1101,6 +1173,69 @@ struct Index {
         .borderRadius(22)
         .backgroundColor('#12FFFFFF')
         .alignItems(HorizontalAlign.Start)
+      }
+
+      // Finished experiments: a folded row, same interaction language as the
+      // Tonight and Advanced folds. One tap repeats, one clears.
+      if (this.experimentHistory.length > 0) {
+        Row() {
+          Text(tr(`实验记录（${this.experimentHistory.length}）`, `Experiments (${this.experimentHistory.length})`))
+            .fontSize(13)
+            .fontColor('#F5F3FF')
+          Blank()
+          Text(this.historyOpen ? tr('收起', 'Hide') : tr('展开', 'Show'))
+            .fontSize(11)
+            .fontColor('#F7E8C2')
+        }
+        .width('100%')
+        .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+        .borderRadius(16)
+        .backgroundColor('#0EFFFFFF')
+        .onClick((): void => {
+          this.historyOpen = !this.historyOpen;
+        })
+
+        if (this.historyOpen) {
+          Column({ space: 8 }) {
+            ForEach(this.experimentHistory, (entry: ExperimentArchive) => {
+              Row() {
+                Text(this.historyEntryLabel(entry))
+                  .fontSize(11)
+                  .fontColor('#A9A5CC')
+                  .layoutWeight(1)
+                // No dead button: a repeat needs an idle experiment slot and
+                // a step that is still switched on.
+                if (this.canRepeatExperiment(entry)) {
+                  Button(tr('再跑一次', 'Repeat'))
+                    .height(30)
+                    .fontSize(11)
+                    .fontColor('#0B0E1E')
+                    .backgroundColor('#F7E8C2')
+                    .borderRadius(15)
+                    .onClick((): void => {
+                      this.repeatExperiment(entry);
+                    })
+                }
+              }
+              .width('100%')
+            }, (entry: ExperimentArchive, index: number) => `${entry.stepKey}-${entry.startNight}-${index}-${this.canRepeatExperiment(entry) ? 'on' : 'off'}`)
+            Button(tr('清空记录', 'Clear'))
+              .width('100%')
+              .height(34)
+              .fontSize(12)
+              .fontColor('#A9A5CC')
+              .backgroundColor('#14FFFFFF')
+              .borderRadius(17)
+              .onClick((): void => {
+                this.clearExperimentHistory();
+              })
+          }
+          .width('100%')
+          .padding(14)
+          .borderRadius(22)
+          .backgroundColor('#10FFFFFF')
+          .alignItems(HorizontalAlign.Start)
+        }
       }
 
       ForEach(this.ritualRows, (row: StepRow) => {
