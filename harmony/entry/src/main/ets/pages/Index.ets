@@ -106,18 +106,63 @@ struct Index {
   @State experimentDirection: ExperimentDirection = 'earlier';
   @State experimentAmount: number = 30;
   private timerId: number = -1;
+  private pageVisible: boolean = false;
+  private initialized: boolean = false;
+  private saveDebounceId: number = -1;
+  private experimentCacheValid: boolean = false;
+  private cachedExperimentJson: string = '';
+  private cachedExperiment: RitualExperiment | null = null;
+  private historyCacheValid: boolean = false;
+  private cachedHistoryJson: string = '';
+  private cachedHistory: ExperimentArchive[] = [];
 
   aboutToAppear(): void {
     this.initialize();
-    this.timerId = setInterval((): void => {
-      this.refresh();
-    }, 30000);
   }
 
   aboutToDisappear(): void {
-    if (this.timerId >= 0) {
-      clearInterval(this.timerId);
+    this.pageVisible = false;
+    this.stopTimer();
+    this.flushPendingSave();
+  }
+
+  onPageShow(): void {
+    this.pageVisible = true;
+    if (this.initialized) {
+      this.refresh();
     }
+    this.startTimer();
+  }
+
+  onPageHide(): void {
+    this.pageVisible = false;
+    this.stopTimer();
+    this.flushPendingSave();
+  }
+
+  /** All displayed values change at minute boundaries; align ticks so each minute costs one pass. */
+  private startTimer(): void {
+    this.stopTimer();
+    this.timerId = setTimeout((): void => {
+      this.timerId = -1;
+      this.refresh();
+      if (this.pageVisible) {
+        this.startTimer();
+      }
+    }, this.nextTickDelay());
+  }
+
+  private stopTimer(): void {
+    if (this.timerId >= 0) {
+      clearTimeout(this.timerId);
+      this.timerId = -1;
+    }
+  }
+
+  private nextTickDelay(): number {
+    const now = new Date();
+    const msIntoMinute = now.getSeconds() * 1000 + now.getMilliseconds();
+    return Math.max(500, 60000 - msIntoMinute);
   }
 
   // Back leaves bedside mode first, restoring brightness, instead of closing the app.
@@ -136,6 +181,7 @@ struct Index {
     this.notificationsEnabled = await notificationManager.isNotificationEnabled();
     this.logPath = Diagnostics.path(context);
     await this.ensureReminders(context);
+    this.initialized = true;
     this.refresh();
   }
 
@@ -229,7 +275,7 @@ struct Index {
     this.nextTimeText = upcoming === null ? '' : this.timeText(stepTime(bedtime, stepOffset(s, upcoming)));
     const list: StepRow[] = [];
     const ritual: StepRow[] = [];
-    const activeExperiment = decodeExperiment(s.experimentJson);
+    const activeExperiment = this.decodedExperiment(s.experimentJson);
     for (let index = 0; index < RITUAL_STEPS.length; index++) {
       const step = RITUAL_STEPS[index];
       const offset = stepOffset(s, step);
@@ -252,10 +298,19 @@ struct Index {
         list.push(row);
       }
     }
-    this.rows = list;
-    this.ritualRows = ritual;
-    this.experiment = activeExperiment;
-    this.experimentHistory = decodeHistory(s.experimentHistoryJson);
+    if (!this.rowsMatch(this.rows, list)) {
+      this.rows = list;
+    }
+    if (!this.rowsMatch(this.ritualRows, ritual)) {
+      this.ritualRows = ritual;
+    }
+    if (this.experiment !== activeExperiment) {
+      this.experiment = activeExperiment;
+    }
+    const history = this.decodedHistory(s.experimentHistoryJson);
+    if (this.experimentHistory !== history) {
+      this.experimentHistory = history;
+    }
     const active = this.experiment;
     if (active === null) {
       this.experimentNight = 0;
@@ -295,6 +350,41 @@ struct Index {
     this.borrowedThisWeek = s.weekStart === week ? s.borrowedThisWeek : 0;
     this.weekBorrowCount = s.weekStart === week ? s.weekBorrowCount : 0;
     this.weekConfirmCount = s.weekStart === week ? s.weekConfirmCount : 0;
+  }
+
+  /** Decodes once per distinct JSON string; repeated ticks with unchanged settings skip the parse. */
+  private decodedExperiment(json: string): RitualExperiment | null {
+    if (!this.experimentCacheValid || json !== this.cachedExperimentJson) {
+      this.cachedExperimentJson = json;
+      this.cachedExperiment = decodeExperiment(json);
+      this.experimentCacheValid = true;
+    }
+    return this.cachedExperiment;
+  }
+
+  private decodedHistory(json: string): ExperimentArchive[] {
+    if (!this.historyCacheValid || json !== this.cachedHistoryJson) {
+      this.cachedHistoryJson = json;
+      this.cachedHistory = decodeHistory(json);
+      this.historyCacheValid = true;
+    }
+    return this.cachedHistory;
+  }
+
+  /** Skips the ForEach re-diff when the rebuilt rows carry the same values as the current ones. */
+  private rowsMatch(a: StepRow[], b: StepRow[]): boolean {
+    if (a.length !== b.length) {
+      return false;
+    }
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].key !== b[i].key || a[i].time !== b[i].time || a[i].title !== b[i].title ||
+        a[i].body !== b[i].body || a[i].past !== b[i].past || a[i].isNext !== b[i].isNext ||
+        a[i].enabled !== b[i].enabled || a[i].offsetMinutes !== b[i].offsetMinutes ||
+        a[i].defaultOffset !== b[i].defaultOffset || a[i].locked !== b[i].locked) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private timeText(date: Date): string {
@@ -452,7 +542,35 @@ struct Index {
     this.refresh();
   }
 
-  private async persistRitual(): Promise<void> {
+  private persistRitual(): void {
+    // The visible state updates right away from the in-memory settings.
+    this.syncFromSettings();
+    this.refresh();
+    // The save + reminder republish is expensive (cancel-all and re-create
+    // every reminder over system IPC); rapid +/- taps settle into one write.
+    this.scheduleSave();
+  }
+
+  private scheduleSave(): void {
+    if (this.saveDebounceId >= 0) {
+      clearTimeout(this.saveDebounceId);
+    }
+    this.saveDebounceId = setTimeout((): void => {
+      this.saveDebounceId = -1;
+      this.doPersistRitual();
+    }, 500);
+  }
+
+  /** Flushes a pending debounced save before the page leaves the foreground. */
+  private flushPendingSave(): void {
+    if (this.saveDebounceId >= 0) {
+      clearTimeout(this.saveDebounceId);
+      this.saveDebounceId = -1;
+      this.doPersistRitual();
+    }
+  }
+
+  private async doPersistRitual(): Promise<void> {
     const context = getContext(this) as common.UIAbilityContext;
     await SettingsStore.save(context);
     const ok = await Reminders.publishAll(context, false);
@@ -460,8 +578,6 @@ struct Index {
       ? tr('仪式已更新，提醒已重排', 'Ritual updated — reminders rescheduled')
       : tr('仪式已保存，但提醒排期失败', 'Saved, but scheduling failed');
     CardStore.refresh(context);
-    this.syncFromSettings();
-    this.refresh();
   }
 
   private async toggleStep(key: string, enabled: boolean): Promise<void> {
@@ -472,7 +588,7 @@ struct Index {
     const context = getContext(this) as common.UIAbilityContext;
     setStepEnabled(SettingsStore.current, key, enabled);
     Diagnostics.log(context, 'Ritual', `step ${key} enabled=${enabled}`);
-    await this.persistRitual();
+    this.persistRitual();
   }
 
   private async shiftStep(key: string, delta: number): Promise<void> {
@@ -493,7 +609,7 @@ struct Index {
       s.stepOffsets = withStepOffset(s.stepOffsets, key, next);
       break;
     }
-    await this.persistRitual();
+    this.persistRitual();
   }
 
   private async resetStep(key: string): Promise<void> {
@@ -502,7 +618,7 @@ struct Index {
     }
     SettingsStore.current.stepOffsets =
       withoutStepOffset(SettingsStore.current.stepOffsets, key);
-    await this.persistRitual();
+    this.persistRitual();
   }
 
   // --- 7-day experiment ----------------------------------------------------
@@ -561,7 +677,7 @@ struct Index {
     s.experimentJson = encodeExperiment(active);
     this.experimentPickerOpen = false;
     Diagnostics.log(context, 'Experiment', `start ${key} ${active.direction} ${active.amountMinutes}m`);
-    await this.persistRitual();
+    this.persistRitual();
   }
 
   private async finishExperiment(applied: boolean): Promise<void> {
@@ -579,11 +695,11 @@ struct Index {
         : withStepOffset(s.stepOffsets, active.stepKey, previous);
     }
     s.experimentHistoryJson = encodeHistory(
-      withArchive(decodeHistory(s.experimentHistoryJson), archiveFrom(active, endNight, applied))
+      withArchive(this.decodedHistory(s.experimentHistoryJson), archiveFrom(active, endNight, applied))
     );
     s.experimentJson = encodeExperiment(null);
     Diagnostics.log(context, 'Experiment', `end ${active.stepKey} applied=${applied}`);
-    await this.persistRitual();
+    this.persistRitual();
   }
 
   private experimentLineText(): string {
@@ -650,7 +766,7 @@ struct Index {
     this.experimentPickerOpen = false;
     this.experiment = active;
     Diagnostics.log(context, 'Experiment', `repeat ${entry.stepKey} ${entry.direction} ${entry.amountMinutes}m`);
-    await this.persistRitual();
+    this.persistRitual();
   }
 
   private canRepeatExperiment(entry: ExperimentArchive): boolean {
@@ -667,7 +783,7 @@ struct Index {
     this.historyOpen = false;
     const context = getContext(this) as common.UIAbilityContext;
     Diagnostics.log(context, 'Experiment', 'history cleared');
-    await this.persistRitual();
+    this.persistRitual();
   }
 
   private historyEntryLabel(entry: ExperimentArchive): string {
