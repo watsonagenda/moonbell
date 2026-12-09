@@ -60,6 +60,11 @@ object UsageMonitor {
      * no resume event happened recently.
      */
     fun foregroundPackage(context: Context): String? {
+        // A dark screen has no app in front; skipping the event scan keeps the
+        // daytime chain cheap whenever the phone sits in a pocket. The scan
+        // itself reaches back hours, so it is the pricey part of a check.
+        val power = context.getSystemService(PowerManager::class.java)
+        if (power != null && !power.isInteractive) return null
         val usageStats = context.getSystemService(UsageStatsManager::class.java) ?: return null
         val end = System.currentTimeMillis()
         val events = usageStats.queryEvents(end - SESSION_LOOKBACK_MS, end) ?: return null

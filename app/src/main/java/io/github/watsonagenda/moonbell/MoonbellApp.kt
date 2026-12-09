@@ -12,6 +12,8 @@ import android.os.Bundle
 import androidx.core.content.ContextCompat
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.Diagnostics
+import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.RuntimePrefs
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.wear.WearSync
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -93,15 +95,46 @@ class MoonbellApp : Application() {
             )
             Diagnostics.logCapabilities(this@MoonbellApp)
             container.settingsRepository.settings.collect { settings ->
-                container.reminderScheduler.rescheduleAll(settings)
-                WearSync.pushState(this@MoonbellApp, settings)
-                runCatching {
-                    val manager = GlanceAppWidgetManager(this@MoonbellApp)
-                    manager.getGlanceIds(MoonbellWidget::class.java).forEach { glanceId ->
-                        MoonbellWidget().update(this@MoonbellApp, glanceId)
-                    }
+                applySettingsSideEffects(settings)
+            }
+        }
+    }
+
+    /**
+     * Alarms live in AlarmManager and survive process death, so a process woken
+     * just to run one receiver must not re-arm the whole rolling window, ping
+     * the watch and redraw the widget again: those follow real settings
+     * changes. An unchanged emission only tops up a window that has aged out.
+     */
+    private suspend fun applySettingsSideEffects(settings: MoonbellSettings) {
+        // Sets and maps stringify in iteration order; sort them so two
+        // processes agree on identical settings. The eye-care bookkeeping
+        // fields change on every check and must not read as a change.
+        val signature = settings.copy(
+            disabledStepKeys = settings.disabledStepKeys.toSortedSet(),
+            watchedPackages = settings.watchedPackages.toSortedSet(),
+            stepOffsets = settings.stepOffsets.toSortedMap(),
+            dayEyeCareSessionStartEpochMs = 0L,
+            dayEyeCareLastCheckEpochMs = 0L,
+            dayEyeCareLastReminderEpochMs = 0L,
+            dayEyeCareReminderDayEpochDay = 0L,
+            dayEyeCareRemindersToday = 0,
+        ).toString()
+        if (RuntimePrefs.settingsSignature(this) != signature) {
+            container.reminderScheduler.rescheduleAll(settings)
+            WearSync.pushState(this, settings)
+            runCatching {
+                val manager = GlanceAppWidgetManager(this)
+                manager.getGlanceIds(MoonbellWidget::class.java).forEach { glanceId ->
+                    MoonbellWidget().update(this, glanceId)
                 }
             }
+            // Commit the signature last: a process killed mid-way must redo
+            // the work on the next wake instead of leaving stale alarms
+            // behind a "nothing changed" verdict.
+            RuntimePrefs.setSettingsSignature(this, signature)
+        } else {
+            container.reminderScheduler.ensureWindow(settings)
         }
     }
 }

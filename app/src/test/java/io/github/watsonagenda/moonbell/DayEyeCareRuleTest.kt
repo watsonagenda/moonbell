@@ -78,6 +78,19 @@ class DayEyeCareRuleTest {
     }
 
     @Test
+    fun `a spent daily cap jumps straight to tomorrow's start`() {
+        val zone = java.time.ZoneId.of("Asia/Shanghai")
+        assertEquals(
+            ZonedDateTime.of(2026, 12, 9, 8, 0, 0, 0, zone),
+            DayEyeCareRule.nextDayStart(ZonedDateTime.of(2026, 12, 8, 13, 0, 0, 0, zone)),
+        )
+        assertEquals(
+            ZonedDateTime.of(2026, 12, 10, 8, 0, 0, 0, zone),
+            DayEyeCareRule.nextDayStart(ZonedDateTime.of(2026, 12, 9, 23, 0, 0, 0, zone)),
+        )
+    }
+
+    @Test
     fun `an overnight session never counts as continuous morning use`() {
         val zone = java.time.ZoneId.of("Asia/Shanghai")
         val morning = ZonedDateTime.of(2026, 12, 9, 8, 0, 0, 0, zone)

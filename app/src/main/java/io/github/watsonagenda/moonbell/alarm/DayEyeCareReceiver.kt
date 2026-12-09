@@ -118,16 +118,28 @@ class DayEyeCareReceiver : BroadcastReceiver() {
         const val ACTION_DAY_EYE_CARE = "io.github.watsonagenda.moonbell.action.DAY_EYE_CARE"
 
         /**
+         * The PackageManager query behind this is the slowest part of a check;
+         * the home set changes only across installs, and a launcher swap
+         * starts a fresh process anyway.
+         */
+        @Volatile
+        private var launcherPackages: Set<String>? = null
+
+        /**
          * The home screen shows up as the foreground package after Home is
          * pressed; a phone sitting on its launcher is not an app in use.
          */
-        private fun isLauncher(context: Context, packageName: String): Boolean = runCatching {
-            context.packageManager
-                .queryIntentActivities(
-                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
-                    0,
-                )
-                .any { it.activityInfo?.packageName == packageName }
-        }.getOrDefault(false)
+        private fun isLauncher(context: Context, packageName: String): Boolean {
+            val cached = launcherPackages ?: runCatching {
+                context.packageManager
+                    .queryIntentActivities(
+                        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                        0,
+                    )
+                    .mapNotNull { it.activityInfo?.packageName }
+                    .toSet()
+            }.getOrDefault(emptySet()).also { launcherPackages = it }
+            return packageName in cached
+        }
     }
 }

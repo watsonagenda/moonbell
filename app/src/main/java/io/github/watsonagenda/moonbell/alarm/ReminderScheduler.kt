@@ -8,6 +8,7 @@ import android.os.Build
 import io.github.watsonagenda.moonbell.MainActivity
 import io.github.watsonagenda.moonbell.data.SettingsRepository
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.RuntimePrefs
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.Escalation
@@ -56,12 +57,24 @@ class ReminderScheduler(
                 if (step.at.isAfter(now)) scheduleStep(nightOf, index, step)
             }
         }
+        RuntimePrefs.setArmedThrough(appContext, firstNight.toEpochDay() + NIGHTS_AHEAD - 1)
         Diagnostics.log(
             appContext,
             "Alarms",
             "reseed bedtime=${settings.bedtime} enabledSteps=${enabled.size} " +
                 "usageEnabled=${settings.usageNudgesEnabled}",
         )
+    }
+
+    /**
+     * Extends the rolling window only when it has aged out (about once a day).
+     * Alarms survive process death, so a process woken for a single receiver
+     * must not rebuild the whole window on every check.
+     */
+    suspend fun ensureWindow(settings: MoonbellSettings) {
+        val today = ZonedDateTime.now().toLocalDate().toEpochDay()
+        if (!windowExpired(RuntimePrefs.armedThrough(appContext), today, NIGHTS_AHEAD)) return
+        rescheduleAll(settings)
     }
 
     private fun scheduleStep(nightOf: LocalDate, stepIndex: Int, step: PlannedStep) {
@@ -129,7 +142,11 @@ class ReminderScheduler(
         cancelDayEyeCareCheck()
         if (settings?.dayEyeCareEnabled != true) return
         if (!UsageMonitor.hasUsageAccess(appContext)) return
-        val next = DayEyeCareRule.nextCheck(now)
+        // Once today's cap is spent, every remaining check would decide SKIP:
+        // jump straight to tomorrow's start instead of waking all day.
+        val cappedToday = settings.dayEyeCareReminderDayEpochDay == now.toLocalDate().toEpochDay() &&
+            settings.dayEyeCareRemindersToday >= DayEyeCareRule.DAILY_CAP
+        val next = if (cappedToday) DayEyeCareRule.nextDayStart(now) else DayEyeCareRule.nextCheck(now)
         val intent = Intent(appContext, DayEyeCareReceiver::class.java)
             .setAction(DayEyeCareReceiver.ACTION_DAY_EYE_CARE)
         val pending = PendingIntent.getBroadcast(
@@ -373,3 +390,13 @@ class ReminderScheduler(
         const val CAPSULE_LEAD_MINUTES = 120L
     }
 }
+
+/**
+ * True when the armed window no longer covers [nightsAhead] nights counted
+ * from today, i.e. the next process wake should reseed instead of top up.
+ */
+internal fun windowExpired(
+    armedThroughEpochDay: Long,
+    todayEpochDay: Long,
+    nightsAhead: Int = 7,
+): Boolean = armedThroughEpochDay < todayEpochDay + nightsAhead - 1

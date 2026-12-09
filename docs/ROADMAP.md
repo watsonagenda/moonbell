@@ -467,6 +467,11 @@ still running.
 
 More local experiments and ambient refinements. Still no cloud.
 
+- Background power trim (unreleased): a process woken just to run one receiver no
+  longer re-arms the seven-night window, pings the watch and redraws the widget
+  when nothing changed; the daytime eye-care chain skips its usage scan while the
+  screen is off and stops waking after the daily cap. No user-facing change.
+
 ---
 
 ## Non-goals (explicit)
