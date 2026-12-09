@@ -99,4 +99,12 @@ object DayEyeCareRule {
             else -> dayStart.plusDays(1)
         }
     }
+
+    /**
+     * Tomorrow's day start. Used once today's cap is spent: every remaining
+     * check today would decide SKIP, so the chain can sleep until tomorrow
+     * instead of waking every interval for nothing.
+     */
+    fun nextDayStart(now: ZonedDateTime): ZonedDateTime =
+        now.toLocalDate().plusDays(1).atTime(DAY_START_HOUR, 0).atZone(now.zone)
 }

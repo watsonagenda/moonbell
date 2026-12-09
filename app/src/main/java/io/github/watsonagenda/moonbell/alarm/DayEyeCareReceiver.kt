@@ -105,9 +105,11 @@ class DayEyeCareReceiver : BroadcastReceiver() {
                 }
             } finally {
                 runCatching {
-                    app.container.reminderScheduler.scheduleDayEyeCareCheck(
-                        app.container.settingsRepository.settingsSnapshot(),
-                    )
+                    val latest = app.container.settingsRepository.settingsSnapshot()
+                    app.container.reminderScheduler.scheduleDayEyeCareCheck(latest)
+                    // Throttled refresh keeps the widget/watch countdown from
+                    // running a full day behind when nothing else wakes us.
+                    app.refreshSurfaces(latest, force = false)
                 }
                 pending.finish()
             }
@@ -118,16 +120,35 @@ class DayEyeCareReceiver : BroadcastReceiver() {
         const val ACTION_DAY_EYE_CARE = "io.github.watsonagenda.moonbell.action.DAY_EYE_CARE"
 
         /**
+         * The PackageManager query behind this is the slowest part of a check;
+         * the home set changes only across installs, and a launcher swap
+         * starts a fresh process anyway.
+         */
+        @Volatile
+        private var launcherPackages: Set<String>? = null
+
+        /**
          * The home screen shows up as the foreground package after Home is
          * pressed; a phone sitting on its launcher is not an app in use.
          */
-        private fun isLauncher(context: Context, packageName: String): Boolean = runCatching {
-            context.packageManager
-                .queryIntentActivities(
-                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
-                    0,
-                )
-                .any { it.activityInfo?.packageName == packageName }
-        }.getOrDefault(false)
+        private fun isLauncher(context: Context, packageName: String): Boolean {
+            launcherPackages?.let { return packageName in it }
+            val queried = runCatching {
+                context.packageManager
+                    .queryIntentActivities(
+                        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                        0,
+                    )
+                    .mapNotNull { it.activityInfo?.packageName }
+                    .toSet()
+            }.getOrNull()
+            // Cache only a non-empty answer: a failed or visibility-filtered
+            // query must retry on the next check instead of pinning "nothing
+            // is a launcher" for the rest of the process.
+            if (queried != null && queried.isNotEmpty()) {
+                launcherPackages = queried
+            }
+            return queried?.contains(packageName) ?: false
+        }
     }
 }

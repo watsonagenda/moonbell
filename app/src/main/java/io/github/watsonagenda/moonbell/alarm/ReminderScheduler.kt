@@ -8,6 +8,7 @@ import android.os.Build
 import io.github.watsonagenda.moonbell.MainActivity
 import io.github.watsonagenda.moonbell.data.SettingsRepository
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.RuntimePrefs
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.Escalation
@@ -56,12 +57,94 @@ class ReminderScheduler(
                 if (step.at.isAfter(now)) scheduleStep(nightOf, index, step)
             }
         }
+        RuntimePrefs.setArmedThrough(appContext, firstNight.toEpochDay() + NIGHTS_AHEAD - 1)
         Diagnostics.log(
             appContext,
             "Alarms",
             "reseed bedtime=${settings.bedtime} enabledSteps=${enabled.size} " +
                 "usageEnabled=${settings.usageNudgesEnabled}",
         )
+    }
+
+    /**
+     * Extends the rolling window only when it has aged out (about once a day).
+     * Alarms survive process death, so a process woken for a single receiver
+     * must not rebuild the whole window on every check. One cheap probe guards
+     * the marker: a force-stop or a vendor clean-up cancels our alarms while
+     * the marker still looks fresh, and without the probe nothing would reseed.
+     */
+    suspend fun ensureWindow(settings: MoonbellSettings) {
+        val now = ZonedDateTime.now()
+        val today = now.toLocalDate().toEpochDay()
+        if (!windowExpired(RuntimePrefs.armedThrough(appContext), today, NIGHTS_AHEAD) &&
+            nextAlarmArmed(settings, now)
+        ) {
+            return
+        }
+        rescheduleAll(settings)
+    }
+
+    /** Probes the pending intent of the nearest configured alarm, nearest chain first. */
+    private fun nextAlarmArmed(settings: MoonbellSettings, now: ZonedDateTime): Boolean {
+        val usageActive = settings.usageNudgesEnabled &&
+            settings.watchedPackages.isNotEmpty() &&
+            UsageMonitor.hasUsageAccess(appContext)
+        if (usageActive || settings.warmScreenReminderEnabled) {
+            val pending = PendingIntent.getBroadcast(
+                appContext,
+                USAGE_CHECK_REQUEST_CODE,
+                Intent(appContext, UsageCheckReceiver::class.java)
+                    .setAction(UsageCheckReceiver.ACTION_USAGE_CHECK),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            )
+            return pending != null
+        }
+        if (settings.dayEyeCareEnabled && UsageMonitor.hasUsageAccess(appContext)) {
+            val pending = PendingIntent.getBroadcast(
+                appContext,
+                DAY_EYE_CARE_REQUEST_CODE,
+                Intent(appContext, DayEyeCareReceiver::class.java)
+                    .setAction(DayEyeCareReceiver.ACTION_DAY_EYE_CARE),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            )
+            return pending != null
+        }
+        val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
+        if (settings.morningAnchorEnabled) {
+            val pending = PendingIntent.getBroadcast(
+                appContext,
+                morningRequestCode(firstNight),
+                Intent(appContext, ReminderReceiver::class.java)
+                    .setAction(ReminderReceiver.ACTION_MORNING),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            )
+            return pending != null
+        }
+        val enabled = WindDownProtocol.enabledKeys(settings.disabledStepKeys)
+        val plan = SleepPlanEngine.planFor(
+            nightOf = firstNight,
+            bedtime = settings.bedtime,
+            zone = now.zone,
+            specs = WindDownProtocol.steps,
+            enabledKeys = enabled,
+            offsetOverrides = settings.stepOffsets,
+        )
+        for (index in plan.steps.indices) {
+            val step = plan.steps[index]
+            if (!step.at.isAfter(now)) {
+                continue
+            }
+            val pending = PendingIntent.getBroadcast(
+                appContext,
+                stepRequestCode(firstNight, index),
+                Intent(appContext, ReminderReceiver::class.java)
+                    .setAction(ReminderReceiver.ACTION_STEP),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            )
+            return pending != null
+        }
+        // Every feature is off: nothing is armed by design, nothing to probe.
+        return true
     }
 
     private fun scheduleStep(nightOf: LocalDate, stepIndex: Int, step: PlannedStep) {
@@ -129,7 +212,11 @@ class ReminderScheduler(
         cancelDayEyeCareCheck()
         if (settings?.dayEyeCareEnabled != true) return
         if (!UsageMonitor.hasUsageAccess(appContext)) return
-        val next = DayEyeCareRule.nextCheck(now)
+        // Once today's cap is spent, every remaining check would decide SKIP:
+        // jump straight to tomorrow's start instead of waking all day.
+        val cappedToday = settings.dayEyeCareReminderDayEpochDay == now.toLocalDate().toEpochDay() &&
+            settings.dayEyeCareRemindersToday >= DayEyeCareRule.DAILY_CAP
+        val next = if (cappedToday) DayEyeCareRule.nextDayStart(now) else DayEyeCareRule.nextCheck(now)
         val intent = Intent(appContext, DayEyeCareReceiver::class.java)
             .setAction(DayEyeCareReceiver.ACTION_DAY_EYE_CARE)
         val pending = PendingIntent.getBroadcast(
@@ -373,3 +460,13 @@ class ReminderScheduler(
         const val CAPSULE_LEAD_MINUTES = 120L
     }
 }
+
+/**
+ * True when the armed window no longer covers [nightsAhead] nights counted
+ * from today, i.e. the next process wake should reseed instead of top up.
+ */
+internal fun windowExpired(
+    armedThroughEpochDay: Long,
+    todayEpochDay: Long,
+    nightsAhead: Int = 7,
+): Boolean = armedThroughEpochDay < todayEpochDay + nightsAhead - 1

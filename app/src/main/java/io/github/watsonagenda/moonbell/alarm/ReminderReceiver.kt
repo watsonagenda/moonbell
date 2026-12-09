@@ -34,6 +34,9 @@ class ReminderReceiver : BroadcastReceiver() {
                     ACTION_MORNING -> handleMorning(context, settings, intent, now)
                     ACTION_CAPSULE_START -> handleCapsuleStart(context, settings, intent, now)
                 }
+                // A step boundary is when the plan on the watch and the
+                // widget visibly moves; refresh both exactly then.
+                runCatching { app.refreshSurfaces(settings, force = true) }
             } finally {
                 pending.finish()
             }

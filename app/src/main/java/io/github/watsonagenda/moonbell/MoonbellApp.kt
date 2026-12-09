@@ -9,9 +9,12 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.Diagnostics
+import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.RuntimePrefs
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.wear.WearSync
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -93,15 +96,67 @@ class MoonbellApp : Application() {
             )
             Diagnostics.logCapabilities(this@MoonbellApp)
             container.settingsRepository.settings.collect { settings ->
-                container.reminderScheduler.rescheduleAll(settings)
-                WearSync.pushState(this@MoonbellApp, settings)
-                runCatching {
-                    val manager = GlanceAppWidgetManager(this@MoonbellApp)
-                    manager.getGlanceIds(MoonbellWidget::class.java).forEach { glanceId ->
-                        MoonbellWidget().update(this@MoonbellApp, glanceId)
-                    }
-                }
+                applySettingsSideEffects(settings)
             }
         }
+    }
+
+    /**
+     * Alarms live in AlarmManager and survive process death, so a process woken
+     * just to run one receiver must not re-arm the whole rolling window, ping
+     * the watch and redraw the widget again: those follow real settings
+     * changes. An unchanged emission only tops up a window that has aged out.
+     */
+    private suspend fun applySettingsSideEffects(settings: MoonbellSettings) {
+        // Sets and maps stringify in iteration order; sort them so two
+        // processes agree on identical settings. The eye-care bookkeeping
+        // fields change on every check and must not read as a change.
+        val signature = settings.copy(
+            disabledStepKeys = settings.disabledStepKeys.toSortedSet(),
+            watchedPackages = settings.watchedPackages.toSortedSet(),
+            stepOffsets = settings.stepOffsets.toSortedMap(),
+            dayEyeCareSessionStartEpochMs = 0L,
+            dayEyeCareLastCheckEpochMs = 0L,
+            dayEyeCareLastReminderEpochMs = 0L,
+            dayEyeCareReminderDayEpochDay = 0L,
+            dayEyeCareRemindersToday = 0,
+        ).toString()
+        if (RuntimePrefs.settingsSignature(this) != signature) {
+            container.reminderScheduler.rescheduleAll(settings)
+            refreshSurfaces(settings, force = true)
+            // Commit the signature last: a process killed mid-way must redo
+            // the work on the next wake instead of leaving stale alarms
+            // behind a "nothing changed" verdict.
+            RuntimePrefs.setSettingsSignature(this, signature)
+        } else {
+            container.reminderScheduler.ensureWindow(settings)
+        }
+    }
+
+    /**
+     * The watch tile/complication and the Glance widget render the plan (next
+     * step, countdown). Step boundaries are when that plan visibly moves, so
+     * receivers firing on them refresh with [force]; the frequent daytime
+     * checks are capped to once per fifteen minutes instead of pinging the
+     * watch on every nudge.
+     */
+    suspend fun refreshSurfaces(settings: MoonbellSettings, force: Boolean) {
+        val now = SystemClock.elapsedRealtime()
+        val last = RuntimePrefs.lastSurfacePush(this)
+        if (!force && last != 0L && now >= last && now - last < SURFACE_PUSH_INTERVAL_MS) {
+            return
+        }
+        RuntimePrefs.setLastSurfacePush(this, now)
+        WearSync.pushState(this, settings)
+        runCatching {
+            val manager = GlanceAppWidgetManager(this)
+            manager.getGlanceIds(MoonbellWidget::class.java).forEach { glanceId ->
+                MoonbellWidget().update(this, glanceId)
+            }
+        }
+    }
+
+    private companion object {
+        const val SURFACE_PUSH_INTERVAL_MS = 15 * 60_000L
     }
 }
