@@ -98,6 +98,7 @@ struct Index {
   @State experimentNight: number = 0;
   @State tonightDetailsOpen: boolean = false;
   @State advancedOpen: boolean = false;
+  @State expandedRitualKey: string = '';
   @State historyOpen: boolean = false;
   @State experimentStartLabel: string = '';
   @State experimentStepLabel: string = '';
@@ -1387,6 +1388,9 @@ struct Index {
             }
             .layoutWeight(1)
             .alignItems(HorizontalAlign.Start)
+            .onClick((): void => {
+              this.expandedRitualKey = this.expandedRitualKey === row.key ? '' : row.key;
+            })
 
             if (row.key !== 'lightsout') {
               Toggle({ type: ToggleType.Switch, isOn: row.enabled })
@@ -1398,7 +1402,7 @@ struct Index {
           }
           .width('100%')
 
-          if (row.key !== 'lightsout' && row.enabled && !row.locked) {
+          if (this.expandedRitualKey === row.key && row.key !== 'lightsout' && row.enabled && !row.locked) {
             Row({ space: 6 }) {
               Text(this.offsetLabel(row))
                 .fontSize(10)
