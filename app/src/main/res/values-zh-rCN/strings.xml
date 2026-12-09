@@ -328,6 +328,8 @@
     <string name="tile_countdown">距熄灯 %1$s</string>
     <string name="tile_past">已到熄灯时间</string>
     <string name="tile_acked">今晚已确认 · 晚安</string>
+    <string name="tile_rain_start">播放睡前雨声</string>
+    <string name="tile_rain_playing">雨声播放中 · 点击停止</string>
     <string name="shortcut_ack_short">我上床了</string>
     <string name="shortcut_ack_long">确认今晚已上床，停止提醒</string>
     <string name="shortcut_ack_disabled">快捷方式不可用</string>

@@ -196,8 +196,9 @@ Android APK.
 ## v1.x — Ambient work
 
 The Quick Settings tile and 2×2 phone widget shipped in v0.5.1, the launcher shortcut in
-v1.1, and the watch-face complications in v2.1. A tile that can also start the wind-down
-is still open.
+v1.1, and the watch-face complications in v2.1. The tile can now also start and stop the
+wind-down rain: inside the window a tap begins, a second tap ends; outside it still
+opens the app.
 
 ## v2.0 — Local insights ✅ (released 2026-12-04)
 
