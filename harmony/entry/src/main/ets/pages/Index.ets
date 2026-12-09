@@ -546,34 +546,47 @@ struct Index {
     // The visible state updates right away from the in-memory settings.
     this.syncFromSettings();
     this.refresh();
-    // The save + reminder republish is expensive (cancel-all and re-create
-    // every reminder over system IPC); rapid +/- taps settle into one write.
-    this.scheduleSave();
+    // Preferences reach disk starting now — a process death must not lose the
+    // edit. The debounce only coalesces the expensive reminder republish
+    // (cancel-all and re-create over system IPC) so rapid +/- taps settle into
+    // one republish.
+    this.savePreferences();
+    this.scheduleRepublish();
   }
 
-  private scheduleSave(): void {
+  private async savePreferences(): Promise<void> {
+    const context = getContext(this) as common.UIAbilityContext;
+    await SettingsStore.save(context);
+  }
+
+  private scheduleRepublish(): void {
     if (this.saveDebounceId >= 0) {
       clearTimeout(this.saveDebounceId);
     }
     this.saveDebounceId = setTimeout((): void => {
       this.saveDebounceId = -1;
-      this.doPersistRitual();
+      this.republishReminders();
     }, 500);
   }
 
-  /** Flushes a pending debounced save before the page leaves the foreground. */
+  /** Flushes a pending debounced republish before the page leaves the foreground. */
   private flushPendingSave(): void {
     if (this.saveDebounceId >= 0) {
       clearTimeout(this.saveDebounceId);
       this.saveDebounceId = -1;
-      this.doPersistRitual();
+      this.republishReminders();
     }
   }
 
-  private async doPersistRitual(): Promise<void> {
+  private async republishReminders(): Promise<void> {
     const context = getContext(this) as common.UIAbilityContext;
-    await SettingsStore.save(context);
-    const ok = await Reminders.publishAll(context, false);
+    const now = new Date();
+    const s = SettingsStore.current;
+    const bedtime = bedtimeForDisplay(now, s);
+    // The same rule the confirm tap uses: an acknowledged evening has no
+    // lights-out reminder left to re-arm, even when a late debounce publishes.
+    const skipTonight = s.ackedDate === dateKey(bedtime) && now.getTime() < bedtime.getTime();
+    const ok = await Reminders.publishAll(context, skipTonight);
     this.reminderStatus = ok
       ? tr('仪式已更新，提醒已重排', 'Ritual updated — reminders rescheduled')
       : tr('仪式已保存，但提醒排期失败', 'Saved, but scheduling failed');

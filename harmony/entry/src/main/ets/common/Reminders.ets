@@ -28,8 +28,13 @@ export class Reminders {
 
   static async publishAll(context: common.UIAbilityContext, skipTonight: boolean): Promise<boolean> {
     try {
-      await reminderAgentManager.cancelAllReminders();
       const settings = SettingsStore.current;
+      // Clear the published marker on disk before cancelling: if the process
+      // dies mid-republish, the next launch must see an unfinished publish and
+      // repair it instead of trusting a stale "published today".
+      settings.lastPublishDate = '';
+      await SettingsStore.save(context);
+      await reminderAgentManager.cancelAllReminders();
 
       let stepCount = 0;
       for (let index = 0; index < RITUAL_STEPS.length; index++) {
