@@ -79,6 +79,7 @@ struct Index {
   @State notificationsEnabled: boolean = false;
   @State borrowedTonight: number = 0;
   @State nightlyBudget: number = 15;
+  @State cleanTonight: boolean = false;
   @State borrowedThisWeek: number = 0;
   @State weeklyBudget: number = 60;
   @State weekBorrowCount: number = 0;
@@ -346,6 +347,10 @@ struct Index {
     this.ritualDone = this.ackedToday ? total : done;
     const today = dateKey(bedtime);
     this.borrowedTonight = s.borrowDate === today ? s.borrowedTonight : 0;
+    // A clean night: confirmed bed without borrowing time. The quiet "you did
+    // this yourself" line only shows when both are true, so a night that used
+    // the escape hatch keeps the ordinary good-night.
+    this.cleanTonight = this.ackedToday && this.borrowedTonight === 0;
     const week = weekStartKey(now);
     this.borrowedThisWeek = s.weekStart === week ? s.borrowedThisWeek : 0;
     this.weekBorrowCount = s.weekStart === week ? s.weekBorrowCount : 0;
@@ -970,7 +975,9 @@ struct Index {
             this.acknowledge();
           })
       } else {
-        Text(tr('晚安。明早见。', 'Good night. See you in the morning.'))
+        Text(this.cleanTonight
+          ? tr('今晚没借时，自己走到的。', 'No borrowed time tonight — you got here on your own.')
+          : tr('晚安。明早见。', 'Good night. See you in the morning.'))
           .width('100%')
           .textAlign(TextAlign.Center)
           .fontSize(14)
@@ -1632,7 +1639,9 @@ struct Index {
           Text(this.ambientBattery).fontSize(11).fontColor('#6E6A93')
         }
         Text(this.ackedToday
-          ? (this.streak > 0
+          ? (this.cleanTonight
+            ? tr('晚安 · 自己走到的', 'Good night · on your own')
+            : this.streak > 0
             ? tr(`晚安 · 已连续 ${this.streak} 晚`, `Good night · ${this.streak}-night streak`)
             : tr('晚安', 'Good night'))
           : this.countdownText)
