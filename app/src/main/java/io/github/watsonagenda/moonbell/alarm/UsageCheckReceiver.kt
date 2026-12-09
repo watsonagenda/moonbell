@@ -75,6 +75,12 @@ class UsageCheckReceiver : BroadcastReceiver() {
                         app.container.reminderScheduler.scheduleNextUsageCheck(settings)
                     }
                 }
+                if (settings != null) {
+                    // Throttled: the plan itself has not moved, but the
+                    // countdown on the watch and widget should not run hours
+                    // behind on days the app is never opened.
+                    runCatching { app.refreshSurfaces(settings, force = false) }
+                }
                 pending.finish()
             }
         }

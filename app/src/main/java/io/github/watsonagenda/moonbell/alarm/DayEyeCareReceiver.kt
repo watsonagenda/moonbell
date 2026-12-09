@@ -105,9 +105,11 @@ class DayEyeCareReceiver : BroadcastReceiver() {
                 }
             } finally {
                 runCatching {
-                    app.container.reminderScheduler.scheduleDayEyeCareCheck(
-                        app.container.settingsRepository.settingsSnapshot(),
-                    )
+                    val latest = app.container.settingsRepository.settingsSnapshot()
+                    app.container.reminderScheduler.scheduleDayEyeCareCheck(latest)
+                    // Throttled refresh keeps the widget/watch countdown from
+                    // running a full day behind when nothing else wakes us.
+                    app.refreshSurfaces(latest, force = false)
                 }
                 pending.finish()
             }
