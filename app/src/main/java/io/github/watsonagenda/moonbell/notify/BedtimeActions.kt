@@ -7,6 +7,7 @@ import io.github.watsonagenda.moonbell.BedtimeActivity
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.audio.WindDownAudioService
 import io.github.watsonagenda.moonbell.data.Diagnostics
+import io.github.watsonagenda.moonbell.data.AuditLog
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.wear.WearSync
 import io.github.watsonagenda.moonbell.widget.MoonbellWidget
@@ -30,6 +31,7 @@ object BedtimeActions {
             return false
         }
         Diagnostics.log(context, "Ack", "$source night=$targetNight")
+        AuditLog.record(context, AuditLog.EVENT_ACK, source)
         MoonbellNotifications.cancelAll(context)
         app.container.reminderScheduler.cancelEscalations(targetNight)
         WindDownAudioService.stop(context)

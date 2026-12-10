@@ -42,6 +42,8 @@ import io.github.watsonagenda.moonbell.ui.components.DividerLine
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.components.GradientButton
 import io.github.watsonagenda.moonbell.ui.components.SectionLabel
+import io.github.watsonagenda.moonbell.data.AuditLog
+import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.components.SettingRow
 import io.github.watsonagenda.moonbell.ui.components.StatusDot
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
@@ -107,6 +109,7 @@ fun ReliabilityScreen(onBack: () -> Unit) {
         }
 
         item { SectionLabel(stringResource(R.string.reliability_health), Modifier.padding(start = 4.dp, top = 4.dp)) }
+        item { AuditSection() }
         item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column {
@@ -289,4 +292,46 @@ private fun HealthRow(
             }
         },
     )
+}
+
+@Composable
+private fun AuditSection() {
+    val context = LocalContext.current
+    val lastFire = remember { AuditLog.lastStepFired(context) }
+    val hoursAgo = lastFire?.let {
+        java.time.Duration.between(it.at(), java.time.ZonedDateTime.now()).toHours()
+    }
+    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.audit_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+            )
+            Spacer(Modifier.height(8.dp))
+            when {
+                lastFire == null -> Text(
+                    text = stringResource(R.string.audit_no_data),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextTertiary,
+                )
+                hoursAgo != null && hoursAgo <= 24 -> Text(
+                    text = stringResource(
+                        R.string.audit_ok,
+                        MoonbellFormat.minutesText(context, hoursAgo * 60),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Success,
+                )
+                else -> Text(
+                    text = stringResource(
+                        R.string.audit_stale,
+                        MoonbellFormat.minutesText(context, (hoursAgo ?: 0) * 60),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Warning,
+                )
+            }
+        }
+    }
 }

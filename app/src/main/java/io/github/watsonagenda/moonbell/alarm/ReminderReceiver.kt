@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.AppLanguage
+import io.github.watsonagenda.moonbell.data.AuditLog
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.data.Diagnostics
@@ -83,6 +84,7 @@ class ReminderReceiver : BroadcastReceiver() {
             )
         } else {
             MoonbellNotifications.showStep(context, spec)
+            AuditLog.record(context, AuditLog.EVENT_STEP_FIRED, spec.key)
             if (minutesToBedtime in 0..120) {
                 val plan = SleepPlanEngine.planFor(
                     nightOf = nightOf,

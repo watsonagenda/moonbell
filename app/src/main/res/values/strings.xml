@@ -323,6 +323,10 @@
     <string name="reliability_open_power">Open battery / background settings</string>
     <string name="reliability_open_app_info">Open app info (fallback)</string>
     <string name="reliability_open_battery_optimization">Request battery optimization exemption</string>
+    <string name="audit_title">Last night audit</string>
+    <string name="audit_no_data">No alarm records yet — open the app around bedtime to start the trail.</string>
+    <string name="audit_ok">Last alarm fired %1$s ago. The chain ran.</string>
+    <string name="audit_stale">Last alarm fired %1$s ago — it may not have run last night. Send a test alarm to check.</string>
     <string name="test_notification_title">Test reminder</string>
     <string name="test_notification_text">If you can see this, notifications are working. This was a 10-second test alarm.</string>
     <string name="tile_countdown">%1$s to lights-out</string>
