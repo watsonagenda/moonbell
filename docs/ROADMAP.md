@@ -465,12 +465,26 @@ still running.
 
 ## v2.x — Next
 
-More local experiments and ambient refinements. Still no cloud.
+The product turns a corner: celebrate independence, not compliance. The
+[product principles](PRINCIPLES.md) now say it explicitly.
 
 - Background power trim (unreleased): a process woken just to run one receiver no
   longer re-arms the seven-night window, pings the watch and redraws the widget
   when nothing changed; the daytime eye-care chain skips its usage scan while the
   screen is off and stops waking after the daily cap. No user-facing change.
+- **Clean night** (in review): when bed is confirmed with zero borrowed minutes,
+  the good-night line becomes a quiet "you got here on your own" on both
+  platforms. Same calm weight as the text it replaces; no animation.
+- **Daytime white space** (in review): one opt-in daily nudge at a chosen time —
+  "these 20 minutes are yours" — on both platforms. Silent, off by default; the
+  strongest evidence-backed intervention for bedtime procrastination acts at
+  14:00, not 23:00.
+- **HarmonyOS interaction pass** (in review): the experiment picker becomes a
+  two-step flow (pick a step, then direction and amount), and the ritual page
+  folds its editing controls behind a tap. Same path the Android IA issue maps.
+- **Tile wind-down toggle** (in review, replaces the stale #4): the Quick
+  Settings tile starts and stops the wind-down rain; feature only, no
+  release bookkeeping.
 
 ---
 
