@@ -10,6 +10,8 @@ export class MoonbellSettings {
   diagnostics: boolean = false;
   ackedDate: string = '';
   streak: number = 0;
+  /** D050: cumulative confirmed nights, only grows, never resets. */
+  cumulativeNights: number = 0;
   lastPublishDate: string = '';
   borrowDate: string = '';
   borrowedTonight: number = 0;
@@ -44,6 +46,7 @@ export class SettingsStore {
       s.wakeMinute = store.getSync('wakeMinute', 30) as number;
       s.ackedDate = store.getSync('ackedDate', '') as string;
       s.streak = store.getSync('streak', 0) as number;
+      s.cumulativeNights = store.getSync('cumulativeNights', 0) as number;
       s.disabledSteps = store.getSync('disabledSteps', '') as string;
       s.stepOffsets = store.getSync('stepOffsets', '') as string;
     } catch (error) {
@@ -69,6 +72,7 @@ export class SettingsStore {
     s.diagnostics = await store.get('diagnostics', false) as boolean;
     s.ackedDate = await store.get('ackedDate', '') as string;
     s.streak = await store.get('streak', 0) as number;
+    s.cumulativeNights = await store.get('cumulativeNights', 0) as number;
     s.lastPublishDate = await store.get('lastPublishDate', '') as string;
     s.borrowDate = await store.get('borrowDate', '') as string;
     s.borrowedTonight = await store.get('borrowedTonight', 0) as number;
@@ -101,6 +105,7 @@ export class SettingsStore {
     await store.put('diagnostics', s.diagnostics);
     await store.put('ackedDate', s.ackedDate);
     await store.put('streak', s.streak);
+    await store.put('cumulativeNights', s.cumulativeNights);
     await store.put('lastPublishDate', s.lastPublishDate);
     await store.put('borrowDate', s.borrowDate);
     await store.put('borrowedTonight', s.borrowedTonight);

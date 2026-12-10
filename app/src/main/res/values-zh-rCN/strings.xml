@@ -24,8 +24,8 @@
     <string name="home_done">已完成</string>
     <string name="home_tonight_ritual">今晚的仪式</string>
     <string name="home_ritual_window">睡前流程 %1$s → %2$s</string>
-    <string name="home_streak">已连续 %1$d 晚</string>
-    <string name="home_streak_none">从今晚开始你的连续记录</string>
+    <string name="home_streak">已确认累计 %1$d 晚</string>
+    <string name="home_streak_none">从今晚开始</string>
     <string name="home_experiment_running">实验中 · %1$s %2$s · 第 %3$d/7 晚</string>
     <string name="home_experiment_done">7 天实验已结束 · 查看结果</string>
     <string name="home_im_in_bed">我上床了</string>
@@ -216,7 +216,7 @@
     <string name="pull_back_promise_title">说好的 15 分钟到了</string>
     <string name="pull_back_promise_body">「%1$s」还在前台——今晚已经用了 %2$s。放下它，或者打开晚钟。</string>
     <string name="usage_borrow_granted_title">已借 5 分钟</string>
-    <string name="usage_borrow_granted">今晚还剩 %1$d 分钟 · 本周还剩 %2$d 分钟</string>
+    <string name="usage_borrow_granted">今晚已用 %1$d 分钟 · 本周已用 %2$d 分钟</string>
     <string name="usage_borrow_denied">今晚额度已用完</string>
     <string name="borrow_title">借 5 分钟</string>
     <string name="borrow_hint">答对这道题，就再给你 5 分钟。</string>
@@ -229,7 +229,7 @@
     <string name="usage_budget_title">借时额度</string>
     <string name="usage_budget_tonight">今晚</string>
     <string name="usage_budget_week">本周</string>
-    <string name="usage_budget_remaining">剩余 %1$d 分钟</string>
+    <string name="usage_budget_remaining">已用 %1$d 分钟</string>
     <string name="usage_budget_used_up">已用完</string>
     <string name="usage_allowance_night">每晚额度</string>
     <string name="usage_allowance_week">每周额度</string>
@@ -436,7 +436,7 @@
     <string name="ambient_enter">打开</string>
     <string name="ambient_exit">退出床头模式</string>
     <string name="ambient_label">床头模式</string>
-    <string name="ambient_goodnight">晚安 · 已连续 %1$d 晚</string>
+    <string name="ambient_goodnight">晚安 · 已确认累计 %1$d 晚</string>
     <string name="ambient_countdown">距离熄灯 %1$s</string>
     <string name="ambient_past">已过熄灯 %1$s</string>
     <string name="ambient_next">下一项：%1$s · %2$s</string>

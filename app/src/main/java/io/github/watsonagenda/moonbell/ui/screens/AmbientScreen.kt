@@ -208,8 +208,8 @@ fun AmbientScreen(
             when {
                 ui.acked -> {
                     Text(
-                        text = if (ui.settings.streak > 0) {
-                            stringResource(R.string.ambient_goodnight, ui.settings.streak)
+                        text = if (ui.settings.cumulativeNights > 0) {
+                            stringResource(R.string.ambient_goodnight, ui.settings.cumulativeNights)
                         } else {
                             stringResource(R.string.home_goodnight_title)
                         },
@@ -261,10 +261,10 @@ fun AmbientScreen(
                     color = TextTertiary,
                 )
             }
-            if (!ui.acked && ui.settings.streak > 0) {
+            if (!ui.acked && ui.settings.cumulativeNights > 0) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = stringResource(R.string.home_streak, ui.settings.streak),
+                    text = stringResource(R.string.home_streak, ui.settings.cumulativeNights),
                     style = MaterialTheme.typography.labelSmall,
                     color = TextTertiary,
                 )

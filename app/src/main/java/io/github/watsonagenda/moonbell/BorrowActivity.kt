@@ -95,8 +95,8 @@ class BorrowActivity : ComponentActivity() {
                                 )
                                 MoonbellNotifications.showBorrowGranted(
                                     context,
-                                    result.remainingTonight,
-                                    result.remainingWeek,
+                                    (settings.nightlyBorrowMinutes - result.remainingTonight).coerceAtLeast(0),
+                                    (settings.weeklyBorrowMinutes - result.remainingWeek).coerceAtLeast(0),
                                 )
                                 finish()
                             } else {

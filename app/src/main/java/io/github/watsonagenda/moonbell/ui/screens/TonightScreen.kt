@@ -148,7 +148,7 @@ private fun HeaderRow(ui: MainUiState) {
                 color = TextPrimary,
             )
         }
-        if (ui.settings.streak > 0) {
+        if (ui.settings.cumulativeNights > 0) {
             GlassPanel(shape = CircleShape) {
                 Row(
                     Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -162,7 +162,7 @@ private fun HeaderRow(ui: MainUiState) {
                         modifier = Modifier.size(13.dp),
                     )
                     Text(
-                        text = stringResource(R.string.home_streak, ui.settings.streak),
+                        text = stringResource(R.string.home_streak, ui.settings.cumulativeNights),
                         style = MaterialTheme.typography.labelMedium,
                         color = TextSecondary,
                     )
