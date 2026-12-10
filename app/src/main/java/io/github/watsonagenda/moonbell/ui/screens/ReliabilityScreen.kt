@@ -49,6 +49,8 @@ import io.github.watsonagenda.moonbell.ui.components.StatusDot
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
+import io.github.watsonagenda.moonbell.ui.theme.Success
+import io.github.watsonagenda.moonbell.ui.theme.Warning
 
 @Composable
 fun ReliabilityScreen(onBack: () -> Unit) {
