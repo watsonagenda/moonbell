@@ -17,6 +17,7 @@ import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import io.github.watsonagenda.moonbell.domain.WhiteSpace
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -41,6 +42,7 @@ class ReminderScheduler(
         scheduleDayEyeCareCheck(settings, now)
         scheduleMorningAnchors(settings, now)
         scheduleCapsuleStarts(settings, now)
+        scheduleWhiteSpace(settings, now)
         val enabled = WindDownProtocol.enabledKeys(settings.disabledStepKeys)
         val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
         for (nightOffset in 0 until NIGHTS_AHEAD) {
@@ -351,6 +353,36 @@ class ReminderScheduler(
         )
     }
 
+    /**
+     * One quiet daily nudge that a pocket of genuinely uncommitted time
+     * exists. Scheduled for the next seven days at the user's chosen time;
+     * the receiver drops stale deliveries after a reboot.
+     */
+    private fun scheduleWhiteSpace(settings: MoonbellSettings, now: ZonedDateTime) {
+        if (!settings.whiteSpaceEnabled) return
+        var scheduled = 0
+        for (dayOffset in 0 until NIGHTS_AHEAD) {
+            val trigger = WhiteSpace.nextTrigger(now.plusDays(dayOffset.toLong()), settings.whiteSpaceTime)
+            if (!trigger.isAfter(now)) continue
+            val intent = Intent(appContext, ReminderReceiver::class.java).apply {
+                action = ReminderReceiver.ACTION_WHITE_SPACE
+            }
+            val pi = PendingIntent.getBroadcast(
+                appContext,
+                whiteSpaceRequestCode(trigger.toLocalDate()),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            setExact(trigger.toInstant().toEpochMilli(), pi)
+            scheduled++
+        }
+        Diagnostics.log(
+            appContext,
+            "Alarms",
+            "white space scheduled=$scheduled time=${settings.whiteSpaceTime}",
+        )
+    }
+
     fun scheduleEscalation(nightOf: LocalDate, index: Int, triggerAtMillis: Long) {
         val intent = Intent(appContext, ReminderReceiver::class.java).apply {
             action = ReminderReceiver.ACTION_ESCALATION
@@ -419,6 +451,16 @@ class ReminderScheduler(
                 pi.cancel()
             }
             cancelEscalations(nightOf)
+            val whiteSpace = PendingIntent.getBroadcast(
+                appContext,
+                whiteSpaceRequestCode(nightOf),
+                Intent(appContext, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_WHITE_SPACE),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            )
+            if (whiteSpace != null) {
+                alarmManager.cancel(whiteSpace)
+                whiteSpace.cancel()
+            }
             val morning = PendingIntent.getBroadcast(
                 appContext,
                 morningRequestCode(nightOf),
@@ -437,6 +479,9 @@ class ReminderScheduler(
             capsule.cancel()
         }
     }
+
+    private fun whiteSpaceRequestCode(date: LocalDate): Int =
+        3_200_000 + (date.toEpochDay() % 10_000).toInt()
 
     private fun capsuleRequestCode(nightOf: LocalDate): Int =
         3_100_000 + (nightOf.toEpochDay() % 10_000).toInt()

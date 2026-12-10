@@ -48,10 +48,12 @@ object MoonbellNotifications {
     const val CHANNEL_WARM_SCREEN = "warm_screen"
     const val CHANNEL_EYE_CARE = "eye_care"
     const val CHANNEL_MORNING = "morning"
+    const val CHANNEL_WHITE_SPACE = "white_space"
     const val CHANNEL_WIND_DOWN_LIVE = "wind_down_live"
     const val ID_STEP = 400
     const val ID_USAGE = 450
     const val ID_EYE_CARE = 470
+    const val ID_WHITE_SPACE = 580
     const val ID_BEDTIME = 500
     const val ID_MORNING = 550
     const val ID_CAPSULE = 420
@@ -179,8 +181,22 @@ object MoonbellNotifications {
             enableVibration(false)
         }
 
+        // Daytime white space: one quiet daily nudge that a pocket of
+        // genuinely uncommitted time exists. LOW importance and silent —
+        // it is a suggestion, not an alarm, and off by default.
+        val whiteSpace = NotificationChannel(
+            CHANNEL_WHITE_SPACE,
+            strings.getString(R.string.notification_channel_white_space),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = strings.getString(R.string.notification_channel_white_space_desc)
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        }
+
         manager.createNotificationChannels(
-            listOf(windDown, bedtime, usage, pullBack, warmScreen, eyeCare, morning, live),
+            listOf(windDown, bedtime, usage, pullBack, warmScreen, eyeCare, morning, live, whiteSpace),
         )
     }
 
@@ -220,6 +236,20 @@ object MoonbellNotifications {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
         notifyCompat(context, ID_MORNING, builder.build())
+    }
+
+    /** One quiet daily nudge: a pocket of genuinely uncommitted time exists. */
+    fun showWhiteSpace(context: Context) {
+        if (!canPost(context)) return
+        val strings = AppLanguage.wrap(context)
+        val text = strings.getString(R.string.white_space_text)
+        val builder = base(context, CHANNEL_WHITE_SPACE)
+            .setContentTitle(strings.getString(R.string.white_space_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+        notifyCompat(context, ID_WHITE_SPACE, builder.build())
     }
 
     /**

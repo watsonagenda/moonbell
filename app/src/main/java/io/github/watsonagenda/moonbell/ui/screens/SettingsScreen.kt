@@ -68,6 +68,8 @@ fun SettingsScreen(
     onEditBedtime: (LocalTime) -> Unit,
     onEditWake: (LocalTime) -> Unit,
     onMorningAnchorChange: (Boolean) -> Unit,
+    onWhiteSpaceChange: (Boolean) -> Unit,
+    onWhiteSpaceTimeChange: (LocalTime) -> Unit,
     onWindDownAudioChange: (Boolean) -> Unit,
     onDayEyeCareChange: (Boolean) -> Unit,
     onStrictChange: (Boolean) -> Unit,
@@ -146,6 +148,29 @@ fun SettingsScreen(
                             Switch(
                                 checked = ui.settings.morningAnchorEnabled,
                                 onCheckedChange = onMorningAnchorChange,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                    checkedThumbColor = MoonCream,
+                                ),
+                            )
+                        },
+                    )
+                    if (ui.settings.whiteSpaceEnabled) {
+                        DividerLine()
+                        SettingRow(
+                            title = stringResource(R.string.settings_white_space_time),
+                            valueText = MoonbellFormat.time(context, ui.settings.whiteSpaceTime),
+                            onClick = { picker = "white_space" },
+                        )
+                    }
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.settings_white_space),
+                        subtitle = stringResource(R.string.settings_white_space_desc),
+                        trailing = {
+                            Switch(
+                                checked = ui.settings.whiteSpaceEnabled,
+                                onCheckedChange = onWhiteSpaceChange,
                                 colors = SwitchDefaults.colors(
                                     checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
                                     checkedThumbColor = MoonCream,
@@ -396,6 +421,15 @@ fun SettingsScreen(
             onConfirm = {
                 picker = null
                 onEditWake(it)
+            },
+        )
+        "white_space" -> TimePickerDialog(
+            title = stringResource(R.string.settings_white_space_time),
+            initial = ui.settings.whiteSpaceTime,
+            onDismiss = { picker = null },
+            onConfirm = {
+                picker = null
+                onWhiteSpaceTimeChange(it)
             },
         )
     }

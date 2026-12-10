@@ -12,6 +12,7 @@ import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.NightPlan
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import io.github.watsonagenda.moonbell.domain.WhiteSpace
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -33,6 +34,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     ACTION_ESCALATION -> handleEscalation(context, app, settings, intent, now)
                     ACTION_MORNING -> handleMorning(context, settings, intent, now)
                     ACTION_CAPSULE_START -> handleCapsuleStart(context, settings, intent, now)
+                    ACTION_WHITE_SPACE -> handleWhiteSpace(context, settings, now)
                 }
                 // A step boundary is when the plan on the watch and the
                 // widget visibly moves; refresh both exactly then.
@@ -200,6 +202,26 @@ class ReminderReceiver : BroadcastReceiver() {
         MoonbellNotifications.showMorningAnchor(context)
     }
 
+    /**
+     * One quiet daily nudge: a pocket of genuinely uncommitted time exists.
+     * Fires at the user-chosen time when the feature is on; the scheduler
+     * already skipped today's occurrence when it is not.
+     */
+    private fun handleWhiteSpace(
+        context: Context,
+        settings: MoonbellSettings,
+        now: ZonedDateTime,
+    ) {
+        if (!settings.whiteSpaceEnabled) return
+        val trigger = WhiteSpace.nextTrigger(now, settings.whiteSpaceTime)
+        // A reboot can deliver long-stale alarms; never nudge about a moment
+        // that is more than an hour gone. The scheduler re-arms tomorrow.
+        val stale = ChronoUnit.MINUTES.between(trigger.minusDays(1), now) > 60
+        Diagnostics.log(context, "WhiteSpace", "fired stale=$stale")
+        if (stale) return
+        MoonbellNotifications.showWhiteSpace(context)
+    }
+
     private fun capsuleProgress(
         now: ZonedDateTime,
         bedtime: ZonedDateTime,
@@ -236,6 +258,7 @@ class ReminderReceiver : BroadcastReceiver() {
         const val ACTION_ESCALATION = "io.github.watsonagenda.moonbell.action.ESCALATION"
         const val ACTION_MORNING = "io.github.watsonagenda.moonbell.action.MORNING"
         const val ACTION_CAPSULE_START = "io.github.watsonagenda.moonbell.action.CAPSULE_START"
+        const val ACTION_WHITE_SPACE = "io.github.watsonagenda.moonbell.action.WHITE_SPACE"
         const val EXTRA_STEP_KEY = "step_key"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_ESCALATION_INDEX = "escalation_index"

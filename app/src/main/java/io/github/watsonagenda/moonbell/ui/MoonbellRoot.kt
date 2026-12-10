@@ -310,6 +310,8 @@ fun MoonbellRoot(
                             onEditBedtime = { scope.launch { repo.setBedtime(it) } },
                             onEditWake = { scope.launch { repo.setWakeTime(it) } },
                             onMorningAnchorChange = { scope.launch { repo.setMorningAnchorEnabled(it) } },
+                            onWhiteSpaceChange = { scope.launch { repo.setWhiteSpaceEnabled(it) } },
+                            onWhiteSpaceTimeChange = { scope.launch { repo.setWhiteSpaceTime(it) } },
                             onWindDownAudioChange = {
                                 scope.launch { repo.setWindDownAudioEnabled(it) }
                                 if (!it) WindDownAudioService.stop(context)
