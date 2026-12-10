@@ -41,12 +41,12 @@ class LateNightPullBackReceiver : BroadcastReceiver() {
                 val decision = LateNightPullBack.Input(
                     lateNightEnabled = settings.lateNightPullBackEnabled,
                     usageEnabled = settings.usageNudgesEnabled,
-                    usageAuthorized = UsageMonitor.hasPermission(context),
+                    usageAuthorized = UsageMonitor.hasUsageAccess(context),
                     hasWatchedApps = settings.watchedPackages.isNotEmpty(),
                     alreadyFiredTonight = alreadyFired,
                     foregroundPackage = foreground,
                     watchedPackages = settings.watchedPackages,
-                    isInteractive = UsageMonitor.isInteractive(context),
+                    isInteractive = UsageMonitor.isScreenUnlocked(context),
                 )
                 val fire = LateNightPullBack.shouldFire(decision)
                 Diagnostics.log(
