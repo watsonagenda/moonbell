@@ -36,6 +36,11 @@ data class MainUiState(
 
     val pastBedtime: Boolean get() = now.isAfter(bedtime)
     val nearBedtime: Boolean get() = now.isAfter(bedtime.minusMinutes(15))
+    /** Minutes actually borrowed for the displayed night; 0 when the ledger is stale. */
+    val borrowedTonight: Int
+        get() = if (settings.ledgerNightEpochDay == nightOf.toEpochDay()) settings.borrowedTonightMinutes else 0
+    /** Confirmed bed with no escape hatch used — the quiet "you did this yourself" night. */
+    val cleanTonight: Boolean get() = acked && borrowedTonight == 0
 }
 
 fun buildMainUiState(settings: MoonbellSettings, now: ZonedDateTime): MainUiState {
