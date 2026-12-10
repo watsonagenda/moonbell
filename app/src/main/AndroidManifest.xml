@@ -145,6 +145,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".alarm.LateNightPullBackReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".alarm.TestAlarmReceiver"
             android:exported="false" />
 

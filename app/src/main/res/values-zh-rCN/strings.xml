@@ -182,6 +182,14 @@
     <string name="notification_channel_usage_desc">在你刷监视 App 时轻轻戳一下</string>
     <string name="notification_channel_pull_back">刷久了拉回</string>
     <string name="notification_channel_pull_back_desc">被勾选的应用用满 45 分钟后弹出的高优先级提醒</string>
+    <string name="notification_channel_late_night">深夜安静确认</string>
+    <string name="notification_channel_late_night_desc">熄灯后对仍在刷的被监视应用做一次安静检查——无声、无数字、不评判</string>
+    <string name="late_night_title">还在用手机</string>
+    <string name="late_night_body">不着急——准备好了，手机就可以放下，睡今晚的觉。</string>
+    <string name="late_night_action_now">现在放下</string>
+    <string name="late_night_action_soon">我这就放</string>
+    <string name="settings_late_night">深夜安静确认</string>
+    <string name="settings_late_night_desc">熄灯 +90 分钟和 +180 分钟各检查一次，若被监视的应用仍在前台则安静提醒（需使用感知）</string>
     <string name="notification_channel_warm_screen">暖屏提醒</string>
     <string name="notification_channel_warm_screen_desc">系统夜间模式未开启（或这台机型读不到）时，每晚一次安静提醒</string>
     <string name="warm_screen_title">给屏幕加点暖</string>
