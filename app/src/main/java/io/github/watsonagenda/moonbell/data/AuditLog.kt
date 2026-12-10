@@ -4,9 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZonedDateTime
 
 /**
  * Local, opt-out-of-nothing audit trail for the reminder chain: every step
@@ -26,22 +23,25 @@ object AuditLog {
     const val EVENT_SCHEDULED = "scheduled"
 
     fun record(context: Context, event: String, detail: String) {
-        prefs(context).edit().apply {
-            val array = JSONArray(getString(KEY_EVENTS, "[]"))
-            val entry = JSONObject()
+        val prefs = prefs(context)
+        val raw = prefs.getString(KEY_EVENTS, "[]") ?: "[]"
+        val array = JSONArray(raw)
+        array.put(
+            JSONObject()
                 .put("t", System.currentTimeMillis())
                 .put("e", event)
-                .put("d", detail)
-            array.put(entry)
-            while (array.length() > MAX_EVENTS) {
-                array.remove(0)
-            }
-            putString(KEY_EVENTS, array.toString())
-        }.apply()
+                .put("d", detail),
+        )
+        while (array.length() > MAX_EVENTS) {
+            array.remove(0)
+        }
+        prefs.edit().putString(KEY_EVENTS, array.toString()).apply()
     }
 
     fun events(context: Context): List<AuditEntry> {
-        val array = JSONArray(getString(prefs(context), KEY_EVENTS))
+        val prefs = prefs(context)
+        val raw = prefs.getString(KEY_EVENTS, "[]") ?: "[]"
+        val array = JSONArray(raw)
         val result = mutableListOf<AuditEntry>()
         for (i in 0 until array.length()) {
             val obj = array.optJSONObject(i) ?: continue
@@ -57,9 +57,6 @@ object AuditLog {
     fun lastStepFired(context: Context): AuditEntry? =
         events(context).firstOrNull { it.event == EVENT_STEP_FIRED }
 
-    private fun getString(prefs: SharedPreferences, key: String): String =
-        prefs.getString(key, "[]") ?: "[]"
-
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }
@@ -69,6 +66,6 @@ data class AuditEntry(
     val event: String,
     val detail: String,
 ) {
-    fun at(zone: ZoneId = ZoneId.systemDefault()): ZonedDateTime =
-        Instant.ofEpochMilli(timestampMs).atZone(zone)
+    fun at(): java.time.ZonedDateTime =
+        java.time.Instant.ofEpochMilli(timestampMs).atZone(java.time.ZoneId.systemDefault())
 }
