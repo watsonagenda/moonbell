@@ -12,7 +12,6 @@ import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.NightPlan
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
-import io.github.watsonagenda.moonbell.domain.WhiteSpace
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -34,7 +33,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     ACTION_ESCALATION -> handleEscalation(context, app, settings, intent, now)
                     ACTION_MORNING -> handleMorning(context, settings, intent, now)
                     ACTION_CAPSULE_START -> handleCapsuleStart(context, settings, intent, now)
-                    ACTION_WHITE_SPACE -> handleWhiteSpace(context, settings, now)
+                    ACTION_WHITE_SPACE -> handleWhiteSpace(context, settings, intent, now)
                 }
                 // A step boundary is when the plan on the watch and the
                 // widget visibly moves; refresh both exactly then.
@@ -210,13 +209,16 @@ class ReminderReceiver : BroadcastReceiver() {
     private fun handleWhiteSpace(
         context: Context,
         settings: MoonbellSettings,
+        intent: Intent,
         now: ZonedDateTime,
     ) {
         if (!settings.whiteSpaceEnabled) return
-        val trigger = WhiteSpace.nextTrigger(now, settings.whiteSpaceTime)
-        // A reboot can deliver long-stale alarms; never nudge about a moment
-        // that is more than an hour gone. The scheduler re-arms tomorrow.
-        val stale = ChronoUnit.MINUTES.between(trigger.minusDays(1), now) > 60
+        // A reboot can deliver long-stale alarms from days ago; the intended
+        // trigger rides in the intent, so a delivery past the grace window is
+        // dropped here and the scheduler re-arms tomorrow.
+        val triggerAt = intent.getLongExtra(EXTRA_TRIGGER_AT_MS, 0L)
+        val stale = triggerAt <= 0L ||
+            now.toInstant().toEpochMilli() > triggerAt + 60 * 60_000L
         Diagnostics.log(context, "WhiteSpace", "fired stale=$stale")
         if (stale) return
         MoonbellNotifications.showWhiteSpace(context)

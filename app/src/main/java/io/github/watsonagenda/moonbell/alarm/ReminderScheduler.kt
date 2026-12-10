@@ -366,6 +366,7 @@ class ReminderScheduler(
             if (!trigger.isAfter(now)) continue
             val intent = Intent(appContext, ReminderReceiver::class.java).apply {
                 action = ReminderReceiver.ACTION_WHITE_SPACE
+                putExtra(ReminderReceiver.EXTRA_TRIGGER_AT_MS, trigger.toInstant().toEpochMilli())
             }
             val pi = PendingIntent.getBroadcast(
                 appContext,
