@@ -6,29 +6,15 @@
 
 **A bedtime companion that starts winding you down hours before bed — and doesn't take "one more video" for an answer.**
 
-Moonbell is a free, open-source Android app. You tell it when you want to be asleep; it computes an evidence-based wind-down routine backwards from that moment, nudges you through it, and then gets stubborn at bedtime until you confirm you're actually in bed.
+Moonbell is a free, open-source Android app. You tell it when you want to be asleep; it computes an evidence-based wind-down routine backwards from that moment, nudges you through it, and then escalates at bedtime for up to 45 minutes past lights-out before it stops for the night.
 
 English | [简体中文](README.zh-CN.md)
 
 ---
 
-## Screenshots
-
-| Tonight (中文) | Tonight (English) | Usage awareness |
-|---|---|---|
-| ![今晚](docs/screenshots/tonight-zh.jpg) | ![Tonight](docs/screenshots/tonight-en.jpg) | ![Usage awareness](docs/screenshots/usage-zh.jpg) |
-
-| Usage · budget & recap | Ritual | Settings |
-|---|---|---|
-| ![Budget & recap](docs/screenshots/usage-more-zh.jpg) | ![Ritual](docs/screenshots/ritual-zh.jpg) | ![Settings](docs/screenshots/settings-zh.jpg) |
-
-| Settings · diagnostics | Bedtime screen | |
-|---|---|---|
-| ![Diagnostics](docs/screenshots/settings-more-zh.jpg) | ![Bedtime](docs/screenshots/bedtime-zh.jpg) | |
-
 ## Why Moonbell exists
 
-Scrolling past bedtime isn't a willpower problem — it's a design problem. By the time a bedtime alarm fires, the decision was already lost: you're in bed, phone in hand, one more video away from 1 a.m.
+Scrolling past bedtime is a self-regulation failure, not an information gap — the fix is a better setup, not more willpower. By the time a bedtime alarm fires, the decision was already lost: you're in bed, phone in hand, one more video away from 1 a.m.
 
 The research points the same way:
 
@@ -38,7 +24,7 @@ The research points the same way:
 - A warm shower **1–2 hours** before bed shortens sleep onset ([Haghayegh et al., 2019](https://doi.org/10.1016/j.smrv.2019.04.008)).
 - Alcohol shortens sleep onset but **fragments the second half** of the night ([Ebrahim et al., 2013](https://doi.org/10.1111/acer.12006)).
 
-So Moonbell doesn't just ring once. It stages the whole evening: a quiet, science-backed cue cascade starting two hours before lights-out, then an escalating, full-screen bedtime alarm that keeps going until you're in bed.
+So Moonbell doesn't just ring once. It stages the whole evening: a quiet, science-backed cue cascade starting two hours before lights-out, then an escalating, full-screen bedtime alarm that runs for up to 45 minutes past lights-out before it stops.
 
 The open-source corner of this space is nearly vacant: the closest prior art, [GotoSleep](https://github.com/CorvetteCole/GotoSleep), was archived in 2020 and delisted. Commercial apps have a single bedtime notification. Nobody combines a staged scientific routine, unmissable escalation, and a genuinely beautiful night-sky UI. That's Moonbell.
 
@@ -62,7 +48,7 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Quick Settings tile & launcher shortcut (v1.1)** — the tile shows the lights-out countdown (or “past lights-out” / “confirmed”) and opens Moonbell on tap; long-pressing the app icon gives a one-tap “I’m in bed”. Every acknowledgement goes through one shared path, so the watch and widget refresh together.
 - **Local insights (v2.0)** — Settings → 本地洞察 shows a 7- or 30-night report: confirmation delay per night, average delay, borrow minutes, nudge replies and the most-nudged app; compares borrowed vs plain nights; exports a CSV through the system file picker; and offers a 7-day single-variable experiment that moves one ritual step earlier and compares it with the seven nights before. All computed on the phone, no upload.
 - **Bedside clock & watch faces (v2.1)** — a near-black, dimmed, keep-screen-on bedside screen with the wall clock, lights-out countdown and next step; screen-on ends once you confirm. The watch gains a countdown complication and a wind-down progress ring, and the 7-day experiment now takes any enabled ritual step and 15/30/45/60 minutes.
-- **Immersive bedside & experiment memory (v2.2)** — bedside mode now hides the status and navigation bars (swipe to reveal them; restored on exit, on Android and HarmonyOS alike). The Tonight screen gains a slim ritual progress bar (`8/12`). Ending a 7-day experiment freezes its baseline and during averages into a local experiment history; the insights page lists the last eight results with their change, and you can clear them at any time. Everything stays on the phone.
+- **Immersive bedside & experiment memory (v2.2)** — bedside mode now hides the status and navigation bars (swipe to reveal them; restored on exit, on Android and HarmonyOS alike). The Tonight screen gains a slim ritual progress bar (`8/12`). Ending a 7-day experiment freezes its baseline and during averages into a local experiment history; the insights page lists the last eight results with their change, and you can clear them at any time. The app uploads nothing; Android system backup (Auto Backup) is the only path data takes off the device, and it is disabled in this app.
 - **Social jetlag & bedside battery (v2.3)** — the insights page now compares weekday and weekend confirmation delays, the local “social jetlag” signal, whenever both are present. The bedside screen shows battery level and charging state under the date. HarmonyOS 0.4.2 fixes the after-midnight night window so the countdown, ritual progress and confirmation state match Android.
 - **Bedtime consistency & a wake glance (v2.4)** — insights now measure bedtime consistency: how much your confirmation offset shifts between adjacent nights (gaps are skipped, not imputed), with a steady/drift/swing band. While the night is in progress, the bedside screen also shows your wake time and the time left. HarmonyOS 0.4.3 adds battery level and charging state to its bedside screen.
 - **Experiment follow-through & period trend (v2.5)** — a finished 7-day experiment can be kept with one tap (“Keep this change”): the step stays at the tested time and the experiment history marks it as kept. The insights summary now compares your average confirmation with the previous equal-length period, so you can see whether the last week or month got earlier or later. HarmonyOS 0.4.4 shows the wake time and the time left on its bedside screen.
@@ -99,7 +85,7 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 | 20:15 | Bedroom to sleep mode | Cool, dark, quiet — same short sequence every night |
 | 20:30 | Dump tomorrow's list | A 5-minute to-do list dump speeds sleep onset |
 | 20:45 | In bed with a paper book | Only if drowsy — no feeds, no short videos |
-| 21:00 | Lights out | Escalation begins until you're in bed |
+| 21:00 | Lights out | Escalation for 45 min, then stops |
 
 ## Install
 
