@@ -14,7 +14,7 @@ data class WearState(
     val windDownStartEpochMs: Long = 0L,
     val acked: Boolean = false,
     val strict: Boolean = true,
-    val streak: Int = 0,
+    val cumulativeNights: Int = 0,
     val updatedAt: Long = 0L,
 ) {
     val hasData: Boolean get() = updatedAt > 0L
@@ -59,7 +59,7 @@ object WearStateStore {
             windDownStartEpochMs = prefs.getLong(KEY_WIND_DOWN_START_AT, 0L),
             acked = prefs.getBoolean(KEY_ACKED, false),
             strict = prefs.getBoolean(KEY_STRICT, true),
-            streak = prefs.getInt(KEY_STREAK, 0),
+            cumulativeNights = prefs.getInt(KEY_STREAK, 0),
             updatedAt = prefs.getLong(KEY_UPDATED_AT, 0L),
         )
     }

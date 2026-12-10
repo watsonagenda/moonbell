@@ -111,7 +111,7 @@ object WearSync {
             )
             putBoolean("acked", settings.isAckedFor(night))
             putBoolean("strict", settings.strictMode)
-            putInt("streak", settings.streak)
+            putInt("streak", settings.cumulativeNights)
             putLong("updatedAt", System.currentTimeMillis())
         }
     }
