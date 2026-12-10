@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import io.github.watsonagenda.moonbell.MoonbellApp
-import io.github.watsonagenda.moonbell.data.AuditLog
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.domain.LateNightPullBack
@@ -61,7 +60,6 @@ class LateNightPullBackReceiver : BroadcastReceiver() {
                 } else {
                     repo.markLateNight180Done(nightOf)
                 }
-                AuditLog.record(context, AuditLog.EVENT_STEP_FIRED, "late_night_${if (is90) "90" else "180"}")
                 MoonbellNotifications.showLateNightPullBack(context)
             } finally {
                 pending.finish()
