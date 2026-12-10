@@ -65,6 +65,9 @@ struct Index {
   @State wakeMinute: number = 30;
   @State strictMode: boolean = true;
   @State diagnosticsEnabled: boolean = false;
+  @State whiteSpaceEnabled: boolean = false;
+  @State whiteSpaceHour: number = 14;
+  @State whiteSpaceMinute: number = 0;
   @State streak: number = 0;
   @State ackedToday: boolean = false;
   @State nearBedtime: boolean = false;
@@ -193,6 +196,9 @@ struct Index {
     this.wakeMinute = s.wakeMinute;
     this.strictMode = s.strictMode;
     this.diagnosticsEnabled = s.diagnostics;
+    this.whiteSpaceEnabled = s.whiteSpaceEnabled;
+    this.whiteSpaceHour = s.whiteSpaceHour;
+    this.whiteSpaceMinute = s.whiteSpaceMinute;
     this.streak = s.streak;
     this.nightlyBudget = s.nightlyBudget;
     this.weeklyBudget = s.weeklyBudget;
@@ -400,6 +406,9 @@ struct Index {
     s.wakeMinute = this.wakeMinute;
     s.strictMode = this.strictMode;
     s.diagnostics = this.diagnosticsEnabled;
+    s.whiteSpaceEnabled = this.whiteSpaceEnabled;
+    s.whiteSpaceHour = this.whiteSpaceHour;
+    s.whiteSpaceMinute = this.whiteSpaceMinute;
     await SettingsStore.save(context);
     const ok = await Reminders.publishAll(context, false);
     this.notificationsEnabled = await notificationManager.isNotificationEnabled();
@@ -1492,6 +1501,46 @@ struct Index {
       .padding(16)
       .borderRadius(22)
       .backgroundColor('#12FFFFFF')
+
+      Row() {
+        Column() {
+          Text(tr('白天白空间', 'Daytime white space')).fontSize(14).fontColor('#F5F3FF')
+          Text(tr(
+            '每天一条安静的提醒：拿回真正属于你的 20 分钟。',
+            'One quiet daily nudge: take 20 minutes that are genuinely yours.'
+          ))
+          .fontSize(11)
+          .fontColor('#6E6A93')
+          .margin({ top: 2 })
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+        Toggle({ type: ToggleType.Switch, isOn: this.whiteSpaceEnabled })
+          .onChange((isOn: boolean): void => {
+            this.whiteSpaceEnabled = isOn;
+          })
+      }
+      .width('100%')
+      .padding(16)
+      .borderRadius(22)
+      .backgroundColor('#12FFFFFF')
+
+      if (this.whiteSpaceEnabled) {
+        Column({ space: 6 }) {
+          Text(tr('提醒时间', 'Nudge time')).fontSize(14).fontColor('#F5F3FF')
+          TimePicker({ selected: new Date(2024, 0, 1, this.whiteSpaceHour, this.whiteSpaceMinute) })
+            .useMilitaryTime(true)
+            .onChange((value: TimePickerResult): void => {
+              this.whiteSpaceHour = value.hour;
+              this.whiteSpaceMinute = value.minute;
+            })
+        }
+        .width('100%')
+        .padding(16)
+        .borderRadius(22)
+        .backgroundColor('#12FFFFFF')
+        .alignItems(HorizontalAlign.Start)
+      }
 
       // The advanced section stays folded by default: the glance shows
       // schedule and strict mode only.
