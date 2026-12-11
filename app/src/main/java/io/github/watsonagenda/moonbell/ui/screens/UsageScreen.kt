@@ -75,6 +75,7 @@ import io.github.watsonagenda.moonbell.ui.theme.AuroraViolet
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
 import io.github.watsonagenda.moonbell.ui.theme.NightDeep
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
+import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 import java.time.LocalTime
@@ -115,6 +116,7 @@ fun UsageScreen(
     var showIntervalDialog by remember { mutableStateOf(false) }
     var showNightlyDialog by remember { mutableStateOf(false) }
     var showWeeklyDialog by remember { mutableStateOf(false) }
+    var moreSettingsOpen by remember { mutableStateOf(false) }
     val weekStart = remember(ui.now) { UsageLedger.weekStart(ui.now.toLocalDate()) }
     val remainingTonight = UsageLedger.remainingTonight(settings, ui.nightOf)
     val remainingWeek = UsageLedger.remainingThisWeek(settings, weekStart)
@@ -201,7 +203,28 @@ fun UsageScreen(
                             )
                         },
                     )
+                    if (!settings.usageNudgesEnabled && !moreSettingsOpen) {
                     DividerLine()
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { moreSettingsOpen = true }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.usage_more_settings),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary,
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            text = stringResource(R.string.usage_more_settings_show),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AuroraTeal,
+                        )
+                    }
+                    } else {
                     SettingRow(
                         title = stringResource(R.string.usage_window),
                         valueText = MoonbellFormat.time(context, settings.usageStart),
@@ -262,6 +285,7 @@ fun UsageScreen(
                             },
                         ),
                     )
+                    }
                 }
             }
         }

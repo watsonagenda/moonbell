@@ -167,6 +167,8 @@
     <string name="usage_permission_desc">Required to detect the foreground app</string>
     <string name="usage_enable">Evening nudges</string>
     <string name="usage_enable_desc">Nudge me while a watched app is open</string>
+    <string name="usage_more_settings">More settings</string>
+    <string name="usage_more_settings_show">Show</string>
     <string name="usage_window">Nudges start at</string>
     <string name="usage_interval">Check-in interval</string>
     <string name="usage_interval_minutes">%1$d min</string>
@@ -383,7 +385,6 @@
     <string name="insights_regularity_note">A steadier sleep window supports steadier days; small samples show trends only.</string>
     <string name="insights_regularity_empty">Two consecutive confirmed nights reveal your bedtime consistency.</string>
     <string name="insights_correlation_note">Small samples show patterns, not causes.</string>
-    <string name="insights_experiment_regression_note">A single run is noisy — two runs in the same direction before you decide.</string>
     <string name="insights_experiment_title">7-day experiment</string>
     <string name="insights_experiment_desc">Move one ritual step earlier or later for seven nights, then compare with the seven nights before. One variable at a time.</string>
     <string name="insights_experiment_choose">Choose a step to adjust:</string>

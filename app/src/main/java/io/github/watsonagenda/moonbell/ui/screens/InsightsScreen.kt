@@ -1047,20 +1047,9 @@ private fun ExperimentResult(
             Text(
                 text = stringResource(R.string.insights_experiment_change, phrase),
                 style = MaterialTheme.typography.titleSmall,
-                color = if (abs(diff) < 2) TextTertiary
-                else if ((comparison.experiment.direction == "earlier" && diff < 0) ||
-                    (comparison.experiment.direction == "later" && diff > 0)
-                ) Success else Warning,
+                color = if (diff > 2) Warning else Success,
             )
         }
-    }
-    if (baseline != null && during != null && comparison.finished) {
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.insights_experiment_regression_note),
-            style = MaterialTheme.typography.labelSmall,
-            color = TextTertiary,
-        )
     }
     Spacer(Modifier.height(8.dp))
     Text(
