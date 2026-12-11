@@ -167,6 +167,8 @@
     <string name="usage_permission_desc">Required to detect the foreground app</string>
     <string name="usage_enable">Evening nudges</string>
     <string name="usage_enable_desc">Nudge me while a watched app is open</string>
+    <string name="usage_more_settings">More settings</string>
+    <string name="usage_more_settings_show">Show</string>
     <string name="usage_window">Nudges start at</string>
     <string name="usage_interval">Check-in interval</string>
     <string name="usage_interval_minutes">%1$d min</string>
