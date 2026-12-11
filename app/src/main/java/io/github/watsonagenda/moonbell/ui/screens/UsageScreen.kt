@@ -75,6 +75,7 @@ import io.github.watsonagenda.moonbell.ui.theme.AuroraViolet
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
 import io.github.watsonagenda.moonbell.ui.theme.NightDeep
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
+import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 import java.time.LocalTime
