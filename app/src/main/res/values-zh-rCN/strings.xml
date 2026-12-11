@@ -382,6 +382,7 @@
     <string name="insights_regularity_note">睡点越稳定，白天状态越稳；样本小时只看趋势。</string>
     <string name="insights_regularity_empty">至少两晚连续的确认记录，才能看出就寝规律度。</string>
     <string name="insights_correlation_note">小样本只能看趋势，不能当因果结论。</string>
+    <string name="insights_experiment_regression_note">单次实验受运气影响——两轮同向再下结论。</string>
     <string name="insights_experiment_title">7 天单变量实验</string>
     <string name="insights_experiment_desc">只把一个仪式步骤提前或推迟，持续 7 晚，再与之前 7 晚对比。一次只改一件事。</string>
     <string name="insights_experiment_choose">选择一个要调整的步骤：</string>

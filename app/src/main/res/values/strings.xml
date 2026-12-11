@@ -383,6 +383,7 @@
     <string name="insights_regularity_note">A steadier sleep window supports steadier days; small samples show trends only.</string>
     <string name="insights_regularity_empty">Two consecutive confirmed nights reveal your bedtime consistency.</string>
     <string name="insights_correlation_note">Small samples show patterns, not causes.</string>
+    <string name="insights_experiment_regression_note">A single run is noisy — two runs in the same direction before you decide.</string>
     <string name="insights_experiment_title">7-day experiment</string>
     <string name="insights_experiment_desc">Move one ritual step earlier or later for seven nights, then compare with the seven nights before. One variable at a time.</string>
     <string name="insights_experiment_choose">Choose a step to adjust:</string>
