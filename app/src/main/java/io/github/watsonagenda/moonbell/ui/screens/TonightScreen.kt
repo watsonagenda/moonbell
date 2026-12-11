@@ -81,9 +81,9 @@ fun TonightScreen(
     ) {
         Spacer(Modifier.height(0.dp))
         HeaderRow(ui)
+        ui.nextStep?.let { NextUpCard(ui, it) }
         HeroCard(ui, if (heroHaze) hazeState else null)
         ExperimentLine(ui, onOpenInsights)
-        ui.nextStep?.let { NextUpCard(ui, it) }
         if (ui.settings.windDownAudioEnabled && !ui.acked) {
             RainCard(audioPlaying, onToggleAudio)
         }
@@ -183,16 +183,16 @@ private fun HeroCard(ui: MainUiState, hazeState: HazeState?) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(156.dp)) {
-                MoonOrbit(size = 156.dp)
-                CrescentMoon(size = 94.dp)
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(56.dp)) {
+                MoonOrbit(size = 56.dp)
+                CrescentMoon(size = 36.dp)
             }
             Text(
                 text = MoonbellFormat.time(context, ui.settings.bedtime),
-                style = MaterialTheme.typography.displayLarge,
+                style = MaterialTheme.typography.headlineMedium,
                 color = TextPrimary,
             )
             Text(
@@ -365,10 +365,10 @@ private fun NextUpCard(ui: MainUiState, step: PlannedStep) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconCircle(icon = step.spec.icon, size = 44.dp, tint = MoonCream)
+            IconCircle(icon = step.spec.icon, size = 52.dp, tint = MoonCream)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -380,7 +380,7 @@ private fun NextUpCard(ui: MainUiState, step: PlannedStep) {
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = stringResource(step.spec.titleRes),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     color = TextPrimary,
                 )
             }
