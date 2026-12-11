@@ -485,6 +485,26 @@ The product turns a corner: celebrate independence, not compliance. The
 - **Tile wind-down toggle** (in review, replaces the stale #4): the Quick
   Settings tile starts and stops the wind-down rain; feature only, no
   release bookkeeping.
+- **Honesty and backup** (in review): three README claims corrected (45-minute
+  escalation cap, self-regulation failure, backup exception); `allowBackup=false`
+  keeps the 400-night log out of the system Auto Backup cloud; stale v0.4
+  screenshots removed; the caffeine number unified to ~41 minutes.
+- **Cumulative nights** (in review): "已连续 N 晚" becomes "已确认累计 N 晚"
+  across all platforms (Android, Wear, HarmonyOS) — a counter that only grows,
+  never resets; the borrow card says "已用" instead of "剩余".
+- **Late-night quiet pull-back** (in review): at lights-out +90 and +180
+  minutes, one silent check when a watched app is still in front — the
+  confirmation becomes a checkpoint, not the end of the night.
+- **Local audit trail** (in review): the reliability screen shows whether last
+  night's alarm chain actually ran (green/amber), instead of failing silently.
+- **Insight cards get a lever** (in review): each judgment card offers a
+  one-tap "试一件事" that starts the matching 7-day experiment.
+- **Usage screen folds** (in review): sub-settings collapse behind a fold when
+  the master switch is off.
+- **Reply options** (in review): a fifth check-in reply — "看小说 / Reading" —
+  for the most common late-night behavior the old four could not name.
+- **Onboarding duration check** (in review): a gentle suggestion when the
+  bedtime-to-wake window exceeds 10 hours.
 
 ---
 
