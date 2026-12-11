@@ -52,6 +52,7 @@ import io.github.watsonagenda.moonbell.ui.theme.MoonCream
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
+import io.github.watsonagenda.moonbell.ui.theme.Warning
 import java.time.LocalTime
 
 @Composable
@@ -221,6 +222,20 @@ private fun OnboardingBedtimePage(
                     onClick = onEditWake,
                 )
             }
+        }
+        val inBedHours = if (wake.isAfter(bedtime)) {
+            java.time.Duration.between(bedtime, wake).toHours()
+        } else {
+            java.time.Duration.between(bedtime, wake).plusHours(24).toHours()
+        }
+        if (inBedHours > 10) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.onboarding_duration_hint, inBedHours),
+                style = MaterialTheme.typography.bodySmall,
+                color = Warning,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

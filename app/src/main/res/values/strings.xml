@@ -92,6 +92,7 @@
     <string name="onboarding_body_3">At bedtime, reminders escalate for up to 45 minutes until you confirm you’re in bed. That’s the whole point.</string>
     <string name="onboarding_bedtime_label">Asleep by</string>
     <string name="onboarding_wake_label">Wake up at</string>
+    <string name="onboarding_duration_hint">That is %1$d hours in bed. Most adults need 7–9 hours of actual sleep — consider a shorter window.</string>
 
     <!-- Time picker -->
     <string name="picker_bedtime_title">Bedtime</string>
