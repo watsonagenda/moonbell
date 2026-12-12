@@ -284,6 +284,7 @@ fun MoonbellRoot(
                             onAck = onAck,
                             onOpenAmbient = { showAmbient = true },
                             onOpenInsights = { showInsights = true },
+                            onOpenUsage = { showUsage = true },
                             audioPlaying = audioPlaying,
                             onToggleAudio = {
                                 if (audioPlaying) {
