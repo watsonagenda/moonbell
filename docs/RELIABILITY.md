@@ -90,3 +90,30 @@ notification + full-screen intent. Moonbell therefore schedules a *rolling windo
 (seven nights) and reseeds it from every entry point — app open, boot, timezone change,
 exact-alarm permission change, and settings edits. One missed delivery cannot kill the
 night.
+
+## 5. The reliability barbell and release gate
+
+Moonbell's reliability is a barbell, not a pile of features.
+
+- **The floor is the system alarm.** Bedtime and escalation waves use
+  `setAlarmClock`; gentle steps use `setExactAndAllowWhileIdle`. A night still works
+  if every optional intelligence layer is unavailable.
+- **The smart layer is optional.** Usage awareness and late-night quiet pull-backs
+  can improve the night, but they must never become the only path to a working
+  bedtime. If they are unavailable, the app must say so instead of pretending that
+  a quiet absence is a success.
+- **Keep the floor frozen.** `ReminderScheduler`, receivers, boot/timezone/permission
+  reseeding, and the local night record are load-bearing. Treat casual refactors of
+  those paths as reliability changes, not code cleanup.
+
+Before a release that touches scheduling or persistence, run a focused regression
+pass plus a week-long on-device soak:
+
+1. Fresh install grants notification, exact-alarm, and battery-exemption permissions.
+2. Schedule the bedtime chain, force-stop the app, reopen it once, and confirm the
+   rolling window is reseeded.
+3. Reboot and timezone-change tests each end with the next alarm still scheduled.
+4. Revoke and restore exact-alarm permission; the app must recover on the next open.
+5. Nightly confirmation is recorded exactly once; the cumulative counter never resets.
+6. One deliberately missed night leaves the cumulative count intact and makes the
+   reliability screen show a stale alarm rather than a false green.
