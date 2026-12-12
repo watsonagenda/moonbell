@@ -26,9 +26,13 @@ class ExperimentDirectionTest {
         startedAtEpochMs = 1_000L,
     )
 
-    private fun comparison(deltaMinutes: Int, differenceMinutes: Double?) =
+    private fun comparison(
+        deltaMinutes: Int,
+        differenceMinutes: Double?,
+        stepKey: String = "phone_away",
+    ) =
         ExperimentComparison(
-            experiment = experiment(deltaMinutes),
+            experiment = experiment(deltaMinutes, stepKey),
             baselineNights = 7,
             experimentNights = 7,
             baselineAverageDelay = 40.0,
@@ -45,7 +49,7 @@ class ExperimentDirectionTest {
     ) =
         ExperimentArchive.of(
             experiment(deltaMinutes, stepKey),
-            comparison(deltaMinutes, differenceMinutes),
+            comparison(deltaMinutes, differenceMinutes, stepKey),
             endedAtEpochMs = 2_000L,
         )
 
