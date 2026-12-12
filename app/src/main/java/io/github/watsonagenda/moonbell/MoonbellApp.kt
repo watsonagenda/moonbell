@@ -123,6 +123,9 @@ class MoonbellApp : Application() {
             // Same for the late-night checkpoints: these move every night and
             // must not read as "settings changed" (they would force a full
             // reschedule on every late-night write).
+            // Wake-anchor notes are another nightly bookmark: recording one
+            // must not make the alarm window look like a settings change.
+            morningAnchorNoteDays = emptySet(),
             lateNight90DoneNight = 0L,
             lateNight180DoneNight = 0L,
         ).toString()
