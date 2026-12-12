@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,6 +82,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     var picker by remember { mutableStateOf<String?>(null) }
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var advancedOpen by rememberSaveable { mutableStateOf(false) }
     val languageTag = remember { AppLanguage.stored(context) }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -202,38 +204,51 @@ fun SettingsScreen(
 
         item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                SettingRow(
-                    title = stringResource(R.string.settings_wind_down_audio),
-                    subtitle = stringResource(R.string.settings_wind_down_audio_desc),
-                    trailing = {
-                        Switch(
-                            checked = ui.settings.windDownAudioEnabled,
-                            onCheckedChange = onWindDownAudioChange,
-                            colors = SwitchDefaults.colors(
-                                checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
-                                checkedThumbColor = MoonCream,
-                            ),
+                Column {
+                    SettingRow(
+                        title = stringResource(R.string.settings_advanced),
+                        valueText = stringResource(
+                            if (advancedOpen) {
+                                R.string.settings_advanced_hide
+                            } else {
+                                R.string.settings_advanced_show
+                            },
+                        ),
+                        onClick = { advancedOpen = !advancedOpen },
+                    )
+                    if (advancedOpen) {
+                        DividerLine()
+                        SettingRow(
+                            title = stringResource(R.string.settings_wind_down_audio),
+                            subtitle = stringResource(R.string.settings_wind_down_audio_desc),
+                            trailing = {
+                                Switch(
+                                    checked = ui.settings.windDownAudioEnabled,
+                                    onCheckedChange = onWindDownAudioChange,
+                                    colors = SwitchDefaults.colors(
+                                        checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                        checkedThumbColor = MoonCream,
+                                    ),
+                                )
+                            },
                         )
-                    },
-                )
-            }
-        }
-        item {
-            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                SettingRow(
-                    title = stringResource(R.string.settings_day_eye_care),
-                    subtitle = stringResource(R.string.settings_day_eye_care_desc),
-                    trailing = {
-                        Switch(
-                            checked = ui.settings.dayEyeCareEnabled,
-                            onCheckedChange = onDayEyeCareChange,
-                            colors = SwitchDefaults.colors(
-                                checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
-                                checkedThumbColor = MoonCream,
-                            ),
+                        DividerLine()
+                        SettingRow(
+                            title = stringResource(R.string.settings_day_eye_care),
+                            subtitle = stringResource(R.string.settings_day_eye_care_desc),
+                            trailing = {
+                                Switch(
+                                    checked = ui.settings.dayEyeCareEnabled,
+                                    onCheckedChange = onDayEyeCareChange,
+                                    colors = SwitchDefaults.colors(
+                                        checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                        checkedThumbColor = MoonCream,
+                                    ),
+                                )
+                            },
                         )
-                    },
-                )
+                    }
+                }
             }
         }
         item {
@@ -323,57 +338,61 @@ fun SettingsScreen(
             }
         }
 
-        item { SectionLabel(stringResource(R.string.settings_diagnostics), Modifier.padding(start = 4.dp, top = 4.dp)) }
-        item {
-            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                Column {
-                    SettingRow(
-                        title = stringResource(R.string.diagnostics_enabled),
-                        subtitle = stringResource(R.string.diagnostics_enabled_desc),
-                        trailing = {
-                            Switch(
-                                checked = diagnosticsEnabled,
-                                onCheckedChange = {
-                                    Diagnostics.setEnabled(context, it)
-                                    refresh++
-                                },
-                                colors = SwitchDefaults.colors(
-                                    checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
-                                    checkedThumbColor = MoonCream,
-                                ),
-                            )
-                        },
-                    )
-                    DividerLine()
-                    SettingRow(
-                        title = stringResource(R.string.diagnostics_location),
-                        valueText = diagnosticsLocation
-                            ?: stringResource(R.string.diagnostics_location_default),
-                        onClick = { folderPicker.launch(null) },
-                    )
-                    DividerLine()
-                    SettingRow(
-                        title = stringResource(R.string.diagnostics_share),
-                        onClick = { Diagnostics.share(context) },
-                    )
-                    DividerLine()
-                    SettingRow(
-                        title = stringResource(R.string.diagnostics_clear),
-                        onClick = {
-                            Diagnostics.clear(context)
-                            refresh++
-                        },
-                    )
+        if (advancedOpen) {
+            item {
+                SectionLabel(stringResource(R.string.settings_diagnostics), Modifier.padding(start = 4.dp, top = 4.dp))
+            }
+            item {
+                GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                    Column {
+                        SettingRow(
+                            title = stringResource(R.string.diagnostics_enabled),
+                            subtitle = stringResource(R.string.diagnostics_enabled_desc),
+                            trailing = {
+                                Switch(
+                                    checked = diagnosticsEnabled,
+                                    onCheckedChange = {
+                                        Diagnostics.setEnabled(context, it)
+                                        refresh++
+                                    },
+                                    colors = SwitchDefaults.colors(
+                                        checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                        checkedThumbColor = MoonCream,
+                                    ),
+                                )
+                            },
+                        )
+                        DividerLine()
+                        SettingRow(
+                            title = stringResource(R.string.diagnostics_location),
+                            valueText = diagnosticsLocation
+                                ?: stringResource(R.string.diagnostics_location_default),
+                            onClick = { folderPicker.launch(null) },
+                        )
+                        DividerLine()
+                        SettingRow(
+                            title = stringResource(R.string.diagnostics_share),
+                            onClick = { Diagnostics.share(context) },
+                        )
+                        DividerLine()
+                        SettingRow(
+                            title = stringResource(R.string.diagnostics_clear),
+                            onClick = {
+                                Diagnostics.clear(context)
+                                refresh++
+                            },
+                        )
+                    }
                 }
             }
-        }
-        item {
-            Text(
-                text = stringResource(R.string.diagnostics_privacy),
-                style = MaterialTheme.typography.bodySmall,
-                color = TextTertiary,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
+            item {
+                Text(
+                    text = stringResource(R.string.diagnostics_privacy),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextTertiary,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
         }
 
         item { SectionLabel(stringResource(R.string.settings_about), Modifier.padding(start = 4.dp, top = 4.dp)) }
