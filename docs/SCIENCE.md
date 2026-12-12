@@ -35,7 +35,7 @@ when you change your bedtime. Evidence grades are honest: **strong**, **moderate
 
 | Time | Step | Purpose | Evidence |
 |---|---|---|---|
-| 13:00 | **Last caffeine** | Stop coffee, strong tea, cola, energy drinks — 400 mg six hours before bed cuts sleep by ~1 hour. | strong |
+| 13:00 | **Last caffeine** | Stop coffee, strong tea, cola, energy drinks — 400 mg six hours before bed cuts sleep by ~41 minutes. | strong |
 | 17:00 | **Last alcoholic drink** | Alcohol shortens sleep onset but fragments the second half of the night. | moderate |
 | 18:00 | **Finish dinner** | A moderate meal by 18:00; going to bed overly full can worsen reflux and comfort. | weak |
 | 18:30 | **End hard workouts** | A comfort rule, not a prohibition — evening exercise doesn't harm most people's sleep. | weak |
