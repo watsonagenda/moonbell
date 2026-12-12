@@ -2,7 +2,7 @@
 
 Why Moonbell makes the choices it makes. Read this before adding a feature.
 
-## The应然 question
+## The “ought” question
 
 Every feature answers one question: **does this help the user need the app less?**
 
