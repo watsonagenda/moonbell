@@ -42,6 +42,8 @@ data class MoonbellSettings(
     val bedtime: LocalTime = LocalTime.of(21, 30),
     val wakeTime: LocalTime = LocalTime.of(6, 30),
     val morningAnchorEnabled: Boolean = true,
+    /** Nights when a wake-anchor note was actually posted; local habit signal only. */
+    val morningAnchorNoteDays: Set<Long> = emptySet(),
     /** Opt-in local rain loop for the wind-down window. */
     val windDownAudioEnabled: Boolean = false,
     /** Protocol step keys the user has switched off. Everything else is on. */
@@ -119,6 +121,9 @@ class SettingsRepository(private val context: Context) {
             bedtime = LocalTime.ofSecondOfDay(((prefs[KEY_BEDTIME_MINUTES] ?: DEFAULT_BEDTIME_MINUTES) * 60).toLong()),
             wakeTime = LocalTime.ofSecondOfDay(((prefs[KEY_WAKE_MINUTES] ?: DEFAULT_WAKE_MINUTES) * 60).toLong()),
             morningAnchorEnabled = prefs[KEY_MORNING_ANCHOR] ?: true,
+            morningAnchorNoteDays = (prefs[KEY_MORNING_ANCHOR_NOTE_DAYS] ?: emptySet())
+                .mapNotNull { it.toLongOrNull() }
+                .toSet(),
             windDownAudioEnabled = prefs[KEY_WIND_DOWN_AUDIO] ?: false,
             disabledStepKeys = prefs[KEY_DISABLED_STEPS] ?: emptySet(),
             stepOffsets = parseOffsets(prefs[KEY_STEP_OFFSETS] ?: emptySet()),
@@ -176,6 +181,21 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setMorningAnchorEnabled(enabled: Boolean) {
         context.moonbellDataStore.edit { it[KEY_MORNING_ANCHOR] = enabled }
+    }
+
+    /** Records only that the wake-anchor note posted; never infers user behavior. */
+    suspend fun recordMorningAnchorNote(nightOf: LocalDate) {
+        context.moonbellDataStore.edit { prefs ->
+            val days = (prefs[KEY_MORNING_ANCHOR_NOTE_DAYS] ?: emptySet())
+                .mapNotNull { it.toLongOrNull() }
+                .toMutableSet()
+            days += nightOf.toEpochDay()
+            prefs[KEY_MORNING_ANCHOR_NOTE_DAYS] = days
+                .sortedByDescending { it }
+                .take(MORNING_ANCHOR_NOTE_CAP)
+                .map(Long::toString)
+                .toSet()
+        }
     }
 
     suspend fun setWindDownAudioEnabled(enabled: Boolean) {
@@ -900,6 +920,7 @@ class SettingsRepository(private val context: Context) {
         val KEY_BEDTIME_MINUTES = intPreferencesKey("bedtime_minutes")
         val KEY_WAKE_MINUTES = intPreferencesKey("wake_minutes")
         val KEY_MORNING_ANCHOR = booleanPreferencesKey("morning_anchor_enabled")
+        val KEY_MORNING_ANCHOR_NOTE_DAYS = stringSetPreferencesKey("morning_anchor_note_days")
         val KEY_WIND_DOWN_AUDIO = booleanPreferencesKey("wind_down_audio")
         val KEY_DAY_EYE_CARE = booleanPreferencesKey("day_eye_care_enabled")
         val KEY_DAY_EYE_CARE_SESSION = longPreferencesKey("day_eye_care_session_start")
@@ -946,6 +967,7 @@ class SettingsRepository(private val context: Context) {
         val KEY_EXPERIMENT_HISTORY = stringPreferencesKey("experiment_history")
         const val DEFAULT_BEDTIME_MINUTES = 21 * 60 + 30
         const val DEFAULT_WAKE_MINUTES = 6 * 60 + 30
+        const val MORNING_ANCHOR_NOTE_CAP = 90
         const val DEFAULT_USAGE_START_MINUTES = 19 * 60
         const val DEFAULT_WHITE_SPACE_MINUTES = 14 * 60
         const val DEFAULT_USAGE_INTERVAL = 20
