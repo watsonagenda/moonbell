@@ -382,6 +382,8 @@
     <string name="insights_borrowed">%1$d min borrowed</string>
     <string name="insights_nudges">%1$d replies</string>
     <string name="insights_top_app">Most-nudged: %1$s</string>
+    <string name="insights_wake_notes_count">Wake-anchor notes: %1$d</string>
+    <string name="insights_wake_notes_empty">No wake-anchor notes in this period.</string>
     <string name="insights_chart_title">Confirmation delay</string>
     <string name="insights_chart_desc">Bar chart of confirmation delay across %1$d nights. Average %2$s.</string>
     <string name="insights_chart_empty">Confirm a few nights and the pattern will appear here.</string>
