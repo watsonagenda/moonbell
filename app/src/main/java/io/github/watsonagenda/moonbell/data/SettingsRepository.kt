@@ -96,6 +96,9 @@ data class MoonbellSettings(
     val dayEyeCareLastReminderEpochMs: Long = 0L,
     val dayEyeCareReminderDayEpochDay: Long = 0L,
     val dayEyeCareRemindersToday: Int = 0,
+    // Daytime white space (opt-in daily autonomy nudge)
+    val whiteSpaceEnabled: Boolean = false,
+    val whiteSpaceTime: LocalTime = LocalTime.of(14, 0),
 ) {
     fun isAckedFor(nightOf: LocalDate): Boolean = ackedNightEpochDay == nightOf.toEpochDay()
 
@@ -158,6 +161,8 @@ class SettingsRepository(private val context: Context) {
             dayEyeCareLastReminderEpochMs = prefs[KEY_DAY_EYE_CARE_LAST_REMINDER] ?: 0L,
             dayEyeCareReminderDayEpochDay = prefs[KEY_DAY_EYE_CARE_REMINDER_DAY] ?: 0L,
             dayEyeCareRemindersToday = prefs[KEY_DAY_EYE_CARE_REMINDERS_TODAY] ?: 0,
+            whiteSpaceEnabled = prefs[KEY_WHITE_SPACE] ?: false,
+            whiteSpaceTime = LocalTime.ofSecondOfDay(((prefs[KEY_WHITE_SPACE_MINUTES] ?: DEFAULT_WHITE_SPACE_MINUTES) * 60).toLong()),
         )
     }
 
@@ -207,6 +212,16 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun markDayEyeCareSessionStart(epochMs: Long) {
         context.moonbellDataStore.edit { it[KEY_DAY_EYE_CARE_SESSION] = epochMs }
+    }
+
+    // --- Daytime white space (opt-in daily autonomy nudge) ------------------
+
+    suspend fun setWhiteSpaceEnabled(enabled: Boolean) {
+        context.moonbellDataStore.edit { it[KEY_WHITE_SPACE] = enabled }
+    }
+
+    suspend fun setWhiteSpaceTime(value: LocalTime) {
+        context.moonbellDataStore.edit { it[KEY_WHITE_SPACE_MINUTES] = value.toSecondOfDay() / 60 }
     }
 
     suspend fun clearDayEyeCareSession() {
@@ -892,6 +907,8 @@ class SettingsRepository(private val context: Context) {
         val KEY_DAY_EYE_CARE_LAST_REMINDER = longPreferencesKey("day_eye_care_last_reminder")
         val KEY_DAY_EYE_CARE_REMINDER_DAY = longPreferencesKey("day_eye_care_reminder_day")
         val KEY_DAY_EYE_CARE_REMINDERS_TODAY = intPreferencesKey("day_eye_care_reminders_today")
+        val KEY_WHITE_SPACE = booleanPreferencesKey("white_space_enabled")
+        val KEY_WHITE_SPACE_MINUTES = intPreferencesKey("white_space_minutes")
         val KEY_DISABLED_STEPS = stringSetPreferencesKey("disabled_steps")
         val KEY_STEP_OFFSETS = stringSetPreferencesKey("step_offsets")
         val KEY_STRICT_MODE = booleanPreferencesKey("strict_mode")
@@ -930,6 +947,7 @@ class SettingsRepository(private val context: Context) {
         const val DEFAULT_BEDTIME_MINUTES = 21 * 60 + 30
         const val DEFAULT_WAKE_MINUTES = 6 * 60 + 30
         const val DEFAULT_USAGE_START_MINUTES = 19 * 60
+        const val DEFAULT_WHITE_SPACE_MINUTES = 14 * 60
         const val DEFAULT_USAGE_INTERVAL = 20
         const val DEFAULT_NIGHTLY_BORROW = 15
         const val DEFAULT_WEEKLY_BORROW = 60
