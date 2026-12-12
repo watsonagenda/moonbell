@@ -17,11 +17,12 @@ class ExperimentDirectionTest {
     private fun experiment(
         deltaMinutes: Int,
         stepKey: String = "phone_away",
+        endEpochDay: Long = 10_006L,
     ) = RitualExperiment(
         stepKey = stepKey,
         deltaMinutes = deltaMinutes,
         startEpochDay = 10_000L,
-        endEpochDay = 10_006L,
+        endEpochDay = endEpochDay,
         previousOffsetMinutes = null,
         startedAtEpochMs = 1_000L,
     )
@@ -30,9 +31,10 @@ class ExperimentDirectionTest {
         deltaMinutes: Int,
         differenceMinutes: Double?,
         stepKey: String = "phone_away",
+        endEpochDay: Long = 10_006L,
     ) =
         ExperimentComparison(
-            experiment = experiment(deltaMinutes, stepKey),
+            experiment = experiment(deltaMinutes, stepKey, endEpochDay),
             baselineNights = 7,
             experimentNights = 7,
             baselineAverageDelay = 40.0,
@@ -46,10 +48,11 @@ class ExperimentDirectionTest {
         deltaMinutes: Int,
         differenceMinutes: Double?,
         stepKey: String = "phone_away",
+        endEpochDay: Long = 10_006L,
     ) =
         ExperimentArchive.of(
-            experiment(deltaMinutes, stepKey),
-            comparison(deltaMinutes, differenceMinutes, stepKey),
+            experiment(deltaMinutes, stepKey, endEpochDay),
+            comparison(deltaMinutes, differenceMinutes, stepKey, endEpochDay),
             endedAtEpochMs = 2_000L,
         )
 
@@ -89,12 +92,15 @@ class ExperimentDirectionTest {
         assertFalse(canKeepExperimentResult(experiment(-30), current, listOf(archive(-30, 1.0))))
         assertFalse(canKeepExperimentResult(experiment(-30), current, listOf(archive(-45, -8.0))))
         // A different later experiment does not erase the two-run evidence
-        // for this setup; only the latest run of the same setup matters.
+        // for this setup; the latest matching run is what matters.
         assertTrue(
             canKeepExperimentResult(
                 experiment(-30),
                 current,
-                listOf(archive(-30, -8.0), archive(-30, -8.0, stepKey = "caffeine_cutoff")),
+                listOf(
+                    archive(-30, -8.0),
+                    archive(-30, -8.0, stepKey = "caffeine_cutoff", endEpochDay = 10_013L),
+                ),
             ),
         )
         assertFalse(

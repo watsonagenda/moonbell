@@ -107,12 +107,12 @@ fun canKeepExperimentResult(
         comparison.differenceMinutes,
     ) ?: return false
     if (direction == ExperimentResultDirection.SAME) return false
-    val previous = history.maxByOrNull { it.endEpochDay } ?: return false
-    if (previous.stepKey != experiment.stepKey ||
-        previous.deltaMinutes != experiment.deltaMinutes
-    ) {
-        return false
-    }
+    val previous = history
+        .filter {
+            it.stepKey == experiment.stepKey &&
+                it.deltaMinutes == experiment.deltaMinutes
+        }
+        .maxByOrNull { it.endEpochDay } ?: return false
     return previous.resultDirection() == direction
 }
 
