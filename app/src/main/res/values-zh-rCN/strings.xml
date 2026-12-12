@@ -382,6 +382,8 @@
     <string name="insights_borrowed">借时 %1$d 分钟</string>
     <string name="insights_nudges">%1$d 次提醒回执</string>
     <string name="insights_top_app">被点名最多：%1$s</string>
+    <string name="insights_wake_notes_count">晨光锚点提醒：%1$d 次</string>
+    <string name="insights_wake_notes_empty">这一期还没有晨光锚点提醒记录。</string>
     <string name="insights_chart_title">确认时间偏差</string>
     <string name="insights_chart_desc">%1$d 晚的确认时间柱状图，平均 %2$s。</string>
     <string name="insights_chart_empty">再确认几晚，这里就会出现趋势。</string>
