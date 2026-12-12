@@ -36,7 +36,6 @@
     <string name="home_goodnight_title">晚安 🌙</string>
     <string name="home_goodnight_clean_title">自己走到的 🌙</string>
     <string name="home_goodnight_body">已确认上床。明早 %1$s 见。</string>
-    <string name="home_goodnight_clean_title">自己走到的 🌙</string>
     <string name="home_goodnight_clean_body">今晚没借时。明早 %1$s 见。</string>
     <string name="ambient_goodnight_clean">晚安 · 自己走到的</string>
     <string name="home_lights_out_passed">已过熄灯时间</string>
