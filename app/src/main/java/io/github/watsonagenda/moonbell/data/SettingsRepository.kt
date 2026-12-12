@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.watsonagenda.moonbell.domain.ACK_EARLY_WINDOW_MINUTES
+import io.github.watsonagenda.moonbell.domain.CumulativeNights
 import io.github.watsonagenda.moonbell.domain.ExperimentArchive
 import io.github.watsonagenda.moonbell.domain.InsightsEngine
 import io.github.watsonagenda.moonbell.domain.NightLogEntry
@@ -53,6 +54,8 @@ data class MoonbellSettings(
     val ackedNightEpochDay: Long? = null,
     val lastAckNightEpochDay: Long? = null,
     val streak: Int = 0,
+    /** D050: cumulative confirmed nights, only grows, independent of nightLog trimming. */
+    val cumulativeNights: Int = 0,
     // Usage awareness (v0.2)
     val usageNudgesEnabled: Boolean = false,
     val usageStart: LocalTime = LocalTime.of(19, 0),
@@ -118,6 +121,7 @@ class SettingsRepository(private val context: Context) {
             ackedNightEpochDay = prefs[KEY_ACKED_NIGHT],
             lastAckNightEpochDay = prefs[KEY_LAST_ACK_NIGHT],
             streak = prefs[KEY_STREAK] ?: 0,
+            cumulativeNights = prefs[KEY_CUMULATIVE_NIGHTS] ?: 0,
             usageNudgesEnabled = prefs[KEY_USAGE_ENABLED] ?: false,
             usageStart = LocalTime.ofSecondOfDay(((prefs[KEY_USAGE_START_MINUTES] ?: DEFAULT_USAGE_START_MINUTES) * 60).toLong()),
             usageIntervalMinutes = prefs[KEY_USAGE_INTERVAL] ?: DEFAULT_USAGE_INTERVAL,
@@ -402,7 +406,8 @@ class SettingsRepository(private val context: Context) {
             val last = prefs[KEY_LAST_ACK_NIGHT]
             // Acknowledgements may arrive out of order (timezone changes, a
             // stale notification). Only the newest night may move the pointers
-            // and streak forward; older nights are still recorded in the log.
+            // forward; older nights are still recorded in the log. D050: the
+            // cumulative count only grows — a missed night never resets it.
             if (last == null || night > last) {
                 val streak = if (last != null && last == night - 1) {
                     (prefs[KEY_STREAK] ?: 0) + 1
@@ -412,6 +417,11 @@ class SettingsRepository(private val context: Context) {
                 prefs[KEY_ACKED_NIGHT] = night
                 prefs[KEY_LAST_ACK_NIGHT] = night
                 prefs[KEY_STREAK] = streak
+                val existing = prefs[KEY_CUMULATIVE_NIGHTS] ?: 0
+                prefs[KEY_CUMULATIVE_NIGHTS] = CumulativeNights.afterConfirmation(
+                    priorCount = existing,
+                    priorLogSize = parseNightLog(prefs[KEY_NIGHT_LOG]).size,
+                )
             }
             val streak = prefs[KEY_STREAK] ?: 0
             val log = parseNightLog(prefs[KEY_NIGHT_LOG]).toMutableList()
@@ -871,6 +881,7 @@ class SettingsRepository(private val context: Context) {
         val KEY_ACKED_NIGHT = longPreferencesKey("acked_night")
         val KEY_LAST_ACK_NIGHT = longPreferencesKey("last_ack_night")
         val KEY_STREAK = intPreferencesKey("streak")
+        val KEY_CUMULATIVE_NIGHTS = intPreferencesKey("cumulative_nights")
         val KEY_USAGE_ENABLED = booleanPreferencesKey("usage_nudges_enabled")
         val KEY_USAGE_START_MINUTES = intPreferencesKey("usage_start_minutes")
         val KEY_USAGE_INTERVAL = intPreferencesKey("usage_interval_minutes")

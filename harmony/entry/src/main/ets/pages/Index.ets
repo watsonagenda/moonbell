@@ -66,6 +66,7 @@ struct Index {
   @State strictMode: boolean = true;
   @State diagnosticsEnabled: boolean = false;
   @State streak: number = 0;
+  @State cumulativeNights: number = 0;
   @State ackedToday: boolean = false;
   @State nearBedtime: boolean = false;
   @State dateLabel: string = '';
@@ -194,6 +195,7 @@ struct Index {
     this.strictMode = s.strictMode;
     this.diagnosticsEnabled = s.diagnostics;
     this.streak = s.streak;
+    this.cumulativeNights = s.cumulativeNights;
     this.nightlyBudget = s.nightlyBudget;
     this.weeklyBudget = s.weeklyBudget;
   }
@@ -330,6 +332,7 @@ struct Index {
     // so a daytime tap cannot confirm a night that has not happened.
     this.nearBedtime = now.getTime() >= bedtime.getTime() - 15 * 60000;
     this.streak = s.streak;
+    this.cumulativeNights = s.cumulativeNights;
     let total = 0;
     let done = 0;
     for (let index = 0; index < RITUAL_STEPS.length; index++) {
@@ -441,6 +444,8 @@ struct Index {
       const previousNight = new Date(bedtime.getTime());
       previousNight.setDate(previousNight.getDate() - 1);
       s.streak = s.ackedDate === dateKey(previousNight) ? s.streak + 1 : 1;
+      // D050: the cumulative count only grows — a missed night never resets it.
+      s.cumulativeNights = s.cumulativeNights + 1;
       s.ackedDate = night;
       const week = weekStartKey(now);
       if (s.weekStart !== week) {
@@ -852,10 +857,10 @@ struct Index {
       }
       .alignItems(HorizontalAlign.Start)
       Blank()
-      if (this.streak > 0) {
+      if (this.cumulativeNights > 0) {
         Row() {
           Text('🌙').fontSize(13)
-          Text(tr(`${this.streak} 晚连续`, `${this.streak}-night streak`))
+          Text(tr(`累计确认 ${this.cumulativeNights} 晚`, `${this.cumulativeNights} nights confirmed`))
             .fontSize(11)
             .fontColor('#A9A5CC')
             .margin({ left: 4 })
@@ -1632,8 +1637,8 @@ struct Index {
           Text(this.ambientBattery).fontSize(11).fontColor('#6E6A93')
         }
         Text(this.ackedToday
-          ? (this.streak > 0
-            ? tr(`晚安 · 已连续 ${this.streak} 晚`, `Good night · ${this.streak}-night streak`)
+          ? (this.cumulativeNights > 0
+            ? tr(`晚安 · 已确认累计 ${this.cumulativeNights} 晚`, `Good night · ${this.cumulativeNights} nights confirmed`)
             : tr('晚安', 'Good night'))
           : this.countdownText)
           .fontSize(16)
@@ -1651,8 +1656,8 @@ struct Index {
             .fontSize(12)
             .fontColor('#6E6A93')
         }
-        if (!this.ackedToday && this.streak > 0) {
-          Text(tr(`${this.streak} 晚连续`, `${this.streak}-night streak`))
+        if (!this.ackedToday && this.cumulativeNights > 0) {
+          Text(tr(`累计确认 ${this.cumulativeNights} 晚`, `${this.cumulativeNights} nights confirmed`))
             .fontSize(11)
             .fontColor('#6E6A93')
         }

@@ -118,6 +118,9 @@ fun UsageScreen(
     val weekStart = remember(ui.now) { UsageLedger.weekStart(ui.now.toLocalDate()) }
     val remainingTonight = UsageLedger.remainingTonight(settings, ui.nightOf)
     val remainingWeek = UsageLedger.remainingThisWeek(settings, weekStart)
+    // D050: show what was spent, not what is left — an observation, not a debt.
+    val usedTonight = (settings.nightlyBorrowMinutes - remainingTonight).coerceAtLeast(0)
+    val usedWeek = (settings.weeklyBorrowMinutes - remainingWeek).coerceAtLeast(0)
     val recap = remember(settings.usageEvents, ui.now, weekStart) {
         UsageLedger.recap(settings.usageEvents, ui.now, weekStart)
     }
@@ -276,16 +279,16 @@ fun UsageScreen(
                     SettingRow(
                         title = stringResource(R.string.usage_budget_tonight),
                         valueText = stringResource(
-                            if (remainingTonight > 0) R.string.usage_budget_remaining else R.string.usage_budget_used_up,
-                            remainingTonight,
+                            R.string.usage_budget_remaining,
+                            usedTonight,
                         ),
                     )
                     DividerLine()
                     SettingRow(
                         title = stringResource(R.string.usage_budget_week),
                         valueText = stringResource(
-                            if (remainingWeek > 0) R.string.usage_budget_remaining else R.string.usage_budget_used_up,
-                            remainingWeek,
+                            R.string.usage_budget_remaining,
+                            usedWeek,
                         ),
                     )
                     DividerLine()

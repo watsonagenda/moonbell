@@ -24,8 +24,8 @@
     <string name="home_done">done</string>
     <string name="home_tonight_ritual">Tonight’s ritual</string>
     <string name="home_ritual_window">Wind-down %1$s → %2$s</string>
-    <string name="home_streak">%1$d-night streak</string>
-    <string name="home_streak_none">Start your streak tonight</string>
+    <string name="home_streak">%1$d nights confirmed</string>
+    <string name="home_streak_none">Start tonight</string>
     <string name="home_experiment_running">Experiment · %1$s %2$s · night %3$d/7</string>
     <string name="home_experiment_done">Experiment finished · see the result</string>
     <string name="home_im_in_bed">I’m in bed</string>
@@ -216,7 +216,7 @@
     <string name="pull_back_promise_title">Your 15 minutes are up</string>
     <string name="pull_back_promise_body">%1$s is still open — %2$s this evening. Put it down, or open Moonbell.</string>
     <string name="usage_borrow_granted_title">Borrowed 5 minutes</string>
-    <string name="usage_borrow_granted">Tonight: %1$d min left · This week: %2$d min left</string>
+    <string name="usage_borrow_granted">Tonight: %1$d min used · This week: %2$d min used</string>
     <string name="usage_borrow_denied">No budget left tonight</string>
     <string name="borrow_title">Borrow 5 minutes</string>
     <string name="borrow_hint">Solve this to get 5 more minutes.</string>
@@ -229,7 +229,7 @@
     <string name="usage_budget_title">Snooze budget</string>
     <string name="usage_budget_tonight">Tonight</string>
     <string name="usage_budget_week">This week</string>
-    <string name="usage_budget_remaining">%1$d min left</string>
+    <string name="usage_budget_remaining">%1$d min used</string>
     <string name="usage_budget_used_up">Used up</string>
     <string name="usage_allowance_night">Nightly allowance</string>
     <string name="usage_allowance_week">Weekly allowance</string>
@@ -437,7 +437,7 @@
     <string name="ambient_enter">Open</string>
     <string name="ambient_exit">Exit bedside mode</string>
     <string name="ambient_label">Bedside</string>
-    <string name="ambient_goodnight">Good night · %1$d-night streak</string>
+    <string name="ambient_goodnight">Good night · %1$d nights confirmed</string>
     <string name="ambient_countdown">%1$s to lights-out</string>
     <string name="ambient_past">%1$s past lights-out</string>
     <string name="ambient_next">Next: %1$s · %2$s</string>

@@ -31,8 +31,8 @@ export function cardFields(settings: MoonbellSettings, now: Date): CardFields {
   }
   const upcoming = nextStep(now, bedtime, settings);
   fields.nextTitle = upcoming === null ? tr('准备上床', 'Get into bed') : stepTitle(upcoming);
-  fields.streak = settings.streak > 0
-    ? tr(`${settings.streak} 晚连续`, `${settings.streak}-night streak`)
+  fields.streak = settings.cumulativeNights > 0
+    ? tr(`累计确认 ${settings.cumulativeNights} 晚`, `${settings.cumulativeNights} nights confirmed`)
     : tr('今晚早点睡', 'Wind down tonight');
   fields.lightsOut = tr('熄灯', 'LIGHTS OUT');
   fields.openHint = tr('点按打开晚钟', 'Tap to open Moonbell');

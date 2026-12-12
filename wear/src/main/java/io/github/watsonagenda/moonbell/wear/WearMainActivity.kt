@@ -166,7 +166,7 @@ private fun WearHome() {
 
             if (state.acked) {
                 Text(
-                    text = if (state.streak > 0) "已确认上床 · ${state.streak} 晚连续" else "已确认上床 · 晚安",
+                    text = if (state.cumulativeNights > 0) context.getString(R.string.tile_acked_streak, state.cumulativeNights) else context.getString(R.string.tile_acked),
                     fontSize = 12.sp,
                     color = Color(0xFF69E6B1),
                     textAlign = TextAlign.Center,

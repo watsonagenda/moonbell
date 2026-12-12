@@ -28,8 +28,8 @@ class MoonbellTileService : Material3TileService() {
         val state = WearStateStore.load(context)
         val bedtime = state.bedtime.ifBlank { "--:--" }
         val next = when {
-            state.acked && state.streak > 0 ->
-                context.getString(R.string.tile_acked_streak, state.streak)
+            state.acked && state.cumulativeNights > 0 ->
+                context.getString(R.string.tile_acked_streak, state.cumulativeNights)
             state.acked -> context.getString(R.string.tile_acked)
             state.nextTitle.isNotBlank() -> state.nextTitle
             else -> context.getString(R.string.tile_open_sync)
