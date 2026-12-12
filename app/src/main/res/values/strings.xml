@@ -182,6 +182,14 @@
     <string name="notification_channel_usage_desc">A gentle “wrap it up” while you’re on a watched app</string>
     <string name="notification_channel_pull_back">Pull-back reminder</string>
     <string name="notification_channel_pull_back_desc">A high-priority banner once a watched app has taken 45 minutes</string>
+    <string name="notification_channel_late_night">Late-night quiet check</string>
+    <string name="notification_channel_late_night_desc">One quiet check after lights-out when a watched app is still in front — no sound, no numbers</string>
+    <string name="late_night_title">Still on the phone</string>
+    <string name="late_night_body">No rush — whenever you are ready, the phone can go down for the night.</string>
+    <string name="late_night_action_now">Put it down now</string>
+    <string name="late_night_action_soon">I will, in a moment</string>
+    <string name="settings_late_night">Late-night quiet check</string>
+    <string name="settings_late_night_desc">One quiet check at lights-out +90 min and +180 min when a watched app is still in front (needs usage awareness)</string>
     <string name="notification_channel_warm_screen">Warm-screen reminder</string>
     <string name="notification_channel_warm_screen_desc">One quiet reminder a night when the system night mode is off (or unreadable on this device)</string>
     <string name="warm_screen_title">Warm the screen</string>

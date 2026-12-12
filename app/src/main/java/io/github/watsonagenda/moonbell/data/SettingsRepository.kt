@@ -67,6 +67,10 @@ data class MoonbellSettings(
     val pullBackShownNightEpochDay: Long = 0L,
     /** The watched app the v2.10 15-minute promise belongs to; blank when none. */
     val pullBackSnoozePackage: String = "",
+    /** Late-night quiet pull-back at +90 and +180 min past lights-out (default follows usage). */
+    val lateNightPullBackEnabled: Boolean = true,
+    val lateNight90DoneNight: Long = 0L,
+    val lateNight180DoneNight: Long = 0L,
     /** v2.11: quietly suggest the system eye comfort / night mode once a night. */
     val warmScreenReminderEnabled: Boolean = true,
     val warmScreenShownNightEpochDay: Long = 0L,
@@ -130,6 +134,9 @@ class SettingsRepository(private val context: Context) {
             usagePullBackEnabled = prefs[KEY_USAGE_PULL_BACK] ?: true,
             pullBackShownNightEpochDay = prefs[KEY_PULL_BACK_NIGHT] ?: 0L,
             pullBackSnoozePackage = prefs[KEY_PULL_BACK_SNOOZE_PKG].orEmpty(),
+            lateNightPullBackEnabled = prefs[KEY_LATE_NIGHT_ENABLED] ?: true,
+            lateNight90DoneNight = prefs[KEY_LATE_NIGHT_90_DONE] ?: 0L,
+            lateNight180DoneNight = prefs[KEY_LATE_NIGHT_180_DONE] ?: 0L,
             warmScreenReminderEnabled = prefs[KEY_WARM_SCREEN] ?: true,
             warmScreenShownNightEpochDay = prefs[KEY_WARM_SCREEN_NIGHT] ?: 0L,
             lastUsageReply = prefs[KEY_LAST_USAGE_REPLY],
@@ -288,6 +295,18 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setWarmScreenReminderEnabled(enabled: Boolean) {
         context.moonbellDataStore.edit { it[KEY_WARM_SCREEN] = enabled }
+    }
+
+    suspend fun setLateNightPullBackEnabled(enabled: Boolean) {
+        context.moonbellDataStore.edit { it[KEY_LATE_NIGHT_ENABLED] = enabled }
+    }
+
+    suspend fun markLateNight90Done(night: LocalDate) {
+        context.moonbellDataStore.edit { it[KEY_LATE_NIGHT_90_DONE] = night.toEpochDay() }
+    }
+
+    suspend fun markLateNight180Done(night: LocalDate) {
+        context.moonbellDataStore.edit { it[KEY_LATE_NIGHT_180_DONE] = night.toEpochDay() }
     }
 
     /** Remembers that the warm-screen reminder already ran for this night. */
@@ -890,6 +909,9 @@ class SettingsRepository(private val context: Context) {
         val KEY_USAGE_PULL_BACK = booleanPreferencesKey("usage_pull_back")
         val KEY_PULL_BACK_NIGHT = longPreferencesKey("pull_back_night")
         val KEY_PULL_BACK_SNOOZE_PKG = stringPreferencesKey("pull_back_snooze_pkg")
+        val KEY_LATE_NIGHT_ENABLED = booleanPreferencesKey("late_night_pull_back_enabled")
+        val KEY_LATE_NIGHT_90_DONE = longPreferencesKey("late_night_90_done_night")
+        val KEY_LATE_NIGHT_180_DONE = longPreferencesKey("late_night_180_done_night")
         val KEY_WARM_SCREEN = booleanPreferencesKey("warm_screen_reminder")
         val KEY_WARM_SCREEN_NIGHT = longPreferencesKey("warm_screen_night")
         val KEY_LAST_USAGE_REPLY = stringPreferencesKey("last_usage_reply")

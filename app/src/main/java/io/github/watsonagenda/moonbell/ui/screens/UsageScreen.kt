@@ -87,6 +87,7 @@ fun UsageScreen(
     onStartChange: (LocalTime) -> Unit,
     onIntervalChange: (Int) -> Unit,
     onPullBackChange: (Boolean) -> Unit,
+    onLateNightChange: (Boolean) -> Unit,
     onWarmScreenChange: (Boolean) -> Unit,
     onToggleWatched: (String, Boolean) -> Unit,
     onNightlyAllowanceChange: (Int) -> Unit,
@@ -227,6 +228,21 @@ fun UsageScreen(
                             Switch(
                                 checked = settings.usagePullBackEnabled,
                                 onCheckedChange = onPullBackChange,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
+                                    checkedThumbColor = MoonCream,
+                                ),
+                            )
+                        },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.settings_late_night),
+                        subtitle = stringResource(R.string.settings_late_night_desc),
+                        trailing = {
+                            Switch(
+                                checked = settings.lateNightPullBackEnabled,
+                                onCheckedChange = onLateNightChange,
                                 colors = SwitchDefaults.colors(
                                     checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
                                     checkedThumbColor = MoonCream,

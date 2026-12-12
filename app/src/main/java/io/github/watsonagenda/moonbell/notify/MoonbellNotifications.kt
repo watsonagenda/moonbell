@@ -46,6 +46,7 @@ object MoonbellNotifications {
      */
     const val CHANNEL_PULL_BACK = "pull_back"
     const val CHANNEL_WARM_SCREEN = "warm_screen"
+    const val CHANNEL_LATE_NIGHT = "late_night"
     const val CHANNEL_EYE_CARE = "eye_care"
     const val CHANNEL_MORNING = "morning"
     const val CHANNEL_WIND_DOWN_LIVE = "wind_down_live"
@@ -56,6 +57,7 @@ object MoonbellNotifications {
     const val ID_MORNING = 550
     const val ID_CAPSULE = 420
     const val ID_WARM = 452
+    const val ID_LATE_NIGHT = 490
     const val ID_TEST = 560
 
     fun ensureChannels(context: Context) {
@@ -140,6 +142,19 @@ object MoonbellNotifications {
             setShowBadge(false)
         }
 
+        // Late-night quiet pull-back: fires after the bedtime confirmation, so
+        // it must not wake the user — IMPORTANCE_DEFAULT, no sound, no vibration.
+        val lateNight = NotificationChannel(
+            CHANNEL_LATE_NIGHT,
+            strings.getString(R.string.notification_channel_late_night),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = strings.getString(R.string.notification_channel_late_night_desc)
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        }
+
         val morning = NotificationChannel(
             CHANNEL_MORNING,
             strings.getString(R.string.notification_channel_morning),
@@ -180,7 +195,7 @@ object MoonbellNotifications {
         }
 
         manager.createNotificationChannels(
-            listOf(windDown, bedtime, usage, pullBack, warmScreen, eyeCare, morning, live),
+            listOf(windDown, bedtime, usage, pullBack, warmScreen, eyeCare, morning, live, lateNight),
         )
     }
 
@@ -572,6 +587,40 @@ object MoonbellNotifications {
                 ),
             )
         return notifyCompat(context, ID_USAGE, builder.build())
+    }
+
+    /** Quiet late-night pull-back: two exits, no sound, no vibration, no numbers. */
+    fun showLateNightPullBack(context: Context): Boolean {
+        if (!canPost(context)) return false
+        val strings = AppLanguage.wrap(context)
+        val body = strings.getString(R.string.late_night_body)
+        val dismissIntent = PendingIntent.getBroadcast(
+            context,
+            765_000,
+            Intent(context, NotificationActionReceiver::class.java).apply {
+                action = NotificationActionReceiver.ACTION_LATE_NIGHT_DISMISS
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val builder = NotificationCompat.Builder(context, CHANNEL_LATE_NIGHT)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(strings.getString(R.string.late_night_title))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(openAppIntent(context))
+            .addAction(
+                NotificationCompat.Action(0, strings.getString(R.string.late_night_action_now), dismissIntent),
+            )
+            .addAction(
+                NotificationCompat.Action(0, strings.getString(R.string.late_night_action_soon), dismissIntent),
+            )
+        return notifyCompat(context, ID_LATE_NIGHT, builder.build())
+    }
+
+    fun cancelLateNight(context: Context) {
+        NotificationManagerCompat.from(context).cancel(ID_LATE_NIGHT)
     }
 
     /**

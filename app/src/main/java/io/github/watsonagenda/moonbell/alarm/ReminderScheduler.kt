@@ -13,6 +13,7 @@ import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.DayEyeCareRule
+import io.github.watsonagenda.moonbell.domain.LateNightPullBack
 import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
@@ -41,6 +42,7 @@ class ReminderScheduler(
         scheduleDayEyeCareCheck(settings, now)
         scheduleMorningAnchors(settings, now)
         scheduleCapsuleStarts(settings, now)
+        scheduleLateNightChecks(settings, now)
         val enabled = WindDownProtocol.enabledKeys(settings.disabledStepKeys)
         val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
         for (nightOffset in 0 until NIGHTS_AHEAD) {
@@ -322,6 +324,40 @@ class ReminderScheduler(
         }
     }
 
+    /**
+     * Late-night quiet pull-back: two exact alarms per night, at lights-out
+     * +90 and +180 minutes. The receiver checks whether a watched app is
+     * still in front and whether the checkpoint has already fired tonight.
+     */
+    private fun scheduleLateNightChecks(settings: MoonbellSettings, now: ZonedDateTime) {
+        if (!settings.lateNightPullBackEnabled || !settings.usageNudgesEnabled) return
+        val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
+        for (nightOffset in 0 until NIGHTS_AHEAD) {
+            val nightOf = firstNight.plusDays(nightOffset.toLong())
+            val bedtime = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
+            for (offset in listOf(LateNightPullBack.OFFSET_90_MINUTES, LateNightPullBack.OFFSET_180_MINUTES)) {
+                val trigger = bedtime.plusMinutes(offset)
+                if (!trigger.isAfter(now)) continue
+                val is90 = offset == LateNightPullBack.OFFSET_90_MINUTES
+                val intent = Intent(appContext, LateNightPullBackReceiver::class.java).apply {
+                    action = if (is90) LateNightPullBackReceiver.ACTION_CHECK_90 else LateNightPullBackReceiver.ACTION_CHECK_180
+                    putExtra(LateNightPullBackReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+                    putExtra(
+                        LateNightPullBackReceiver.EXTRA_SCHEDULED_AT_MS,
+                        trigger.toInstant().toEpochMilli(),
+                    )
+                }
+                val pi = PendingIntent.getBroadcast(
+                    appContext,
+                    lateNightRequestCode(nightOf, is90),
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                setExact(trigger.toInstant().toEpochMilli(), pi)
+            }
+        }
+    }
+
     private fun scheduleMorningAnchors(settings: MoonbellSettings, now: ZonedDateTime) {
         if (!settings.morningAnchorEnabled) return
         val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
@@ -440,6 +476,9 @@ class ReminderScheduler(
 
     private fun capsuleRequestCode(nightOf: LocalDate): Int =
         3_100_000 + (nightOf.toEpochDay() % 10_000).toInt()
+
+    private fun lateNightRequestCode(nightOf: LocalDate, is90: Boolean): Int =
+        3_300_000 + (nightOf.toEpochDay() % 10_000).toInt() * 2 + (if (is90) 0 else 1)
 
     private fun morningRequestCode(nightOf: LocalDate): Int =
         3_000_000 + (nightOf.toEpochDay() % 10_000).toInt()

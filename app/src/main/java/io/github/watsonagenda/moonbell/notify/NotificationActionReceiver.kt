@@ -25,6 +25,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
             ACTION_PULL_BACK_SNOOZE -> handlePullBackSnooze(context, app, intent)
             ACTION_PROMISE_PUT_DOWN -> handlePromisePutDown(context, app, intent)
             ACTION_WARM_SCREEN_SKIP -> handleWarmScreenSkip(context, app)
+            ACTION_LATE_NIGHT_DISMISS -> handleLateNightDismiss(context)
         }
     }
 
@@ -42,6 +43,11 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 pending.finish()
             }
         }
+    }
+
+    /** The late-night pull-back already marked the checkpoint; dismiss the shade note. */
+    private fun handleLateNightDismiss(context: Context) {
+        MoonbellNotifications.cancelLateNight(context)
     }
 
     private fun handleUsageReply(context: Context, app: MoonbellApp, intent: Intent) {
@@ -207,6 +213,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         const val ACTION_PULL_BACK_SNOOZE = "io.github.watsonagenda.moonbell.action.PULL_BACK_SNOOZE"
         const val ACTION_PROMISE_PUT_DOWN = "io.github.watsonagenda.moonbell.action.PROMISE_PUT_DOWN"
         const val ACTION_WARM_SCREEN_SKIP = "io.github.watsonagenda.moonbell.action.WARM_SCREEN_SKIP"
+        const val ACTION_LATE_NIGHT_DISMISS = "io.github.watsonagenda.moonbell.action.LATE_NIGHT_DISMISS"
         const val EXTRA_PACKAGE = "package_name"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_USAGE_REPLY = "usage_reply"
