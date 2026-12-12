@@ -244,4 +244,27 @@ class InsightsEngineTest {
         )
         assertNull(single.regularity)
     }
+
+    @Test
+    fun reportCountsWakeNotesOnlyInsideThePeriod() {
+        val start = LocalDate.of(2026, 12, 1)
+        val settings = MoonbellSettings(
+            bedtime = bedtime,
+            morningAnchorEnabled = true,
+            morningAnchorNoteDays = setOf(
+                start.toEpochDay(),
+                start.plusDays(2).toEpochDay(),
+                start.minusDays(1).toEpochDay(),
+            ),
+        )
+
+        val report = InsightsEngine.report(
+            settings,
+            ZonedDateTime.of(start.plusDays(7), LocalTime.NOON, zone),
+            7,
+        )
+
+        assertEquals(2, report.morningAnchorNoteCount)
+        assertEquals(true, report.morningAnchorEnabled)
+    }
 }
