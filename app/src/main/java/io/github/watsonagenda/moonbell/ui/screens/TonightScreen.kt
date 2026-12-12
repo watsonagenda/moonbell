@@ -27,6 +27,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,10 +42,12 @@ import dev.chrisbanes.haze.HazeState
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.RitualStepKind
+import io.github.watsonagenda.moonbell.domain.UsageLedger
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.components.CrescentMoon
+import io.github.watsonagenda.moonbell.ui.components.DividerLine
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.components.GradientButton
 import io.github.watsonagenda.moonbell.ui.components.IconCircle
@@ -65,12 +70,22 @@ fun TonightScreen(
     onAck: () -> Unit,
     onOpenAmbient: () -> Unit,
     onOpenInsights: () -> Unit,
+    onOpenUsage: () -> Unit,
     audioPlaying: Boolean = false,
     onToggleAudio: () -> Unit = {},
     hazeState: HazeState? = null,
     heroHaze: Boolean = true,
 ) {
     val context = LocalContext.current
+    var toolsOpen by rememberSaveable { mutableStateOf(false) }
+    val weekStart = remember(ui.now) { UsageLedger.weekStart(ui.now.toLocalDate()) }
+    val remainingTonight = UsageLedger.remainingTonight(ui.settings, ui.nightOf)
+    val remainingWeek = UsageLedger.remainingThisWeek(ui.settings, weekStart)
+    val usedTonight = (ui.settings.nightlyBorrowMinutes - remainingTonight).coerceAtLeast(0)
+    val usedWeek = (ui.settings.weeklyBorrowMinutes - remainingWeek).coerceAtLeast(0)
+    val recap = remember(ui.settings.usageEvents, ui.now, weekStart) {
+        UsageLedger.recap(ui.settings.usageEvents, ui.now, weekStart)
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -87,7 +102,16 @@ fun TonightScreen(
         if (ui.settings.windDownAudioEnabled && !ui.acked) {
             RainCard(audioPlaying, onToggleAudio)
         }
-        AmbientCard(onOpenAmbient)
+        TonightToolsCard(
+            ui = ui,
+            recap = recap,
+            usedTonight = usedTonight,
+            usedWeek = usedWeek,
+            expanded = toolsOpen,
+            onToggleExpanded = { toolsOpen = !toolsOpen },
+            onOpenAmbient = onOpenAmbient,
+            onOpenUsage = onOpenUsage,
+        )
         Column(Modifier.padding(top = 8.dp, start = 4.dp)) {
             SectionLabel(text = stringResource(R.string.home_tonight_ritual))
             ui.plan.steps.firstOrNull { it.spec.key != "lights_out" }?.let { first ->
@@ -435,33 +459,89 @@ private fun RainCard(playing: Boolean, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun AmbientCard(onOpen: () -> Unit) {
+private fun TonightToolsCard(
+    ui: MainUiState,
+    recap: io.github.watsonagenda.moonbell.domain.UsageRecap,
+    usedTonight: Int,
+    usedWeek: Int,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
+    onOpenAmbient: () -> Unit,
+    onOpenUsage: () -> Unit,
+) {
     GlassPanel(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
     ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconCircle(icon = io.github.watsonagenda.moonbell.domain.StepIcon.MOON, size = 40.dp, tint = TextTertiary)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.ambient_card_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+        Column {
+            SettingRow(
+                title = stringResource(R.string.home_tools_title),
+                subtitle = stringResource(R.string.home_tools_summary, usedTonight),
+                valueText = stringResource(
+                    if (expanded) R.string.home_tools_hide else R.string.home_tools_show,
+                ),
+                onClick = onToggleExpanded,
+            )
+            if (expanded) {
+                DividerLine()
+                SettingRow(
+                    title = stringResource(R.string.ambient_card_title),
+                    subtitle = stringResource(R.string.ambient_card_desc),
+                    valueText = stringResource(R.string.ambient_enter),
+                    onClick = onOpenAmbient,
                 )
-                Text(
-                    text = stringResource(R.string.ambient_card_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextTertiary,
+                DividerLine()
+                SettingRow(
+                    title = stringResource(R.string.usage_budget_tonight),
+                    valueText = stringResource(R.string.usage_budget_remaining, usedTonight),
                 )
-            }
-            TextButton(onClick = onOpen) {
-                Text(text = stringResource(R.string.ambient_enter), color = MoonCream)
+                DividerLine()
+                SettingRow(
+                    title = stringResource(R.string.usage_budget_week),
+                    valueText = stringResource(R.string.usage_budget_remaining, usedWeek),
+                )
+                DividerLine()
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    Text(
+                        text = stringResource(
+                            if (recap.totalReplies == 0 && recap.pullBackCount == 0 && recap.keptCount == 0) {
+                                R.string.usage_recap_empty
+                            } else {
+                                R.string.usage_recap_summary,
+                                recap.totalReplies,
+                                recap.borrowedMinutes,
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextPrimary,
+                    )
+                    if (recap.pullBackCount > 0) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(
+                                R.string.usage_recap_pull_back,
+                                recap.pullBackCount,
+                                recap.keptCount,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary,
+                        )
+                    } else if (recap.keptCount > 0) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.usage_recap_kept, recap.keptCount),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary,
+                        )
+                    }
+                }
+                DividerLine()
+                SettingRow(
+                    title = stringResource(R.string.usage_recap_title),
+                    subtitle = stringResource(R.string.settings_usage_desc),
+                    valueText = stringResource(R.string.action_open),
+                    onClick = onOpenUsage,
+                )
             }
         }
     }
