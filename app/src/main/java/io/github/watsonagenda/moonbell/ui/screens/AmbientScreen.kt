@@ -208,10 +208,11 @@ fun AmbientScreen(
             when {
                 ui.acked -> {
                     Text(
-                        text = if (ui.settings.cumulativeNights > 0) {
-                            stringResource(R.string.ambient_goodnight, ui.settings.cumulativeNights)
-                        } else {
-                            stringResource(R.string.home_goodnight_title)
+                        text = when {
+                            ui.cleanTonight -> stringResource(R.string.ambient_goodnight_clean)
+                            ui.settings.cumulativeNights > 0 ->
+                                stringResource(R.string.ambient_goodnight, ui.settings.cumulativeNights)
+                            else -> stringResource(R.string.home_goodnight_title)
                         },
                         style = MaterialTheme.typography.titleMedium,
                         color = Success,
