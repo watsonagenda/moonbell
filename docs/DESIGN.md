@@ -18,8 +18,8 @@ breathing moon, and translucent glass that catches the light.
 | Moon cream | `#F7E8C2` | Time display, moon, key numerals |
 | Moon warm | `#E3C892` | Moon gradient end |
 | Text primary | `#F5F3FF` | Headlines and body |
-| Text secondary | `#A9A5CC` | Supporting copy |
-| Text tertiary | `#6E6A93` | Labels, metadata |
+| Text secondary | `#B7B3D8` | Supporting copy |
+| Text tertiary | `#A9A5CC` | Labels, metadata |
 | Success | `#69E6B1` | Confirmed bedtime, strong evidence |
 | Warning | `#FFC46B` | Weak evidence, pending permissions |
 | Danger | `#FF8095` | Past lights-out, escalation |

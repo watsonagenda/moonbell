@@ -19,8 +19,8 @@ val MoonWarm = Color(0xFFE3C892)
 
 // Text
 val TextPrimary = Color(0xFFF5F3FF)
-val TextSecondary = Color(0xFFA9A5CC)
-val TextTertiary = Color(0xFF6E6A93)
+val TextSecondary = Color(0xFFB7B3D8)
+val TextTertiary = Color(0xFFA9A5CC)
 val TextOnAccent = Color(0xFF0B0A18)
 
 // Glass
