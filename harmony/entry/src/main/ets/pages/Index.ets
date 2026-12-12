@@ -1180,6 +1180,7 @@ struct Index {
                 })
             }
           )
+          if (this.experimentChosenKey.length > 0) {
           Row({ space: 8 }) {
             Text(tr('方向', 'Direction')).fontSize(13).fontColor('#6E6A93')
             Blank()
@@ -1234,13 +1235,13 @@ struct Index {
               .height(38)
               .fontSize(13)
               .fontColor('#0B0E1E')
-              .backgroundColor(this.experimentChosenKey.length > 0 ? '#F7E8C2' : '#33FFFFFF')
-              .enabled(this.experimentChosenKey.length > 0)
+              .backgroundColor('#F7E8C2')
               .onClick((): void => {
                 this.startExperiment();
               })
           }
           .width('100%')
+          }
         }
         .width('100%')
         .padding(16)
