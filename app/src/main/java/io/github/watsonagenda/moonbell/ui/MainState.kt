@@ -43,10 +43,19 @@ data class MainUiState(
     val cleanTonight: Boolean
         get() = acked && borrowedTonight == 0 &&
             settings.usageSnoozeUntilEpochMs <= now.toInstant().toEpochMilli()
+    /** Whether Tonight has an experiment line, so the morning entry can avoid duplicating it. */
+    val experimentLineVisible: Boolean
+        get() {
+            val experiment = settings.experiment ?: return false
+            val spec = WindDownProtocol.steps.firstOrNull { it.key == experiment.stepKey }
+                ?: return false
+            val finished = nightOf.isAfter(experiment.end)
+            return finished || experiment.isActive(nightOf)
+        }
     /** A quiet morning-after path to insights; no numbers on the first screen. */
     val morningInsightsAvailable: Boolean
         get() = now.hour in 5..11 &&
-            settings.experiment == null &&
+            !experimentLineVisible &&
             settings.nightLog.any {
                 it.nightEpochDay == now.toLocalDate().minusDays(1).toEpochDay() &&
                     it.ackedAtEpochMs > 0
