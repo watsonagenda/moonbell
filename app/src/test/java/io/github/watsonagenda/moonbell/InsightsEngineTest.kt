@@ -260,7 +260,7 @@ class InsightsEngineTest {
 
         val report = InsightsEngine.report(
             settings,
-            ZonedDateTime.of(start.plusDays(7), LocalTime.NOON, zone),
+            ZonedDateTime.of(start.plusDays(6), LocalTime.NOON, zone),
             7,
         )
 
