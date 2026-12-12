@@ -186,6 +186,7 @@ fun MoonbellRoot(
                         scope.launch {
                             repo.setBedtime(bedtime)
                             repo.setWakeTime(wake)
+                            repo.setLiteProtocolDefaults()
                             repo.setOnboardingDone(true)
                         }
                         requestNotifications()
