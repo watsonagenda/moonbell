@@ -95,6 +95,7 @@
     <string name="onboarding_body_3">熄灯后，提醒会持续升级最多 45 分钟，直到你确认已经上床。没错，这就是重点。</string>
     <string name="onboarding_bedtime_label">希望几点入睡</string>
     <string name="onboarding_wake_label">几点起床</string>
+    <string name="onboarding_duration_hint">这样在床上是 %1$d 小时。大多数成年人实际需要 7–9 小时睡眠——要不要把窗口缩短一点？</string>
 
     <!-- Time picker -->
     <string name="picker_bedtime_title">就寝时间</string>
