@@ -598,6 +598,17 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    suspend fun backupPayload(exportedAtMs: Long, appVersion: String): String {
+        return BackupCodec.encode(settingsSnapshot(), exportedAtMs, appVersion)
+    }
+
+    suspend fun restore(snapshot: BackupSnapshot) {
+        context.moonbellDataStore.edit { prefs ->
+            prefs.clear()
+            writeBackup(prefs, snapshot.settings)
+        }
+    }
+
     /**
      * Debug-only fixture for the emulator screenshot job. Release builds never
      * call this; it writes realistic local records so the chart and experiment
@@ -875,6 +886,60 @@ class SettingsRepository(private val context: Context) {
 
     private fun optNullableDouble(obj: JSONObject, key: String): Double? =
         if (obj.isNull(key)) null else obj.optDouble(key).takeIf { !it.isNaN() }
+
+    private fun writeBackup(prefs: MutablePreferences, settings: MoonbellSettings) {
+        prefs[KEY_BEDTIME_MINUTES] = settings.bedtime.toSecondOfDay() / 60
+        prefs[KEY_WAKE_MINUTES] = settings.wakeTime.toSecondOfDay() / 60
+        prefs[KEY_MORNING_ANCHOR] = settings.morningAnchorEnabled
+        prefs[KEY_WIND_DOWN_AUDIO] = settings.windDownAudioEnabled
+        prefs[KEY_DISABLED_STEPS] = settings.disabledStepKeys
+        prefs[KEY_STEP_OFFSETS] = settings.stepOffsets.map { (key, value) -> "$key=$value" }.toSet()
+        prefs[KEY_STRICT_MODE] = settings.strictMode
+        prefs[KEY_THEME] = if (settings.theme == ThemeChoice.DAWN) "dawn" else "night"
+        prefs[KEY_ONBOARDING_DONE] = settings.onboardingDone
+        if (settings.ackedNightEpochDay != null) prefs[KEY_ACKED_NIGHT] = settings.ackedNightEpochDay
+        else prefs.remove(KEY_ACKED_NIGHT)
+        if (settings.lastAckNightEpochDay != null) prefs[KEY_LAST_ACK_NIGHT] = settings.lastAckNightEpochDay
+        else prefs.remove(KEY_LAST_ACK_NIGHT)
+        prefs[KEY_STREAK] = settings.streak
+        prefs[KEY_CUMULATIVE_NIGHTS] = settings.cumulativeNights
+        prefs[KEY_USAGE_ENABLED] = settings.usageNudgesEnabled
+        prefs[KEY_USAGE_START_MINUTES] = settings.usageStart.toSecondOfDay() / 60
+        prefs[KEY_USAGE_INTERVAL] = settings.usageIntervalMinutes
+        prefs[KEY_WATCHED_PACKAGES] = settings.watchedPackages
+        prefs[KEY_USAGE_SNOOZE_UNTIL] = settings.usageSnoozeUntilEpochMs
+        prefs[KEY_USAGE_PULL_BACK] = settings.usagePullBackEnabled
+        prefs[KEY_PULL_BACK_NIGHT] = settings.pullBackShownNightEpochDay
+        prefs[KEY_PULL_BACK_SNOOZE_PKG] = settings.pullBackSnoozePackage
+        prefs[KEY_LATE_NIGHT_ENABLED] = settings.lateNightPullBackEnabled
+        prefs[KEY_LATE_NIGHT_90_DONE] = settings.lateNight90DoneNight
+        prefs[KEY_LATE_NIGHT_180_DONE] = settings.lateNight180DoneNight
+        prefs[KEY_WARM_SCREEN] = settings.warmScreenReminderEnabled
+        prefs[KEY_WARM_SCREEN_NIGHT] = settings.warmScreenShownNightEpochDay
+        if (settings.lastUsageReply != null) prefs[KEY_LAST_USAGE_REPLY] = settings.lastUsageReply
+        else prefs.remove(KEY_LAST_USAGE_REPLY)
+        prefs[KEY_LAST_USAGE_REPLY_AT] = settings.lastUsageReplyAtEpochMs
+        prefs[KEY_NIGHTLY_BORROW] = settings.nightlyBorrowMinutes
+        prefs[KEY_WEEKLY_BORROW] = settings.weeklyBorrowMinutes
+        prefs[KEY_LEDGER_NIGHT] = settings.ledgerNightEpochDay
+        prefs[KEY_BORROWED_TONIGHT] = settings.borrowedTonightMinutes
+        prefs[KEY_LEDGER_WEEK] = settings.ledgerWeekStartEpochDay
+        prefs[KEY_BORROWED_WEEK] = settings.borrowedThisWeekMinutes
+        prefs[KEY_HARD_FRICTION] = settings.hardFrictionEnabled
+        prefs[KEY_USAGE_EVENTS] = encodeEvents(settings.usageEvents)
+        prefs[KEY_NIGHT_LOG] = encodeNightLog(settings.nightLog)
+        if (settings.experiment != null) prefs[KEY_EXPERIMENT] = encodeExperiment(settings.experiment)
+        else prefs.remove(KEY_EXPERIMENT)
+        prefs[KEY_EXPERIMENT_HISTORY] = encodeExperimentHistory(settings.experimentHistory)
+        prefs[KEY_DAY_EYE_CARE] = settings.dayEyeCareEnabled
+        prefs[KEY_DAY_EYE_CARE_SESSION] = settings.dayEyeCareSessionStartEpochMs
+        prefs[KEY_DAY_EYE_CARE_LAST_CHECK] = settings.dayEyeCareLastCheckEpochMs
+        prefs[KEY_DAY_EYE_CARE_LAST_REMINDER] = settings.dayEyeCareLastReminderEpochMs
+        prefs[KEY_DAY_EYE_CARE_REMINDER_DAY] = settings.dayEyeCareReminderDayEpochDay
+        prefs[KEY_DAY_EYE_CARE_REMINDERS_TODAY] = settings.dayEyeCareRemindersToday
+        prefs[KEY_WHITE_SPACE] = settings.whiteSpaceEnabled
+        prefs[KEY_WHITE_SPACE_MINUTES] = settings.whiteSpaceTime.toSecondOfDay() / 60
+    }
 
     private fun encodeExperimentHistory(history: List<ExperimentArchive>): String {
         val array = JSONArray()
