@@ -28,18 +28,18 @@
     <string name="home_streak_none">从今晚开始</string>
     <string name="home_experiment_running">实验中 · %1$s %2$s · 第 %3$d/7 晚</string>
     <string name="home_experiment_done">7 天实验已结束 · 查看结果</string>
-    <string name="home_im_in_bed">我上床了</string>
-    <string name="home_past_lights_out">已过熄灯时间 — 上床了吗？</string>
+    <string name="home_im_in_bed">确认就寝</string>
+    <string name="home_past_lights_out">已过熄灯时间 — 确认就寝？</string>
     <string name="home_sleep_window">睡眠窗口 %1$s</string>
     <string name="home_ritual_progress">仪式进度</string>
     <string name="home_ritual_progress_count">%1$d/%2$d</string>
     <string name="home_goodnight_title">晚安 🌙</string>
     <string name="home_goodnight_clean_title">自己走到的 🌙</string>
-    <string name="home_goodnight_body">已确认上床。明早 %1$s 见。</string>
+    <string name="home_goodnight_body">已确认就寝。明早 %1$s 见。</string>
     <string name="home_goodnight_clean_body">今晚没借时。明早 %1$s 见。</string>
     <string name="ambient_goodnight_clean">晚安 · 自己走到的</string>
     <string name="home_lights_out_passed">已过熄灯时间</string>
-    <string name="home_ack_prompt">就寝时间快到了 — 准备上床了吗？</string>
+    <string name="home_ack_prompt">就寝时间快到了 — 确认就寝？</string>
     <string name="home_bedtime">就寝</string>
     <string name="home_wake">起床</string>
     <string name="home_duration_hm">%1$d 小时 %2$d 分</string>
@@ -63,7 +63,7 @@
     <string name="settings_bedtime">就寝时间</string>
     <string name="settings_wake_time">起床时间</string>
     <string name="settings_strict">严格模式</string>
-    <string name="settings_strict_desc">到点弹出全屏闹钟；不能稍后提醒，只有“我上床了”能让它停下。</string>
+    <string name="settings_strict_desc">到点弹出全屏闹钟；不能稍后提醒，只有“确认就寝”能让它停下。</string>
     <string name="settings_permissions">权限</string>
     <string name="settings_notifications">通知</string>
     <string name="settings_notifications_desc">所有提醒的基础</string>
@@ -92,7 +92,7 @@
     <string name="onboarding_title_2">选好就寝时间</string>
     <string name="onboarding_body_2">告诉我你希望在几点入睡，整个夜晚会从这里倒推出来。</string>
     <string name="onboarding_title_3">让它倔一点</string>
-    <string name="onboarding_body_3">熄灯后，提醒会持续升级最多 45 分钟，直到你确认已经上床。没错，这就是重点。</string>
+    <string name="onboarding_body_3">熄灯后，提醒会持续升级最多 45 分钟，直到你确认就寝。没错，这就是重点。</string>
     <string name="onboarding_bedtime_label">希望几点入睡</string>
     <string name="onboarding_wake_label">几点起床</string>
     <string name="onboarding_duration_hint">这样在床上是 %1$d 小时。大多数成年人实际需要 7–9 小时睡眠——要不要把窗口缩短一点？</string>
@@ -119,7 +119,7 @@
     <string name="notif_escalation_2_text">你还没睡。手机放下，闭上眼睛。</string>
     <string name="notif_escalation_3_title">最后一次</string>
     <string name="notif_escalation_3_text">现在，去睡。晚安。</string>
-    <string name="notif_action_im_in_bed">我上床了</string>
+    <string name="notif_action_im_in_bed">确认就寝</string>
     <string name="notif_action_open">打开</string>
 
     <!-- Protocol steps -->
@@ -148,13 +148,13 @@
     <string name="step_paper_book_title">上床读纸质书</string>
     <string name="step_paper_book_body">只在困了的时候上床：昏暗台灯下的纸质书，或缓慢呼吸。不刷信息流，不看短视频。</string>
     <string name="step_lights_out_title">熄灯</string>
-    <string name="step_lights_out_body">熄灯。提醒最多升级 45 分钟——你确认上床的那一刻，一切立刻停止。</string>
+    <string name="step_lights_out_body">熄灯。提醒最多升级 45 分钟——你确认就寝的那一刻，一切立刻停止。</string>
 
     <!-- Full-screen bedtime screen -->
     <string name="bedtime_screen_title">睡觉时间到</string>
     <string name="bedtime_screen_subtitle">熄灯时间设定为 %1$s。</string>
-    <string name="bedtime_screen_hold">按住，说晚安</string>
-    <string name="bedtime_screen_hold_hint">长按月亮，确认你已上床</string>
+    <string name="bedtime_screen_hold">按住，确认就寝</string>
+    <string name="bedtime_screen_hold_hint">长按月亮，确认就寝</string>
     <string name="bedtime_screen_done">晚安</string>
 
     <!-- v0.2: 使用感知 -->
@@ -358,8 +358,8 @@
     <string name="tile_acked">今晚已确认 · 晚安</string>
     <string name="tile_rain_start">播放睡前雨声</string>
     <string name="tile_rain_playing">雨声播放中 · 点击停止</string>
-    <string name="shortcut_ack_short">我上床了</string>
-    <string name="shortcut_ack_long">确认今晚已上床，停止提醒</string>
+    <string name="shortcut_ack_short">确认就寝</string>
+    <string name="shortcut_ack_long">确认就寝，停止今晚提醒</string>
     <string name="shortcut_ack_disabled">快捷方式不可用</string>
     <string name="shortcut_ack_done">晚安，已记录</string>
     <string name="shortcut_ack_too_early">还没到睡前窗口，晚上再来确认</string>
@@ -458,7 +458,8 @@
     <string name="insights_export_done">CSV 已保存</string>
     <string name="insights_export_failed">无法保存 CSV</string>
     <string name="insights_privacy">CSV 只包含本机的夜晚与计数，不会上传；App 也没有网络权限。</string>
-    <string name="insights_no_data">还没有确认记录。今晚点“我上床了”，明天再来看。</string>
+    <string name="insights_no_data">还没有确认记录。今晚点“确认就寝”，明天再来看。</string>
+    <string name="insights_semantics_note">这张图显示的是确认就寝的时间，不是入睡判定。</string>
     <string name="ritual_experiment_lock">实验进行中：“%1$s”的这 7 晚由实验管理。</string>
     <string name="ritual_experiment_finished_lock">实验已结束：“%1$s”仍由实验管理，去本地洞察结束实验即可恢复原时间。</string>
     <string name="ritual_experiment_badge">实验中</string>
