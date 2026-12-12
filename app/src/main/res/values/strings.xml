@@ -404,6 +404,9 @@
     <string name="insights_regularity_wobbly">Some night-to-night drift</string>
     <string name="insights_regularity_irregular">Large swings</string>
     <string name="insights_regularity_note">A steadier sleep window supports steadier days; small samples show trends only.</string>
+    <string name="insights_try_one_thing">Try one thing</string>
+    <string name="insights_try_phone_away">Move the phone away 30 min earlier for 7 nights</string>
+    <string name="insights_try_fixed_wake">A fixed wake time is the biggest lever — the morning anchor in Settings helps.</string>
     <string name="insights_regularity_empty">Two consecutive confirmed nights reveal your bedtime consistency.</string>
     <string name="insights_correlation_note">Small samples show patterns, not causes.</string>
     <string name="insights_experiment_title">7-day experiment</string>

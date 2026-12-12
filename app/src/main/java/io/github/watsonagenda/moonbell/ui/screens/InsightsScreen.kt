@@ -157,7 +157,7 @@ fun InsightsScreen(
             )
         }
         item {
-            SummaryCard(report)
+            SummaryCard(report, onStartExperiment)
         }
         item {
             SectionLabel(stringResource(R.string.insights_chart_title), Modifier.padding(start = 4.dp))
@@ -373,7 +373,7 @@ private fun PeriodSelector(periodDays: Int, onSelect: (Int) -> Unit) {
 }
 
 @Composable
-private fun SummaryCard(report: InsightsReport) {
+private fun SummaryCard(report: InsightsReport, onTryExperiment: (String, Int) -> Unit) {
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -460,8 +460,31 @@ private fun SummaryCard(report: InsightsReport) {
                     style = MaterialTheme.typography.bodySmall,
                     color = TextTertiary,
                 )
+            } else if ((report.averageDelayMinutes ?: 0.0) > 5.0) {
+                Spacer(Modifier.height(8.dp))
+                TryOneThingButton(
+                    suggestion = stringResource(R.string.insights_try_phone_away),
+                    onClick = { onTryExperiment("phone_away", 30) },
+                )
             }
         }
+    }
+}
+
+/** A one-tap suggestion: try a specific experiment to improve this metric. */
+@Composable
+private fun TryOneThingButton(suggestion: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Text(
+            text = stringResource(R.string.insights_try_one_thing),
+            style = MaterialTheme.typography.labelMedium,
+            color = AuroraTeal,
+        )
+        Text(
+            text = " · $suggestion",
+            style = MaterialTheme.typography.labelMedium,
+            color = TextTertiary,
+        )
     }
 }
 
@@ -722,6 +745,14 @@ private fun RegularityCard(report: InsightsReport) {
                     style = MaterialTheme.typography.labelSmall,
                     color = TextTertiary,
                 )
+                if (average > 45.0) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.insights_try_fixed_wake),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = AuroraTeal,
+                    )
+                }
             }
         }
     }
