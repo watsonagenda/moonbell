@@ -184,7 +184,7 @@ class ReminderReceiver : BroadcastReceiver() {
         Diagnostics.log(context, "Reminder", "capsule start night=$nightOf minutes=$minutes")
     }
 
-    private fun handleMorning(
+    private suspend fun handleMorning(
         context: Context,
         app: MoonbellApp,
         settings: MoonbellSettings,
