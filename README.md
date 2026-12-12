@@ -18,7 +18,7 @@ Scrolling past bedtime is a self-regulation failure, not an information gap — 
 
 The research points the same way:
 
-- Caffeine **6 hours** before bed still costs about an hour of sleep ([Drake et al., 2013](https://doi.org/10.5664/jcsm.3170)).
+- Caffeine **6 hours** before bed still costs about 40 minutes of sleep ([Drake et al., 2013](https://doi.org/10.5664/jcsm.3170)).
 - Evening light suppresses melatonin and delays the circadian clock ([Chang et al., 2015](https://doi.org/10.1073/pnas.1418490112)).
 - A 5-minute **to-do list dump** before bed helps you fall asleep faster ([Scullin et al., 2018](https://doi.org/10.1037/xge0000374)).
 - A warm shower **1–2 hours** before bed shortens sleep onset ([Haghayegh et al., 2019](https://doi.org/10.1016/j.smrv.2019.04.008)).
