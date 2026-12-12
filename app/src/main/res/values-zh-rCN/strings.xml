@@ -288,6 +288,14 @@
     <string name="morning_anchor_text">起床时间到。拉开窗帘，让晨光进来——这是校准生物钟最有效的一步。</string>
     <string name="settings_morning_anchor">晨间光照锚点</string>
     <string name="settings_morning_anchor_desc">在起床时间提醒你接触晨光</string>
+    <!-- Daytime white space: one quiet daily nudge that uncommitted time exists -->
+    <string name="notification_channel_white_space">白天白空间</string>
+    <string name="notification_channel_white_space_desc">每天一条安静的提醒：有一段真正属于你的时间</string>
+    <string name="white_space_title">这 20 分钟是你的</string>
+    <string name="white_space_text">不是生产时间，也不是从什么事里休息。就是属于你的时间。</string>
+    <string name="settings_white_space">白天白空间</string>
+    <string name="settings_white_space_desc">每天一条安静的提醒：拿回真正属于你的 20 分钟</string>
+    <string name="settings_white_space_time">提醒时间</string>
 
     <!-- v0.4：常驻睡前仪式胶囊 -->
     <string name="capsule_title">睡前仪式进行中</string>

@@ -288,6 +288,14 @@
     <string name="morning_anchor_text">Time to get up. Open the curtains — morning light is the strongest anchor for your body clock.</string>
     <string name="settings_morning_anchor">Morning light anchor</string>
     <string name="settings_morning_anchor_desc">Remind me at wake time to catch morning light</string>
+    <!-- Daytime white space: one quiet daily nudge that uncommitted time exists -->
+    <string name="notification_channel_white_space">Daytime white space</string>
+    <string name="notification_channel_white_space_desc">One quiet daily nudge that a pocket of genuinely uncommitted time exists</string>
+    <string name="white_space_title">These 20 minutes are yours</string>
+    <string name="white_space_text">Not productive time. Not a break from something. Just time that belongs to you.</string>
+    <string name="settings_white_space">Daytime white space</string>
+    <string name="settings_white_space_desc">One quiet daily nudge: take 20 minutes that are genuinely yours</string>
+    <string name="settings_white_space_time">Nudge time</string>
 
     <!-- v0.4: ongoing wind-down capsule -->
     <string name="capsule_title">Wind-down in progress</string>
