@@ -265,6 +265,9 @@
     <string name="ritual_reset_default">Reset to default</string>
     <string name="ritual_current_offset">Now: %1$s before lights-out</string>
     <string name="action_done">Done</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_advanced_show">Show</string>
+    <string name="settings_advanced_hide">Hide</string>
 
     <!-- Diagnostics: local-only, opt-in, user-shared -->
     <string name="settings_diagnostics">Diagnostics</string>
