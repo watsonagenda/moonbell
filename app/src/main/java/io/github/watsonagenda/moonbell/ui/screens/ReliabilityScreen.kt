@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -42,11 +43,16 @@ import io.github.watsonagenda.moonbell.ui.components.DividerLine
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.components.GradientButton
 import io.github.watsonagenda.moonbell.ui.components.SectionLabel
+import io.github.watsonagenda.moonbell.data.AuditLog
+import io.github.watsonagenda.moonbell.data.Diagnostics
+import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.components.SettingRow
 import io.github.watsonagenda.moonbell.ui.components.StatusDot
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
+import io.github.watsonagenda.moonbell.ui.theme.Success
+import io.github.watsonagenda.moonbell.ui.theme.Warning
 
 @Composable
 fun ReliabilityScreen(onBack: () -> Unit) {
@@ -107,6 +113,7 @@ fun ReliabilityScreen(onBack: () -> Unit) {
         }
 
         item { SectionLabel(stringResource(R.string.reliability_health), Modifier.padding(start = 4.dp, top = 4.dp)) }
+        item { AuditSection() }
         item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column {
@@ -289,4 +296,65 @@ private fun HealthRow(
             }
         },
     )
+}
+
+@Composable
+private fun AuditSection() {
+    val context = LocalContext.current
+    var refresh by remember { mutableIntStateOf(0) }
+    val lastLightsOut = remember(refresh) {
+        AuditLog.events(context).firstOrNull {
+            it.event == AuditLog.EVENT_STEP_FIRED && it.detail == "lights_out"
+        }
+    }
+    val hoursAgo = lastLightsOut?.let {
+        java.time.Duration.between(it.at(), java.time.ZonedDateTime.now()).toHours()
+    }
+    GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.audit_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+            )
+            Spacer(Modifier.height(8.dp))
+            when {
+                lastLightsOut == null -> Text(
+                    text = stringResource(R.string.audit_no_data),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextTertiary,
+                )
+                hoursAgo != null && hoursAgo <= 24 -> Text(
+                    text = stringResource(
+                        R.string.audit_ok,
+                        MoonbellFormat.minutesText(context, hoursAgo * 60),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Success,
+                )
+                else -> Text(
+                    text = stringResource(
+                        R.string.audit_stale,
+                        MoonbellFormat.minutesText(context, (hoursAgo ?: 0) * 60),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Warning,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            GradientButton(
+                text = stringResource(R.string.audit_export),
+                onClick = {
+                    Diagnostics.setEnabled(context, true)
+                    Diagnostics.log(context, "Audit", "bundle requested from reliability screen")
+                    AuditLog.bundleText(context).lineSequence().forEach { line ->
+                        Diagnostics.log(context, "Audit", line)
+                    }
+                    Diagnostics.share(context)
+                    refresh++
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
 }

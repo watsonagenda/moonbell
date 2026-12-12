@@ -323,6 +323,11 @@
     <string name="reliability_open_power">打开电池 / 后台设置</string>
     <string name="reliability_open_app_info">打开应用信息（兜底）</string>
     <string name="reliability_open_battery_optimization">申请电池优化豁免</string>
+    <string name="audit_title">昨晚审计</string>
+    <string name="audit_no_data">尚无熄灯闹钟记录——过了第一个就寝时间后，这里会开始显示。</string>
+    <string name="audit_ok">熄灯闹钟 %1$s 前按时响过。链路在跑。</string>
+    <string name="audit_stale">熄灯闹钟 %1$s 前才响——昨晚可能没响。发一条测试闹钟确认。</string>
+    <string name="audit_export">导出诊断包（分享给我）</string>
     <string name="test_notification_title">测试提醒</string>
     <string name="test_notification_text">看到这条说明通知正常。这是一次 10 秒测试闹钟。</string>
     <string name="tile_countdown">距熄灯 %1$s</string>
