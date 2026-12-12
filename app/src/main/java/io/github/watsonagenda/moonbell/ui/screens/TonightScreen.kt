@@ -511,12 +511,14 @@ private fun TonightToolsCard(
                         recap.keptCount == 0
                     ) {
                         stringResource(R.string.usage_recap_empty)
-                    } else {
+                    } else if (recap.totalReplies > 0) {
                         stringResource(
                             R.string.usage_recap_summary,
                             recap.totalReplies,
                             recap.borrowedMinutes,
                         )
+                    } else {
+                        stringResource(R.string.usage_recap_title)
                     }
                     Text(
                         text = recapText,
