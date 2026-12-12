@@ -459,6 +459,13 @@ object MoonbellNotifications {
         builder.addAction(
             NotificationCompat.Action(
                 0,
+                strings.getString(R.string.usage_action_reading),
+                usageReplyIntent(context, "reading", 5, appLabel),
+            ),
+        )
+        builder.addAction(
+            NotificationCompat.Action(
+                0,
                 strings.getString(R.string.usage_action_stop),
                 usageReplyIntent(context, "stop", 4, appLabel),
             ),

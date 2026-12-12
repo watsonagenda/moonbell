@@ -210,6 +210,7 @@
     <string name="usage_action_video">看视频</string>
     <string name="usage_action_chat">在聊天</string>
     <string name="usage_action_work">在工作</string>
+    <string name="usage_action_reading">看小说</string>
     <string name="usage_action_stop">马上放下</string>
     <string name="notif_app_suffix">（仍在用 %1$s）</string>
 

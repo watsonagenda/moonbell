@@ -210,6 +210,7 @@
     <string name="usage_action_video">Watching video</string>
     <string name="usage_action_chat">Chatting</string>
     <string name="usage_action_work">Working</string>
+    <string name="usage_action_reading">Reading</string>
     <string name="usage_action_stop">Putting it down</string>
     <string name="notif_app_suffix"> (still on %1$s)</string>
 
