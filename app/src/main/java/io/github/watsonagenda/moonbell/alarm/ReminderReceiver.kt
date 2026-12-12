@@ -201,7 +201,9 @@ class ReminderReceiver : BroadcastReceiver() {
         }
         Diagnostics.log(context, "Reminder", "morning anchor night=$nightOf stale=$stale")
         if (stale) return
-        MoonbellNotifications.showMorningAnchor(context)
+        if (MoonbellNotifications.showMorningAnchor(context)) {
+            app.container.settingsRepository.recordMorningAnchorNote(nightOf)
+        }
     }
 
     /**
