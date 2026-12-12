@@ -85,10 +85,16 @@ class MoonbellWidget : GlanceAppWidget() {
         val next = plan.nextStep(now)
         val acked = settings.isAckedFor(night)
         val minutes = Duration.between(now, plan.bedtime).toMinutes()
+        // Same clean-night rule as the Tonight screen: confirmed, and no
+        // minutes borrowed for this night.
+        val cleanTonight = acked &&
+            settings.ledgerNightEpochDay == night.toEpochDay() &&
+            settings.borrowedTonightMinutes == 0
         // The button shares the repository's ack window; outside it a tap would
         // be rejected, so don't offer one that cannot do anything.
         val canAck = !acked && minutes <= ACK_EARLY_WINDOW_MINUTES
         val countdown = when {
+            acked && cleanTonight -> strings.getString(R.string.home_goodnight_clean_title)
             acked -> strings.getString(R.string.home_goodnight_title)
             minutes >= 0 -> strings.getString(
                 R.string.home_in,
