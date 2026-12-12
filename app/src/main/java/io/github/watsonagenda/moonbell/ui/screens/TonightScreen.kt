@@ -87,7 +87,9 @@ fun TonightScreen(
         if (ui.morningInsightsAvailable) {
             MorningInsightsLine(onOpenInsights)
         }
-        ExperimentLine(ui, onOpenInsights)
+        if (ui.experimentLineVisible) {
+            ExperimentLine(ui, onOpenInsights)
+        }
         if (ui.settings.windDownAudioEnabled && !ui.acked) {
             RainCard(audioPlaying, onToggleAudio)
         }
