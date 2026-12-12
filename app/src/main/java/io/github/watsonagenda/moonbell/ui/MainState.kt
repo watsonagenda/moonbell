@@ -43,6 +43,14 @@ data class MainUiState(
     val cleanTonight: Boolean
         get() = acked && borrowedTonight == 0 &&
             settings.usageSnoozeUntilEpochMs <= now.toInstant().toEpochMilli()
+    /** A quiet morning-after path to insights; no numbers on the first screen. */
+    val morningInsightsAvailable: Boolean
+        get() = now.hour in 5..11 &&
+            settings.experiment == null &&
+            settings.nightLog.any {
+                it.nightEpochDay == now.toLocalDate().minusDays(1).toEpochDay() &&
+                    it.ackedAtEpochMs > 0
+            }
 }
 
 fun buildMainUiState(settings: MoonbellSettings, now: ZonedDateTime): MainUiState {

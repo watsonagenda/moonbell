@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material3.Icon
@@ -83,6 +84,9 @@ fun TonightScreen(
         HeaderRow(ui)
         ui.nextStep?.let { NextUpCard(ui, it) }
         HeroCard(ui, if (heroHaze) hazeState else null)
+        if (ui.morningInsightsAvailable) {
+            MorningInsightsLine(onOpenInsights)
+        }
         ExperimentLine(ui, onOpenInsights)
         if (ui.settings.windDownAudioEnabled && !ui.acked) {
             RainCard(audioPlaying, onToggleAudio)
@@ -168,6 +172,39 @@ private fun HeaderRow(ui: MainUiState) {
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MorningInsightsLine(onOpenInsights: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = 0.05f))
+            .clickable(onClick = onOpenInsights)
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            Icons.Outlined.BarChart,
+            contentDescription = null,
+            tint = AuroraTeal,
+            modifier = Modifier.size(15.dp),
+        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.insights_morning_title),
+                style = MaterialTheme.typography.labelMedium,
+                color = AuroraTeal,
+            )
+            Text(
+                text = stringResource(R.string.insights_morning_desc),
+                style = MaterialTheme.typography.labelSmall,
+                color = TextTertiary,
+            )
         }
     }
 }

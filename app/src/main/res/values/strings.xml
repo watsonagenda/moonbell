@@ -369,6 +369,8 @@
     <string name="settings_insights_desc">Weekly and monthly patterns, computed on this phone</string>
     <string name="insights_title">Local insights</string>
     <string name="insights_intro">Your own nights, not a score. Everything is computed on this phone and stays here.</string>
+    <string name="insights_morning_title">Morning check-in</string>
+    <string name="insights_morning_desc">See how last night landed.</string>
     <string name="insights_period_week">7 nights</string>
     <string name="insights_period_month">30 nights</string>
     <string name="insights_confirmed">%1$d of %2$d nights confirmed</string>
