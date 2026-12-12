@@ -466,12 +466,46 @@ still running.
 
 ## v2.x — Next
 
-More local experiments and ambient refinements. Still no cloud.
+The product turns a corner: celebrate independence, not compliance. The
+[product principles](PRINCIPLES.md) now say it explicitly.
 
 - Background power trim (unreleased): a process woken just to run one receiver no
   longer re-arms the seven-night window, pings the watch and redraws the widget
   when nothing changed; the daytime eye-care chain skips its usage scan while the
   screen is off and stops waking after the daily cap. No user-facing change.
+- **Clean night** (in review): when bed is confirmed with zero borrowed minutes,
+  the good-night line becomes a quiet "you got here on your own" on both
+  platforms. Same calm weight as the text it replaces; no animation.
+- **Daytime white space** (in review): one opt-in daily nudge at a chosen time —
+  "these 20 minutes are yours" — on both platforms. Silent, off by default; the
+  strongest evidence-backed intervention for bedtime procrastination acts at
+  14:00, not 23:00.
+- **HarmonyOS interaction pass** (in review): the experiment picker becomes a
+  two-step flow (pick a step, then direction and amount), and the ritual page
+  folds its editing controls behind a tap. Same path the Android IA issue maps.
+- **Tile wind-down toggle** (in review, replaces the stale #4): the Quick
+  Settings tile starts and stops the wind-down rain; feature only, no
+  release bookkeeping.
+- **Honesty and backup** (in review): three README claims corrected (45-minute
+  escalation cap, self-regulation failure, backup exception); `allowBackup=false`
+  keeps the 400-night log out of the system Auto Backup cloud; stale v0.4
+  screenshots removed; the caffeine number unified to ~41 minutes.
+- **Cumulative nights** (in review): "已连续 N 晚" becomes "已确认累计 N 晚"
+  across all platforms (Android, Wear, HarmonyOS) — a counter that only grows,
+  never resets; the borrow card says "已用" instead of "剩余".
+- **Late-night quiet pull-back** (in review): at lights-out +90 and +180
+  minutes, one silent check when a watched app is still in front — the
+  confirmation becomes a checkpoint, not the end of the night.
+- **Local audit trail** (in review): the reliability screen shows whether last
+  night's alarm chain actually ran (green/amber), instead of failing silently.
+- **Insight cards get a lever** (in review): each judgment card offers a
+  one-tap "试一件事" that starts the matching 7-day experiment.
+- **Usage screen folds** (in review): sub-settings collapse behind a fold when
+  the master switch is off.
+- **Reply options** (in review): a fifth check-in reply — "看小说 / Reading" —
+  for the most common late-night behavior the old four could not name.
+- **Onboarding duration check** (in review): a gentle suggestion when the
+  bedtime-to-wake window exceeds 10 hours.
 
 ---
 
