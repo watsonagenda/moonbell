@@ -181,7 +181,19 @@ fun MoonbellRoot(
                         Permissions.notificationsGranted(context)
                     },
                     exactAlarmsOk = remember(resumeTick) { Permissions.canScheduleExactAlarms(context) },
+                    batteryOk = remember(resumeTick) { Permissions.batteryOptimizationIgnored(context) },
+                    fullScreenOk = remember(resumeTick) { Permissions.canUseFullScreenIntent(context) },
+                    usageOk = remember(resumeTick) { Permissions.usageAccessGranted(context) },
                     onRequestNotifications = requestNotifications,
+                    onRequestBatteryExemption = {
+                        Permissions.requestIgnoreBatteryOptimizations(context)
+                    },
+                    onOpenFullScreenSettings = {
+                        Permissions.openFullScreenIntentSettings(context)
+                    },
+                    onOpenUsageSettings = {
+                        Permissions.openUsageAccessSettings(context)
+                    },
                     onDone = { bedtime, wake ->
                         scope.launch {
                             repo.setBedtime(bedtime)
@@ -189,6 +201,15 @@ fun MoonbellRoot(
                             repo.setOnboardingDone(true)
                         }
                         requestNotifications()
+                    },
+                    onOpenReliability = { bedtime, wake ->
+                        scope.launch {
+                            repo.setBedtime(bedtime)
+                            repo.setWakeTime(wake)
+                            repo.setOnboardingDone(true)
+                        }
+                        requestNotifications()
+                        showReliability = true
                     },
                 )
             }
