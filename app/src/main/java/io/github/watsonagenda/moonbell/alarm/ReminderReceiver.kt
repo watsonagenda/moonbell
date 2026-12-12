@@ -76,6 +76,7 @@ class ReminderReceiver : BroadcastReceiver() {
         if (spec.key == "lights_out") {
             MoonbellNotifications.cancelWindDownStatus(context)
             MoonbellNotifications.showBedtime(context, settings, nightOf)
+            AuditLog.record(context, AuditLog.EVENT_STEP_FIRED, spec.key)
             val firstEscalation = now.plusMinutes(Escalation.offsetsMinutes.first().toLong())
             app.container.reminderScheduler.scheduleEscalation(
                 nightOf,

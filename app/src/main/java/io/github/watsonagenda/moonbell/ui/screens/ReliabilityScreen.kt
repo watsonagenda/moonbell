@@ -44,6 +44,7 @@ import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.components.GradientButton
 import io.github.watsonagenda.moonbell.ui.components.SectionLabel
 import io.github.watsonagenda.moonbell.data.AuditLog
+import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.components.SettingRow
 import io.github.watsonagenda.moonbell.ui.components.StatusDot
@@ -300,8 +301,13 @@ private fun HealthRow(
 @Composable
 private fun AuditSection() {
     val context = LocalContext.current
-    val lastFire = remember { AuditLog.lastStepFired(context) }
-    val hoursAgo = lastFire?.let {
+    var refresh by remember { mutableIntStateOf(0) }
+    val lastLightsOut = remember(refresh) {
+        AuditLog.events(context).firstOrNull {
+            it.event == AuditLog.EVENT_STEP_FIRED && it.detail == "lights_out"
+        }
+    }
+    val hoursAgo = lastLightsOut?.let {
         java.time.Duration.between(it.at(), java.time.ZonedDateTime.now()).toHours()
     }
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
@@ -313,7 +319,7 @@ private fun AuditSection() {
             )
             Spacer(Modifier.height(8.dp))
             when {
-                lastFire == null -> Text(
+                lastLightsOut == null -> Text(
                     text = stringResource(R.string.audit_no_data),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextTertiary,
@@ -335,6 +341,20 @@ private fun AuditSection() {
                     color = Warning,
                 )
             }
+            Spacer(Modifier.height(10.dp))
+            GradientButton(
+                text = stringResource(R.string.audit_export),
+                onClick = {
+                    Diagnostics.setEnabled(context, true)
+                    Diagnostics.log(context, "Audit", "bundle requested from reliability screen")
+                    AuditLog.bundleText(context).lineSequence().forEach { line ->
+                        Diagnostics.log(context, "Audit", line)
+                    }
+                    Diagnostics.share(context)
+                    refresh++
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

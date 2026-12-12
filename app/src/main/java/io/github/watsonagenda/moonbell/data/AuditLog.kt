@@ -20,7 +20,6 @@ object AuditLog {
 
     const val EVENT_STEP_FIRED = "step_fired"
     const val EVENT_ACK = "ack"
-    const val EVENT_SCHEDULED = "scheduled"
 
     fun record(context: Context, event: String, detail: String) {
         val prefs = prefs(context)
@@ -56,6 +55,12 @@ object AuditLog {
     /** The most recent step-alarm firing, or null when none was recorded. */
     fun lastStepFired(context: Context): AuditEntry? =
         events(context).firstOrNull { it.event == EVENT_STEP_FIRED }
+
+    /** One compact text line per event, newest first — pasted into diagnostics. */
+    fun bundleText(context: Context): String =
+        events(context).joinToString("\n") { entry ->
+            "${java.time.Instant.ofEpochMilli(entry.timestampMs)} ${entry.event} ${entry.detail}"
+        }
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
