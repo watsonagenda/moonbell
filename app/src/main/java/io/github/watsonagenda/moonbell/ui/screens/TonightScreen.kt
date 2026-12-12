@@ -526,13 +526,17 @@ private fun GoodNightCard(ui: MainUiState) {
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(
-                    text = stringResource(R.string.home_goodnight_title),
+                    text = if (ui.cleanTonight) {
+                        stringResource(R.string.home_goodnight_clean_title)
+                    } else {
+                        stringResource(R.string.home_goodnight_title)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary,
                 )
                 Text(
                     text = stringResource(
-                        R.string.home_goodnight_body,
+                        if (ui.cleanTonight) R.string.home_goodnight_clean_body else R.string.home_goodnight_body,
                         MoonbellFormat.time(context, ui.wake.toLocalTime()),
                     ),
                     style = MaterialTheme.typography.bodySmall,
