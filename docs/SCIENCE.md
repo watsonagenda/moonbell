@@ -46,7 +46,7 @@ when you change your bedtime. Evidence grades are honest: **strong**, **moderate
 | 20:15 | **Bedroom to sleep mode** | Pajamas, teeth, wash, then cool/dark/quiet. The same short sequence every night is the cue. | weak |
 | 20:30 | **Brain-dump tomorrow's list** | Five minutes writing specific tasks, then close the notebook; offloading open loops speeds sleep onset. | moderate |
 | 20:45 | **In bed with a paper book** | Only if drowsy: print under a dim lamp, or slow breathing. No feeds, no short videos. | moderate |
-| 21:00 | **Lights out** | The escalation system takes over until you confirm you're in bed. | strong |
+| 21:00 | **Lights out** | The escalation system runs for up to 45 minutes, then stops; optional quiet late-night checkpoints may follow. | strong |
 
 ### Key sources for the steps
 
@@ -107,8 +107,8 @@ required.
   2006](https://doi.org/10.1016/S0065-2601(06)38002-1)). Moonbell's fixed cue order is
   one big implementation intention.
 - **Habits take weeks.** In a real-world study the median time to automaticity was
-  about 66 days ([Lally et al., 2010](https://doi.org/10.1002/ejsp.674)). The streak is
-  a support, not a verdict.
+  about 66 days ([Lally et al., 2010](https://doi.org/10.1002/ejsp.674)). A cumulative
+  record is a support, not a verdict.
 - **Friction beats education.** Moving the charger out of the bedroom removes a cue;
   another reminder to "sleep more" does not.
 
