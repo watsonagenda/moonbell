@@ -1637,7 +1637,7 @@ struct Index {
           Text(this.ambientBattery).fontSize(11).fontColor('#6E6A93')
         }
         Text(this.ackedToday
-          ? (this.streak > 0
+          ? (this.cumulativeNights > 0
             ? tr(`晚安 · 已确认累计 ${this.cumulativeNights} 晚`, `Good night · ${this.cumulativeNights} nights confirmed`)
             : tr('晚安', 'Good night'))
           : this.countdownText)
@@ -1656,7 +1656,7 @@ struct Index {
             .fontSize(12)
             .fontColor('#6E6A93')
         }
-        if (!this.ackedToday && this.streak > 0) {
+        if (!this.ackedToday && this.cumulativeNights > 0) {
           Text(tr(`累计确认 ${this.cumulativeNights} 晚`, `${this.cumulativeNights} nights confirmed`))
             .fontSize(11)
             .fontColor('#6E6A93')
