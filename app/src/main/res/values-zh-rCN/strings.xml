@@ -108,7 +108,7 @@
     <string name="notification_channel_wind_down">睡前提醒</string>
     <string name="notification_channel_wind_down_desc">熄灯前的温柔步骤</string>
     <string name="notification_channel_bedtime">就寝闹钟</string>
-    <string name="notification_channel_bedtime_desc">到点后不依不饶的提醒</string>
+    <string name="notification_channel_bedtime_desc">到点后持续升级、最多 45 分钟的睡前提醒</string>
     <string name="notif_bedtime_title">熄灯时间到 🌙</string>
     <string name="notif_bedtime_text">现在是 %1$s — 该睡了。</string>
     <string name="notif_escalation_0_title">还没睡？</string>

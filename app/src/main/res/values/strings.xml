@@ -108,7 +108,7 @@
     <string name="notification_channel_wind_down">Wind-down reminders</string>
     <string name="notification_channel_wind_down_desc">Gentle steps before bedtime</string>
     <string name="notification_channel_bedtime">Bedtime alarm</string>
-    <string name="notification_channel_bedtime_desc">Hard-to-ignore reminders to go to bed</string>
+    <string name="notification_channel_bedtime_desc">Hard-to-ignore bedtime reminders for up to 45 minutes</string>
     <string name="notif_bedtime_title">Lights out 🌙</string>
     <string name="notif_bedtime_text">It’s %1$s — time to sleep.</string>
     <string name="notif_escalation_0_title">Still up?</string>
