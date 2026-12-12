@@ -88,7 +88,9 @@ class ExperimentDirectionTest {
         assertFalse(canKeepExperimentResult(experiment(-30), current, listOf(archive(-30, 8.0))))
         assertFalse(canKeepExperimentResult(experiment(-30), current, listOf(archive(-30, 1.0))))
         assertFalse(canKeepExperimentResult(experiment(-30), current, listOf(archive(-45, -8.0))))
-        assertFalse(
+        // A different later experiment does not erase the two-run evidence
+        // for this setup; only the latest run of the same setup matters.
+        assertTrue(
             canKeepExperimentResult(
                 experiment(-30),
                 current,
