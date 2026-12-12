@@ -120,6 +120,11 @@ class MoonbellApp : Application() {
             dayEyeCareLastReminderEpochMs = 0L,
             dayEyeCareReminderDayEpochDay = 0L,
             dayEyeCareRemindersToday = 0,
+            // Same for the late-night checkpoints: these move every night and
+            // must not read as "settings changed" (they would force a full
+            // reschedule on every late-night write).
+            lateNight90DoneNight = 0L,
+            lateNight180DoneNight = 0L,
         ).toString()
         if (RuntimePrefs.settingsSignature(this) != signature) {
             container.reminderScheduler.rescheduleAll(settings)

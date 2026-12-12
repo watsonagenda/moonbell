@@ -342,6 +342,10 @@ class ReminderScheduler(
                 val intent = Intent(appContext, LateNightPullBackReceiver::class.java).apply {
                     action = if (is90) LateNightPullBackReceiver.ACTION_CHECK_90 else LateNightPullBackReceiver.ACTION_CHECK_180
                     putExtra(LateNightPullBackReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+                    putExtra(
+                        LateNightPullBackReceiver.EXTRA_SCHEDULED_AT_MS,
+                        trigger.toInstant().toEpochMilli(),
+                    )
                 }
                 val pi = PendingIntent.getBroadcast(
                     appContext,

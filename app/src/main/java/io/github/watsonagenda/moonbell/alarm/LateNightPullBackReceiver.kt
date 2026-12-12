@@ -23,6 +23,12 @@ class LateNightPullBackReceiver : BroadcastReceiver() {
         val action = intent.action ?: return
         if (action != ACTION_CHECK_90 && action != ACTION_CHECK_180) return
         val app = context.applicationContext as? MoonbellApp ?: return
+        // A delayed delivery (doze, reboot, force-stop recovery) must not nag
+        // in the morning: keep the check only near when it was meant to run.
+        val scheduledAt = intent.getLongExtra(EXTRA_SCHEDULED_AT_MS, 0L)
+        if (scheduledAt <= 0L || System.currentTimeMillis() > scheduledAt + STALE_MINUTES * 60_000L) {
+            return
+        }
         val pending = goAsync()
         app.appScope.launch {
             try {
@@ -55,12 +61,16 @@ class LateNightPullBackReceiver : BroadcastReceiver() {
                 )
                 if (!fire) return@launch
 
-                if (is90) {
-                    repo.markLateNight90Done(nightOf)
-                } else {
-                    repo.markLateNight180Done(nightOf)
+                // Only a posted notification burns the night's one checkpoint:
+                // a failed post (permissions, channel) keeps the slot alive.
+                val posted = MoonbellNotifications.showLateNightPullBack(context)
+                if (posted) {
+                    if (is90) {
+                        repo.markLateNight90Done(nightOf)
+                    } else {
+                        repo.markLateNight180Done(nightOf)
+                    }
                 }
-                MoonbellNotifications.showLateNightPullBack(context)
             } finally {
                 pending.finish()
             }
@@ -76,5 +86,9 @@ class LateNightPullBackReceiver : BroadcastReceiver() {
         const val ACTION_CHECK_90 = "io.github.watsonagenda.moonbell.action.LATE_NIGHT_90"
         const val ACTION_CHECK_180 = "io.github.watsonagenda.moonbell.action.LATE_NIGHT_180"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
+        const val EXTRA_SCHEDULED_AT_MS = "scheduled_at_ms"
+
+        /** Late checks delivered more than this long after their slot are dropped. */
+        const val STALE_MINUTES = 60L
     }
 }
