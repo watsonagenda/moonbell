@@ -188,7 +188,7 @@ private fun WearHome() {
                                 withContext(Dispatchers.IO) {
                                     WearMessenger.confirmInBed(context) { sent ->
                                         sending = false
-                                        status = if (sent > 0) "已告诉手机：我在床上" else "未连接手机"
+                                        status = if (sent > 0) "已告诉手机：确认就寝" else "未连接手机"
                                     }
                                 }
                             }
@@ -204,7 +204,7 @@ private fun WearHome() {
                         ),
                     ) {
                         Text(
-                            text = if (sending) "发送中…" else "我上床了",
+                            text = if (sending) "发送中…" else "确认就寝",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                         )
