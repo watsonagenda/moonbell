@@ -87,7 +87,52 @@ class MainStateTest {
             nightLog = listOf(confirmedNight(yesterday)),
             experiment = experiment,
         )
-        assertFalse(state(now, settings).morningInsightsAvailable)
+        val ui = state(now, settings)
+        assertTrue(ui.experimentLineVisible)
+        assertFalse(ui.morningInsightsAvailable)
+    }
+
+    @Test
+    fun `morning insights show while an experiment has not started`() {
+        val now = ZonedDateTime.of(2026, 12, 12, 8, 0, 0, 0, zone)
+        val yesterday = now.toLocalDate().minusDays(1)
+        val experiment = RitualExperiment(
+            stepKey = "phone_away",
+            deltaMinutes = -30,
+            startEpochDay = now.toLocalDate().plusDays(1).toEpochDay(),
+            endEpochDay = now.toLocalDate().plusDays(7).toEpochDay(),
+            previousOffsetMinutes = null,
+            startedAtEpochMs = 1_000L,
+        )
+        val settings = MoonbellSettings(
+            bedtime = bedtime,
+            nightLog = listOf(confirmedNight(yesterday)),
+            experiment = experiment,
+        )
+        val ui = state(now, settings)
+        assertFalse(ui.experimentLineVisible)
+        assertTrue(ui.morningInsightsAvailable)
+    }
+
+    @Test
+    fun `experiment line stays visible after the run finishes`() {
+        val now = ZonedDateTime.of(2026, 12, 12, 8, 0, 0, 0, zone)
+        val experiment = RitualExperiment(
+            stepKey = "phone_away",
+            deltaMinutes = -30,
+            startEpochDay = now.toLocalDate().minusDays(7).toEpochDay(),
+            endEpochDay = now.toLocalDate().minusDays(1).toEpochDay(),
+            previousOffsetMinutes = null,
+            startedAtEpochMs = 1_000L,
+        )
+        val settings = MoonbellSettings(
+            bedtime = bedtime,
+            nightLog = listOf(confirmedNight(now.toLocalDate().minusDays(1))),
+            experiment = experiment,
+        )
+        val ui = state(now, settings)
+        assertTrue(ui.experimentLineVisible)
+        assertFalse(ui.morningInsightsAvailable)
     }
 
     @Test
