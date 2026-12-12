@@ -441,7 +441,7 @@
     <string name="insights_experiment_change_same">基本持平</string>
     <string name="insights_experiment_change_opposite">结果方向与实验方向相反，不能说明这个改动有帮助。</string>
     <string name="insights_experiment_regression_note">单次实验受运气影响；两轮同向再下结论。</string>
-    <string name="insights_experiment_repeat_to_decide">先沿同一方向再做一轮，才能沿用这个调整。</string>
+    <string name="insights_experiment_repeat_to_decide">先结束本轮，再沿同一设置再做一轮，才能沿用这个调整。</string>
     <string name="insights_experiment_waiting">继续确认几晚，对比结果就会出现。</string>
     <string name="insights_experiment_stop">结束实验并恢复原时间</string>
     <string name="insights_experiment_keep">沿用此调整</string>
