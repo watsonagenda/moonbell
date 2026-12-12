@@ -172,6 +172,8 @@
     <string name="usage_permission_desc">检测前台 App 所必需的权限</string>
     <string name="usage_enable">晚间使用提醒</string>
     <string name="usage_enable_desc">监视的 App 打开时，按间隔提醒你</string>
+    <string name="usage_more_settings">更多设置</string>
+    <string name="usage_more_settings_show">展开</string>
     <string name="usage_window">提醒开始时间</string>
     <string name="usage_interval">提醒间隔</string>
     <string name="usage_interval_minutes">%1$d 分钟</string>
