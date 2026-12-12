@@ -67,6 +67,7 @@ struct Index {
   @State diagnosticsEnabled: boolean = false;
   @State streak: number = 0;
   @State cumulativeNights: number = 0;
+  @State cleanTonight: boolean = false;
   @State ackedToday: boolean = false;
   @State nearBedtime: boolean = false;
   @State dateLabel: string = '';
@@ -350,6 +351,9 @@ struct Index {
     this.ritualDone = this.ackedToday ? total : done;
     const today = dateKey(bedtime);
     this.borrowedTonight = s.borrowDate === today ? s.borrowedTonight : 0;
+    // A clean night: confirmed bed without borrowing time. HarmonyOS has no
+    // pull-back snooze, so the borrow ledger is the whole escape-hatch set.
+    this.cleanTonight = this.ackedToday && this.borrowedTonight === 0;
     const week = weekStartKey(now);
     this.borrowedThisWeek = s.weekStart === week ? s.borrowedThisWeek : 0;
     this.weekBorrowCount = s.weekStart === week ? s.weekBorrowCount : 0;
@@ -976,7 +980,9 @@ struct Index {
             this.acknowledge();
           })
       } else {
-        Text(tr('晚安。明早见。', 'Good night. See you in the morning.'))
+        Text(this.cleanTonight
+          ? tr('今晚没借时，自己走到的。', 'No borrowed time tonight — you got here on your own.')
+          : tr('晚安。明早见。', 'Good night. See you in the morning.'))
           .width('100%')
           .textAlign(TextAlign.Center)
           .fontSize(14)
@@ -1020,8 +1026,8 @@ struct Index {
             .fontColor('#6E6A93')
         }
         Text(tr(
-          `今晚剩余 ${this.nightlyBudget - this.borrowedTonight} 分钟 · 本周剩余 ${this.weeklyBudget - this.borrowedThisWeek} 分钟`,
-          `${this.nightlyBudget - this.borrowedTonight} min tonight · ${this.weeklyBudget - this.borrowedThisWeek} min this week`
+          `今晚已用 ${this.borrowedTonight} 分钟 · 本周已用 ${this.borrowedThisWeek} 分钟`,
+          `${this.borrowedTonight} min used tonight · ${this.borrowedThisWeek} min this week`
         ))
         .fontSize(12)
         .fontColor('#F7E8C2')
@@ -1642,7 +1648,9 @@ struct Index {
           Text(this.ambientBattery).fontSize(11).fontColor('#6E6A93')
         }
         Text(this.ackedToday
-          ? (this.cumulativeNights > 0
+          ? (this.cleanTonight
+            ? tr('晚安 · 自己走到的', 'Good night · on your own')
+            : this.cumulativeNights > 0
             ? tr(`晚安 · 已确认累计 ${this.cumulativeNights} 晚`, `Good night · ${this.cumulativeNights} nights confirmed`)
             : tr('晚安', 'Good night'))
           : this.countdownText)
