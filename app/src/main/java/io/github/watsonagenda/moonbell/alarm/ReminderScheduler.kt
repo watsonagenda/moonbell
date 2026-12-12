@@ -489,7 +489,7 @@ class ReminderScheduler(
     private fun escalationRequestCode(nightOf: LocalDate, index: Int): Int =
         1_000_000 + (nightOf.toEpochDay() % 10_000).toInt() * 10 + index
 
-    private companion object {
+    companion object {
         const val NIGHTS_AHEAD = 7
         const val MAX_STEPS = 24
         const val USAGE_CHECK_REQUEST_CODE = 2_000_001
