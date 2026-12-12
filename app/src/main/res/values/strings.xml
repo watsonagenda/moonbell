@@ -36,7 +36,6 @@
     <string name="home_goodnight_title">Good night 🌙</string>
     <string name="home_goodnight_clean_title">Got here on your own 🌙</string>
     <string name="home_goodnight_body">You’re in bed. Wake anchor %1$s.</string>
-    <string name="home_goodnight_clean_title">Got here on your own 🌙</string>
     <string name="home_goodnight_clean_body">No borrowed time tonight. Wake anchor %1$s.</string>
     <string name="ambient_goodnight_clean">Good night · on your own</string>
     <string name="home_lights_out_passed">Lights out passed</string>
