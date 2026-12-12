@@ -182,6 +182,9 @@ object BackupCodec {
     private fun optNullableLong(data: JSONObject, key: String): Long? =
         if (data.isNull(key)) null else data.getLong(key)
 
+    private fun optNullableInt(data: JSONObject, key: String): Int? =
+        if (data.isNull(key)) null else data.getInt(key)
+
     private fun optNullableString(data: JSONObject, key: String): String? =
         if (data.isNull(key)) null else data.getString(key)
 
@@ -251,7 +254,7 @@ object BackupCodec {
             deltaMinutes = item.getInt("deltaMinutes"),
             startEpochDay = item.getLong("startEpochDay"),
             endEpochDay = item.getLong("endEpochDay"),
-            previousOffsetMinutes = optNullableLong(item, "previousOffsetMinutes"),
+            previousOffsetMinutes = optNullableInt(item, "previousOffsetMinutes"),
             startedAtEpochMs = item.getLong("startedAtEpochMs"),
         )
     }
