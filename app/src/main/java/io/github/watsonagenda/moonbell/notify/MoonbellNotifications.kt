@@ -241,7 +241,7 @@ object MoonbellNotifications {
     }
 
     fun showMorningAnchor(context: Context): Boolean {
-        if (!canPost(context)) return
+        if (!canPost(context)) return false
         val strings = AppLanguage.wrap(context)
         val text = strings.getString(R.string.morning_anchor_text)
         val builder = base(context, CHANNEL_MORNING)
