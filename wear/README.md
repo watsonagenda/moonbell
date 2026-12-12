@@ -8,9 +8,9 @@ trusts the pair.
 
 - Shows the lights-out clock and a live countdown.
 - Shows the next wind-down step (for example, “Phone to the hallway”) and its time.
-- Shows tonight’s confirmation state and streak.
+- Shows tonight’s confirmation state and cumulative confirmed nights.
 - One **我上床了 / I'm in bed** button sends a nearby-node message to the phone. The phone
-  confirms the night through the same path as its own button: the streak is recorded,
+  confirms the night through the same path as its own button: the cumulative count grows,
   notifications and the escalation chain stop, and the full-screen bedtime screen closes.
 - Refreshes automatically; if the watch starts before the phone, it asks the phone for
   state again.
@@ -26,7 +26,7 @@ trusts the pair.
   `isNearby == true` and travel over the paired Bluetooth connection via Google Play
   services. The phone APK has no `INTERNET` permission (CI checks the merged manifest).
 - No usage data leaves the phone. The watch receives only the bedtime, the next step title
-  and time, the confirmation flag and the streak.
+  and time, the confirmation flag and the cumulative confirmed nights.
 
 ## Requirements
 
@@ -38,12 +38,12 @@ trusts the pair.
 
 ## Install
 
-1. Install `moonbell-v2.12.0.apk` on the phone as usual.
+1. Install `moonbell-v2.13.0.apk` on the phone as usual.
 2. On the watch, enable developer options, then sideload the watch APK over ADB (Bluetooth
    or Wi-Fi debugging):
 
    ```bash
-   adb install -r moonbell-wear-v2.12.0.apk
+   adb install -r moonbell-wear-v2.13.0.apk
    ```
 
 3. Open Moonbell on the watch. If the phone app is installed and paired, the watch shows
@@ -71,7 +71,7 @@ The two sides exchange small `DataMap` payloads on these message paths:
 
 | Path | Direction | Meaning |
 |---|---|---|
-| `/moonbell/state` | phone → watch | bedtime, countdown anchor, next step, time, confirmed flag, streak |
+| `/moonbell/state` | phone → watch | bedtime, countdown anchor, next step, time, confirmed flag, cumulative confirmed nights |
 | `/moonbell/request_state` | watch → phone | “send me the current plan” |
 | `/moonbell/confirm_in_bed` | watch → phone | “I’m in bed” — acknowledge tonight |
 

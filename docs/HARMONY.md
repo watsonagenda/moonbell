@@ -12,10 +12,10 @@ Android APKs, so no Kotlin code is reused.
   progress bar, a 2×2 home-screen service card, per-step on/off switches and 15-minute
   offset editing for the wind-down ritual, staged reminders that follow those choices, an
   alarm-channel bedtime reminder with snooze/close actions, in-app “I’m in bed”
-  confirmation with streaks, nightly + weekly snooze ledger with a weekly recap,
+  confirmation with cumulative confirmed nights, nightly + weekly snooze ledger with a weekly recap,
   local-only diagnostics with system-share export/clear, Simplified Chinese + English.
   The night window now matches Android: after midnight the countdown, progress and
-  confirmation stay on the night in progress until eight hours after lights-out. The bedside screen also shows battery level and charging state, and while the night is in progress it shows the wake time, the time left and the current streak.
+  confirmation stay on the night in progress until eight hours after lights-out. The bedside screen also shows battery level and charging state, and while the night is in progress it shows the wake time, the time left and cumulative confirmed nights.
 - **Builds in GitHub Actions** (`.github/workflows/harmony.yml`, unsigned HAP artifact;
   see the `harmony-v0.5.0-alpha1` preview release). Huawei signing is required before
   installing on a device; signing and on-device testing are deferred until a HarmonyOS
@@ -28,8 +28,8 @@ Android APKs, so no Kotlin code is reused.
 
 ## The service card
 
-The 2×2 card shows the lights-out time, a countdown, the next wind-down step and the
-current streak. It is an ArkTS form (`EntryFormAbility` + `WidgetCard.ets`) with no
+The 2×2 card shows the lights-out time, a countdown, the next wind-down step and
+cumulative confirmed nights. It is an ArkTS form (`EntryFormAbility` + `WidgetCard.ets`) with no
 network access. The app refreshes every live card immediately after settings, borrowing
 or bed confirmation change (`formProvider.updateForm`), and the system also refreshes it
 every 30 minutes (`updateDuration: 1`) as a fallback. Tapping it opens the app.
@@ -67,10 +67,10 @@ No internet permission.
 |---|---|
 | 12-step wind-down timeline | ✅ daily proxy alarm reminders; each step can be switched off or moved ±60 min in 15-minute steps |
 | Bedside clock | ✅ keep-screen-on, dimmed big clock with countdown, next step and confirmation (brightness/keep-screen restored on exit) |
-| 2×2 home widget | ✅ ArkTS service card with bedtime, countdown, next step and streak |
+| 2×2 home widget | ✅ ArkTS service card with bedtime, countdown, next step and cumulative confirmed nights |
 | Escalating +10/+20/+30 chain | ⚠️ one alarm-channel reminder ringing up to 30 min with snooze, instead of a text escalation chain |
 | Full-screen bedtime takeover | ❌ impossible for third-party apps (`maxScreenWantAgent` is reserved) |
-| In-app “I’m in bed” + streak | ✅ |
+| In-app “I’m in bed” + cumulative confirmed nights | ✅ |
 | Snooze ledger | ✅ nightly + weekly budgets, weekly recap |
 | Usage awareness / app-aware escalation | ❌ no public third-party API |
 | Local diagnostics log | ✅ app sandbox; optional system-share export and clear |

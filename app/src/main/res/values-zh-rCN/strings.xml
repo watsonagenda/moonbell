@@ -92,7 +92,7 @@
     <string name="onboarding_title_2">选好就寝时间</string>
     <string name="onboarding_body_2">告诉我你希望在几点入睡，整个夜晚会从这里倒推出来。</string>
     <string name="onboarding_title_3">让它倔一点</string>
-    <string name="onboarding_body_3">熄灯后，提醒会持续升级最多 45 分钟，直到你确认已经上床。没错，这就是重点。</string>
+    <string name="onboarding_body_3">熄灯后，提醒会持续升级最多 45 分钟。确认后会停止硬提醒；如果开启了使用感知，还可以保留可选的深夜安静检查。</string>
     <string name="onboarding_bedtime_label">希望几点入睡</string>
     <string name="onboarding_wake_label">几点起床</string>
     <string name="onboarding_duration_hint">这样在床上是 %1$d 小时。大多数成年人实际需要 7–9 小时睡眠——要不要把窗口缩短一点？</string>
@@ -108,7 +108,7 @@
     <string name="notification_channel_wind_down">睡前提醒</string>
     <string name="notification_channel_wind_down_desc">熄灯前的温柔步骤</string>
     <string name="notification_channel_bedtime">就寝闹钟</string>
-    <string name="notification_channel_bedtime_desc">到点后不依不饶的提醒</string>
+    <string name="notification_channel_bedtime_desc">到点后持续升级、最多 45 分钟的睡前提醒</string>
     <string name="notif_bedtime_title">熄灯时间到 🌙</string>
     <string name="notif_bedtime_text">现在是 %1$s — 该睡了。</string>
     <string name="notif_escalation_0_title">还没睡？</string>

@@ -464,48 +464,45 @@ new permission — the note points at the system setting and lets the user decid
 nag on top of the evening chain — and the cutoff rows never pretend a passed window is
 still running.
 
-## v2.x — Next
+## v2.13 — Reliability, cumulative nights & daytime autonomy 🚀 (release-ready 2026-12-12)
 
-The product turns a corner: celebrate independence, not compliance. The
-[product principles](PRINCIPLES.md) now say it explicitly.
+**What it is:** the app stops pretending that silence means success, stops using a
+resettable streak, and starts treating the daytime as part of the intervention.
 
-- Background power trim (unreleased): a process woken just to run one receiver no
-  longer re-arms the seven-night window, pings the watch and redraws the widget
-  when nothing changed; the daytime eye-care chain skips its usage scan while the
-  screen is off and stops waking after the daily cap. No user-facing change.
-- **Clean night** (in review): when bed is confirmed with zero borrowed minutes,
-  the good-night line becomes a quiet "you got here on your own" on both
-  platforms. Same calm weight as the text it replaces; no animation.
-- **Daytime white space** (in review): one opt-in daily nudge at a chosen time —
-  "these 20 minutes are yours" — on both platforms. Silent, off by default; the
-  strongest evidence-backed intervention for bedtime procrastination acts at
-  14:00, not 23:00.
-- **HarmonyOS interaction pass** (in review): the experiment picker becomes a
-  two-step flow (pick a step, then direction and amount), and the ritual page
-  folds its editing controls behind a tap. Same path the Android IA issue maps.
-- **Tile wind-down toggle** (in review, replaces the stale #4): the Quick
-  Settings tile starts and stops the wind-down rain; feature only, no
-  release bookkeeping.
-- **Honesty and backup** (in review): three README claims corrected (45-minute
-  escalation cap, self-regulation failure, backup exception); `allowBackup=false`
-  keeps the 400-night log out of the system Auto Backup cloud; stale v0.4
-  screenshots removed; the caffeine number unified to ~41 minutes.
-- **Cumulative nights** (in review): "已连续 N 晚" becomes "已确认累计 N 晚"
-  across all platforms (Android, Wear, HarmonyOS) — a counter that only grows,
-  never resets; the borrow card says "已用" instead of "剩余".
-- **Late-night quiet pull-back** (in review): at lights-out +90 and +180
-  minutes, one silent check when a watched app is still in front — the
-  confirmation becomes a checkpoint, not the end of the night.
-- **Local audit trail** (in review): the reliability screen shows whether last
-  night's alarm chain actually ran (green/amber), instead of failing silently.
-- **Insight cards get a lever** (in review): each judgment card offers a
-  one-tap "试一件事" that starts the matching 7-day experiment.
-- **Usage screen folds** (in review): sub-settings collapse behind a fold when
-  the master switch is off.
-- **Reply options** (in review): a fifth check-in reply — "看小说 / Reading" —
-  for the most common late-night behavior the old four could not name.
-- **Onboarding duration check** (in review): a gentle suggestion when the
-  bedtime-to-wake window exceeds 10 hours.
+- **Failure becomes visible:** Background & alarms gains a local overnight audit
+  (green/amber/no records) anchored to the real alarm chain. No network, no telemetry.
+- **D050 lands everywhere:** Android, Wear and HarmonyOS show “已确认累计 N 晚” /
+  “N nights confirmed”. The count only grows, survives log trimming and never puts a
+  missed night back in the user's face. The borrow card says “已用 / used”, not “剩余 / left”.
+- **Bedtime is a checkpoint:** with optional usage awareness, one quiet, non-judgmental
+  check can return at lights-out +90 and +180 minutes if a watched app is still in front.
+  No app naming, no countdown and no full-screen takeover; each checkpoint fires at most
+  once per night.
+- **Celebrate the clean night:** when a night has no borrowed minutes, Tonight, the
+  bedside surface, the widget and HarmonyOS use a quiet “got here on your own” line.
+- **Treat the day:** an opt-in daily white-space nudge gives the user a chosen 20-minute
+  block of autonomy on Android and HarmonyOS. Silent, off by default, and never part of
+  the evening chain.
+- **Make the first screen useful:** Tonight moves the next step above the bedtime card
+  and compacts the clock; insight cards offer a one-tap “try one thing” experiment; the
+  usage page folds behind its master switch; onboarding gently questions bedtime windows
+  over 10 hours; the check-in vocabulary adds “看小说 / Reading”.
+- **Make control ambient:** the Quick Settings tile starts and stops wind-down rain;
+  HarmonyOS gets a two-step experiment picker, folded ritual editing and experiment
+  history with repeat/clear.
+- **Ship honest documents:** the 45-minute cap, self-regulation framing, backup exception,
+  cumulative-nights wording, five replies and the ~41-minute caffeine figure are aligned
+  across README, SCIENCE, PRINCIPLES and store metadata. `allowBackup=false` keeps local
+  history out of system cloud backup.
+- **Trim background wakes:** a process woken for one receiver no longer re-arms the
+  seven-night window, pings the watch or redraws the widget when nothing changed; the
+  daytime eye-care chain skips its scan while the screen is off and stops after its cap.
+- Both APKs are version 2.13.0 / versionCode 23.
+
+**What it deliberately is not:** no failure reports uploaded to a server, no “streak
+broke” message, no late-night countdown, no app shaming, and no new permission. The
+experiment result guard remains in review (#51): two same-direction runs of the same
+setup will be required before “keep” is offered.
 
 ---
 
@@ -528,4 +525,5 @@ experiments that can move a ritual step either earlier or later; `v2.9` = proact
 pulls into the evening; `v2.10` = the 15-minute promise follow-up and a local pull-back
 recap; `v2.11` = the once-a-night warm-screen suggestion; `v2.12` = honest ritual cutoff
 windows and opt-in daytime eye care. We do
-not plan a "V3" until v2 has shipped and earned it.
+windows and opt-in daytime eye care; `v2.13` = visible reliability, cumulative nights and
+daytime autonomy. We do not plan a "V3" until v2 has shipped and earned it.

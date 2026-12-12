@@ -92,7 +92,7 @@
     <string name="onboarding_title_2">Pick your bedtime</string>
     <string name="onboarding_body_2">Tell me when you want to be asleep. The whole evening gets computed backwards from there.</string>
     <string name="onboarding_title_3">Let it be stubborn</string>
-    <string name="onboarding_body_3">At bedtime, reminders escalate for up to 45 minutes until you confirm you’re in bed. That’s the whole point.</string>
+    <string name="onboarding_body_3">At bedtime, reminders escalate for up to 45 minutes. Confirming stops the hard chain; with usage awareness on, optional quiet late-night checkpoints can follow.</string>
     <string name="onboarding_bedtime_label">Asleep by</string>
     <string name="onboarding_wake_label">Wake up at</string>
     <string name="onboarding_duration_hint">That is %1$d hours in bed. Most adults need 7–9 hours of actual sleep — consider a shorter window.</string>
@@ -108,7 +108,7 @@
     <string name="notification_channel_wind_down">Wind-down reminders</string>
     <string name="notification_channel_wind_down_desc">Gentle steps before bedtime</string>
     <string name="notification_channel_bedtime">Bedtime alarm</string>
-    <string name="notification_channel_bedtime_desc">Hard-to-ignore reminders to go to bed</string>
+    <string name="notification_channel_bedtime_desc">Hard-to-ignore bedtime reminders for up to 45 minutes</string>
     <string name="notif_bedtime_title">Lights out 🌙</string>
     <string name="notif_bedtime_text">It’s %1$s — time to sleep.</string>
     <string name="notif_escalation_0_title">Still up?</string>

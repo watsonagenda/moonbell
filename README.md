@@ -18,7 +18,7 @@ Scrolling past bedtime is a self-regulation failure, not an information gap — 
 
 The research points the same way:
 
-- Caffeine **6 hours** before bed still costs about 40 minutes of sleep ([Drake et al., 2013](https://doi.org/10.5664/jcsm.3170)).
+- Caffeine **6 hours** before bed still costs about 41 minutes of sleep ([Drake et al., 2013](https://doi.org/10.5664/jcsm.3170)).
 - Evening light suppresses melatonin and delays the circadian clock ([Chang et al., 2015](https://doi.org/10.1073/pnas.1418490112)).
 - A 5-minute **to-do list dump** before bed helps you fall asleep faster ([Scullin et al., 2018](https://doi.org/10.1037/xge0000374)).
 - A warm shower **1–2 hours** before bed shortens sleep onset ([Haghayegh et al., 2019](https://doi.org/10.1016/j.smrv.2019.04.008)).
@@ -31,8 +31,8 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 ## Features
 
 - **Staged wind-down protocol** — 12 science-backed steps from an afternoon caffeine cutoff to lights-out, timed backwards from *your* bedtime.
-- **Escalating bedtime alarm** — at lights-out, reminders fire at +10, +20 and +30 minutes, then repeat every five minutes until +45 — with a tone that hardens from gentle to *actually go to bed*. The moment you're in bed, everything stops.
-- **Usage awareness (v0.2)** — with usage access, Moonbell sees which app is actually in front, checks in every 10–60 minutes during your evening window, and offers four one-tap replies: watching video / chatting / working / putting it down.
+- **Escalating bedtime alarm** — at lights-out, reminders fire at +10, +20 and +30 minutes, then repeat every five minutes until +45 — with a tone that hardens from gentle to *actually go to bed*. Confirming stops the hard chain; with usage awareness on, two optional quiet late-night checkpoints can follow.
+- **Usage awareness (v0.2)** — with usage access, Moonbell sees which app is actually in front, checks in every 10–60 minutes during your evening window, and offers five one-tap replies: watching video / chatting / working / reading / putting it down.
 - **App-aware escalation** — at lights-out, the nudge names the watched app you're still on.
 - **Snooze ledger (v0.3)** — “borrow 5 minutes” draws from a nightly (15 min) and weekly (60 min) budget; when it's gone, the only option left is putting the phone down. Optional math check before borrowing.
 - **Weekly local recap (v0.3)** — reply counts, borrowed minutes, your most-nudged app and peak hour; clearable at any time.
@@ -46,7 +46,7 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Alarm & background check (v1.0)** — Settings → 后台与闹钟 checks notifications, exact alarms, full-screen intent and battery exemption, sends a real 10-second test alarm, and opens the autostart/battery pages of Xiaomi, OPPO/OnePlus, vivo, HONOR, Huawei and Samsung with safe fallbacks.
 - **F-Droid-ready & reproducible (v1.0)** — F-Droid metadata and fastlane descriptions are in the repo; a CI job builds the unsigned release twice and requires byte-identical SHA-256. Release APKs remain signed with `CN=Moonbell`.
 - **Quick Settings tile & launcher shortcut (v1.1)** — the tile shows the lights-out countdown (or “past lights-out” / “confirmed”) and opens Moonbell on tap; long-pressing the app icon gives a one-tap “I’m in bed”. Every acknowledgement goes through one shared path, so the watch and widget refresh together.
-- **Local insights (v2.0)** — Settings → 本地洞察 shows a 7- or 30-night report: confirmation delay per night, average delay, borrow minutes, nudge replies and the most-nudged app; compares borrowed vs plain nights; exports a CSV through the system file picker; and offers a 7-day single-variable experiment that moves one ritual step earlier and compares it with the seven nights before. All computed on the phone, no upload.
+- **Local insights (v2.0)** — Settings → 本地洞察 shows a 7- or 30-night report: confirmation delay per night, average delay, borrow minutes, nudge replies and the most-nudged app; compares borrowed vs plain nights; exports a CSV through the system file picker; and offers a 7-day single-variable experiment that moves one ritual step earlier or later and compares it with the seven nights before. All computed on the phone, no upload.
 - **Bedside clock & watch faces (v2.1)** — a near-black, dimmed, keep-screen-on bedside screen with the wall clock, lights-out countdown and next step; screen-on ends once you confirm. The watch gains a countdown complication and a wind-down progress ring, and the 7-day experiment now takes any enabled ritual step and 15/30/45/60 minutes.
 - **Immersive bedside & experiment memory (v2.2)** — bedside mode now hides the status and navigation bars (swipe to reveal them; restored on exit, on Android and HarmonyOS alike). The Tonight screen gains a slim ritual progress bar (`8/12`). Ending a 7-day experiment freezes its baseline and during averages into a local experiment history; the insights page lists the last eight results with their change, and you can clear them at any time. The app uploads nothing; Android system backup (Auto Backup) is the only path data takes off the device, and it is disabled in this app.
 - **Social jetlag & bedside battery (v2.3)** — the insights page now compares weekday and weekend confirmation delays, the local “social jetlag” signal, whenever both are present. The bedside screen shows battery level and charging state under the date. HarmonyOS 0.4.2 fixes the after-midnight night window so the countdown, ritual progress and confirmation state match Android.
@@ -60,6 +60,10 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Warm-screen reminder (v2.11)** — once a night, if the system night mode / eye comfort is off (or unreadable on this ROM), a quiet shade note — not a banner — suggests turning it on: one tap opens the display settings, the other says “not tonight”. The usage screen shows the current night-mode state, refreshed when you open it. The reminder has its own switch and works without usage access; detection is read-only, happens only inside the evening check, and adds no permission.
 - **Honest ritual windows (v2.12)** — the caffeine, alcohol and hard-workout steps are cutoffs, not moments: their copy states the offset (“8 hours before lights-out”) instead of a fixed clock time that only matched one bedtime. Tonight shows “until 21:30 lights-out” under each one, the row stays bright with “in effect” until lights-out, and after lights-out it ends like any finished step. Dinner, work-shutdown and phone-away copy became time-free the same way.
 - **Optional daytime eye care (v2.12)** — off by default: after 40 minutes of continuous screen use between 08:00 and 22:00, one silent 20-20-20 nudge to look about 6 m away for 20 seconds. At most 8 a day, never inside the evening window, and the cap only burns when the note actually posts; it reuses the optional usage access and adds no permission.
+- **Reliability you can see (v2.13)** — Background & alarms shows whether last night's alarm chain actually ran, with a green/amber local audit instead of a silent miss.
+- **Cumulative nights (v2.13)** — confirmation surfaces say “N nights confirmed” with a counter that only grows; the borrow card shows time used, not time left.
+- **Late-night quiet pull-back (v2.13)** — opt-in through usage awareness: at lights-out +90 and +180 minutes, one silent check can return if a watched app is still in front. It never names the app or shows a countdown.
+- **Daytime autonomy (v2.13)** — a clean night gets a quiet “got here on your own” line, Tonight puts the next step first, and an opt-in daytime white-space nudge reserves 20 minutes for you earlier in the day.
 - **Strict mode** — a full-screen, lock-screen-penetrating bedtime screen. One deliberate press-and-hold of the moon confirms you're in bed; nothing else stops the chain.
 - **Exact, self-healing scheduling** — `AlarmManager` alarm-clock alarms rescheduled on boot, timezone changes and app updates. No foreground service, no battery drain.
 - **Survives Do Not Disturb** — the bedtime channel uses the alarm audio stream, so it sounds when the system's "allow alarms" switch is on.
@@ -74,7 +78,7 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 | Time | Step | Why |
 |---|---|---|
-| 13:00 | Last caffeine | Caffeine 6 h before bed costs ~1 h of sleep |
+| 13:00 | Last caffeine | Caffeine 6 h before bed costs ~41 min of sleep |
 | 17:00 | Last alcoholic drink | A nightcap fragments the second half of the night |
 | 18:00 | Finish dinner | Going to bed overly full can worsen reflux and sleep |
 | 18:30 | End hard workouts | Comfort rule — evening exercise doesn't hurt most sleep |
@@ -89,13 +93,13 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 ## Install
 
-1. Grab the latest phone APK (`moonbell-v2.12.0.apk`) from [Releases](../../releases).
+1. Grab the latest phone APK (`moonbell-v2.13.0.apk`) from [Releases](../../releases).
 2. Allow installing apps from this source when Android asks.
 3. Open Moonbell, pick your bedtime and wake time, and grant notifications + exact alarms.
 
-**Wear OS watch (optional):** install `moonbell-wear-v2.12.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile or the Moonbell countdown complication from the Wear OS pickers. No extra download.
+**Wear OS watch (optional):** install `moonbell-wear-v2.13.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile or the Moonbell countdown complication from the Wear OS pickers. No extra download.
 
-F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.12.0); later releases update in place. F-Droid will re-sign its own builds.
+F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.13.0); later releases update in place. F-Droid will re-sign its own builds.
 
 **HarmonyOS:** the Android APK runs on HarmonyOS 4.x and earlier. HarmonyOS 5/6/7 ("NEXT") cannot install APKs, so this repository also contains a native ArkTS/ArkUI edition in [`harmony/`](harmony/README.md). It is an experimental 0.5.0 alpha: GitHub Actions compiles it, and the [HarmonyOS preview release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.5.0-alpha1) carries an **unsigned** HAP for developers/testers. The 0.5.0 alpha adds the 7-day ritual experiments (one variable, an honest start night, keep-or-restore) and a decluttered home (one Tonight row folds the nightly extras, an Advanced toggle folds the log tools); it keeps the immersive bedside mode, ritual progress bar and service card, matches Android’s after-midnight night window so countdown, progress and confirmation stay on last night until eight hours after lights-out, and shows battery level, charging state, wake time, the time left and the cumulative confirmed nights on the bedside screen. Huawei signing and device testing are deferred until a HarmonyOS device is available; AppGallery is optional and not a current goal.
 
@@ -159,6 +163,7 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v2.10 ✅ | Promise follow-through | The 15-minute snooze gets one unmissable follow-up; weekly recap counts pull-backs |
 | v2.11 ✅ | Warm-screen reminder | A once-a-night quiet note when the system night mode is off, with a settings shortcut |
 | v2.12 ✅ | Honest ritual windows & optional daytime eye care | Cutoff steps read as windows; a quiet daytime 20-20-20 reminder, off by default |
+| v2.13 🚀 | Reliability & autonomy | Local overnight audit, cumulative confirmed nights, quiet late-night checks, clean-night line and daytime white space |
 | v2.x | Next | More local experiments and ambient refinements, still with no cloud |
 
 ## Build from source
