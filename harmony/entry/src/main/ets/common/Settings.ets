@@ -21,6 +21,10 @@ export class MoonbellSettings {
   weeklyBudget: number = 60;
   weekBorrowCount: number = 0;
   weekConfirmCount: number = 0;
+  /** Daytime white space: one quiet daily nudge that uncommitted time exists. */
+  whiteSpaceEnabled: boolean = false;
+  whiteSpaceHour: number = 14;
+  whiteSpaceMinute: number = 0;
   /** Comma-separated ritual step keys the user has switched off. */
   disabledSteps: string = '';
   /** Comma-separated key=offset overrides in minutes relative to lights-out. */
@@ -82,6 +86,9 @@ export class SettingsStore {
     s.weeklyBudget = await store.get('weeklyBudget', 60) as number;
     s.weekBorrowCount = await store.get('weekBorrowCount', 0) as number;
     s.weekConfirmCount = await store.get('weekConfirmCount', 0) as number;
+    s.whiteSpaceEnabled = await store.get('whiteSpaceEnabled', false) as boolean;
+    s.whiteSpaceHour = await store.get('whiteSpaceHour', 14) as number;
+    s.whiteSpaceMinute = await store.get('whiteSpaceMinute', 0) as number;
     s.disabledSteps = await store.get('disabledSteps', '') as string;
     s.stepOffsets = await store.get('stepOffsets', '') as string;
     s.experimentJson = await store.get('experimentJson', '') as string;
@@ -115,6 +122,9 @@ export class SettingsStore {
     await store.put('weeklyBudget', s.weeklyBudget);
     await store.put('weekBorrowCount', s.weekBorrowCount);
     await store.put('weekConfirmCount', s.weekConfirmCount);
+    await store.put('whiteSpaceEnabled', s.whiteSpaceEnabled);
+    await store.put('whiteSpaceHour', s.whiteSpaceHour);
+    await store.put('whiteSpaceMinute', s.whiteSpaceMinute);
     await store.put('disabledSteps', s.disabledSteps);
     await store.put('stepOffsets', s.stepOffsets);
     await store.put('experimentJson', s.experimentJson);

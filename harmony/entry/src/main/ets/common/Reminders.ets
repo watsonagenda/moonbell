@@ -116,9 +116,32 @@ export class Reminders {
       };
       await reminderAgentManager.publishReminder(morning);
 
+      if (settings.whiteSpaceEnabled) {
+        const whiteSpace: reminderAgentManager.ReminderRequestAlarm = {
+          reminderType: reminderAgentManager.ReminderType.REMINDER_TYPE_ALARM,
+          hour: settings.whiteSpaceHour,
+          minute: settings.whiteSpaceMinute,
+          daysOfWeek: [1, 2, 3, 4, 5, 6, 7],
+          title: tr('这 20 分钟是你的', 'These 20 minutes are yours'),
+          content: tr(
+            '不是生产时间，也不是从什么事里休息。就是属于你的时间。',
+            'Not productive time. Not a break from something. Just time that belongs to you.'
+          ),
+          notificationId: 400,
+          slotType: notificationManager.SlotType.SERVICE_INFORMATION,
+          ringDuration: 2,
+          wantAgent: Reminders.wantAgent()
+        };
+        await reminderAgentManager.publishReminder(whiteSpace);
+      }
+
       settings.lastPublishDate = dateKey(new Date());
       await SettingsStore.save(context);
-      Diagnostics.log(context, 'Reminders', `published steps=${stepCount} bedtime=7 morning=1`);
+      Diagnostics.log(
+        context,
+        'Reminders',
+        `published steps=${stepCount} bedtime=7 morning=1 whiteSpace=${settings.whiteSpaceEnabled ? 1 : 0}`
+      );
       return true;
     } catch (error) {
       const failure = error as BusinessError;
