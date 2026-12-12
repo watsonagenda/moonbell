@@ -28,6 +28,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,6 +56,7 @@ import io.github.watsonagenda.moonbell.ui.components.IconCircle
 import io.github.watsonagenda.moonbell.ui.components.MoonOrbit
 import io.github.watsonagenda.moonbell.ui.components.RitualStepRow
 import io.github.watsonagenda.moonbell.ui.components.SectionLabel
+import io.github.watsonagenda.moonbell.ui.components.SettingRow
 import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
 import io.github.watsonagenda.moonbell.ui.theme.Danger
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
@@ -502,16 +505,21 @@ private fun TonightToolsCard(
                 )
                 DividerLine()
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    val recapText = if (
+                        recap.totalReplies == 0 &&
+                        recap.pullBackCount == 0 &&
+                        recap.keptCount == 0
+                    ) {
+                        stringResource(R.string.usage_recap_empty)
+                    } else {
+                        stringResource(
+                            R.string.usage_recap_summary,
+                            recap.totalReplies,
+                            recap.borrowedMinutes,
+                        )
+                    }
                     Text(
-                        text = stringResource(
-                            if (recap.totalReplies == 0 && recap.pullBackCount == 0 && recap.keptCount == 0) {
-                                R.string.usage_recap_empty
-                            } else {
-                                R.string.usage_recap_summary,
-                                recap.totalReplies,
-                                recap.borrowedMinutes,
-                            },
-                        ),
+                        text = recapText,
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextPrimary,
                     )
