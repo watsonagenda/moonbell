@@ -37,6 +37,10 @@
     <string name="home_goodnight_clean_title">Got here on your own 🌙</string>
     <string name="home_goodnight_body">You’re in bed. Wake anchor %1$s.</string>
     <string name="home_goodnight_clean_body">No borrowed time tonight. Wake anchor %1$s.</string>
+    <string name="home_tools_title">More tonight</string>
+    <string name="home_tools_summary">Bedside · %1$d min used tonight · weekly recap</string>
+    <string name="home_tools_show">Show</string>
+    <string name="home_tools_hide">Hide</string>
     <string name="ambient_goodnight_clean">Good night · on your own</string>
     <string name="home_lights_out_passed">Lights out passed</string>
     <string name="home_ack_prompt">Bedtime is close — heading to bed?</string>
