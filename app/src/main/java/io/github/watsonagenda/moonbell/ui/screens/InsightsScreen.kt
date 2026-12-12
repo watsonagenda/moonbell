@@ -157,7 +157,7 @@ fun InsightsScreen(
             )
         }
         item {
-            SummaryCard(report, onStartExperiment)
+            SummaryCard(report, ui.settings.morningAnchorEnabled, onStartExperiment)
         }
         item {
             SectionLabel(stringResource(R.string.insights_chart_title), Modifier.padding(start = 4.dp))
@@ -373,7 +373,11 @@ private fun PeriodSelector(periodDays: Int, onSelect: (Int) -> Unit) {
 }
 
 @Composable
-private fun SummaryCard(report: InsightsReport, onTryExperiment: (String, Int) -> Unit) {
+private fun SummaryCard(
+    report: InsightsReport,
+    morningAnchorEnabled: Boolean,
+    onTryExperiment: (String, Int) -> Unit,
+) {
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -449,6 +453,21 @@ private fun SummaryCard(report: InsightsReport, onTryExperiment: (String, Int) -
                 Spacer(Modifier.height(10.dp))
                 Text(
                     text = stringResource(R.string.insights_top_app, it),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextTertiary,
+                )
+            }
+            if (morningAnchorEnabled) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = stringResource(
+                        if (report.morningAnchorNoteCount > 0) {
+                            R.string.insights_wake_notes_count
+                        } else {
+                            R.string.insights_wake_notes_empty
+                        },
+                        report.morningAnchorNoteCount,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextTertiary,
                 )
