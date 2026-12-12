@@ -440,6 +440,9 @@
     <string name="insights_experiment_change_more">%1$d min later</string>
     <string name="insights_experiment_change_less">%1$d min earlier</string>
     <string name="insights_experiment_change_same">about the same</string>
+    <string name="insights_experiment_change_opposite">This result went opposite to the test; it does not show the change helped.</string>
+    <string name="insights_experiment_regression_note">A single run can be luck; two runs in the same direction before deciding.</string>
+    <string name="insights_experiment_repeat_to_decide">Run it again in the same direction before keeping this change.</string>
     <string name="insights_experiment_waiting">Keep confirming nights; the comparison appears after a few nights.</string>
     <string name="insights_experiment_stop">End experiment and restore the time</string>
     <string name="insights_experiment_keep">Keep this change</string>

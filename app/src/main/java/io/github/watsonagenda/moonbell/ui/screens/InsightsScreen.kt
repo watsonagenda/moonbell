@@ -58,6 +58,7 @@ import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.InsightsCsv
 import io.github.watsonagenda.moonbell.domain.ExperimentComparison
 import io.github.watsonagenda.moonbell.domain.InsightsEngine
+import io.github.watsonagenda.moonbell.domain.ExperimentResultDirection
 import io.github.watsonagenda.moonbell.domain.ExperimentArchive
 import io.github.watsonagenda.moonbell.domain.InsightsReport
 import io.github.watsonagenda.moonbell.domain.NightInsight
@@ -846,7 +847,7 @@ private fun ExperimentCard(
                         }
                 }
             } else {
-                ExperimentResult(comparison, onStop, onKeep)
+                ExperimentResult(comparison, settings.experimentHistory, onStop, onKeep)
             }
         }
     }
@@ -1005,6 +1006,7 @@ private fun deltaPhrase(deltaMinutes: Int): String = stringResource(
 @Composable
 private fun ExperimentResult(
     comparison: ExperimentComparison,
+    history: List<ExperimentArchive>,
     onStop: () -> Unit,
     onKeep: () -> Unit,
 ) {
@@ -1063,6 +1065,7 @@ private fun ExperimentResult(
         )
         val diff = comparison.differenceMinutes
         if (diff != null) {
+            val direction = comparison.resultDirection()
             val phrase = when {
                 abs(diff) < 2 -> stringResource(R.string.insights_experiment_change_same)
                 diff > 0 -> stringResource(
@@ -1078,8 +1081,13 @@ private fun ExperimentResult(
             Text(
                 text = stringResource(R.string.insights_experiment_change, phrase),
                 style = MaterialTheme.typography.titleSmall,
-                color = if (diff > 2) Warning else Success,
+                color = when (direction) {
+                    ExperimentResultDirection.EXPECTED -> Success
+                    ExperimentResultDirection.OPPOSITE -> Warning
+                    else -> TextTertiary
+                },
             )
+            ExperimentDirectionNote(direction)
         }
     }
     Spacer(Modifier.height(8.dp))
@@ -1088,12 +1096,34 @@ private fun ExperimentResult(
         style = MaterialTheme.typography.labelSmall,
         color = TextTertiary,
     )
+    Text(
+        text = stringResource(R.string.insights_experiment_regression_note),
+        style = MaterialTheme.typography.labelSmall,
+        color = TextTertiary,
+    )
     Spacer(Modifier.height(6.dp))
     if (comparison.finished) {
-        TextButton(onClick = onKeep) {
+        if (canKeepExperimentResult(
+                comparison.experiment,
+                comparison,
+                history,
+            )
+        ) {
+            TextButton(onClick = onKeep) {
+                Text(
+                    text = stringResource(R.string.insights_experiment_keep),
+                    color = if (comparison.resultDirection() == ExperimentResultDirection.EXPECTED) {
+                        Success
+                    } else {
+                        TextPrimary
+                    },
+                )
+            }
+        } else {
             Text(
-                text = stringResource(R.string.insights_experiment_keep),
-                color = Success,
+                text = stringResource(R.string.insights_experiment_repeat_to_decide),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextTertiary,
             )
         }
     }
@@ -1147,6 +1177,7 @@ private fun ExperimentHistoryRow(record: ExperimentArchive, onRepeat: (() -> Uni
                 color = TextSecondary,
             )
             if (diff != null) {
+                val direction = record.resultDirection()
                 val phrase = when {
                     abs(diff) < 2 -> stringResource(R.string.insights_experiment_change_same)
                     diff > 0 -> stringResource(
@@ -1161,8 +1192,13 @@ private fun ExperimentHistoryRow(record: ExperimentArchive, onRepeat: (() -> Uni
                 Text(
                     text = stringResource(R.string.insights_experiment_change, phrase),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (diff > 2) Warning else Success,
+                    color = when (direction) {
+                        ExperimentResultDirection.EXPECTED -> Success
+                        ExperimentResultDirection.OPPOSITE -> Warning
+                        else -> TextTertiary
+                    },
                 )
+                ExperimentDirectionNote(direction)
             }
         } else {
             Text(
@@ -1192,6 +1228,16 @@ private fun ExperimentHistoryRow(record: ExperimentArchive, onRepeat: (() -> Uni
             }
         }
     }
+}
+
+@Composable
+private fun ExperimentDirectionNote(direction: ExperimentResultDirection?) {
+    if (direction != ExperimentResultDirection.OPPOSITE) return
+    Text(
+        text = stringResource(R.string.insights_experiment_change_opposite),
+        style = MaterialTheme.typography.bodySmall,
+        color = Warning,
+    )
 }
 
 @Composable

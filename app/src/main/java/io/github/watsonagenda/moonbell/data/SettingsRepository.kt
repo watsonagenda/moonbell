@@ -17,6 +17,7 @@ import io.github.watsonagenda.moonbell.domain.NightLogEntry
 import io.github.watsonagenda.moonbell.domain.RitualExperiment
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import io.github.watsonagenda.moonbell.domain.canKeepExperimentResult
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -569,8 +570,16 @@ class SettingsRepository(private val context: Context) {
     suspend fun keepExperimentOffset(now: ZonedDateTime = ZonedDateTime.now()): ExperimentArchive? {
         val snapshot = settingsSnapshot()
         val experiment = snapshot.experiment ?: return null
-        val archive = InsightsEngine.experimentComparison(snapshot, now)?.let {
+        val comparison = InsightsEngine.experimentComparison(snapshot, now)
+        val archive = comparison?.let {
             ExperimentArchive.of(experiment, it, System.currentTimeMillis(), applied = true)
+        }
+        // The two-run gate lives here, not just in the hidden button, so a
+        // stale UI cannot keep a single noisy result.
+        if (comparison == null ||
+            !canKeepExperimentResult(experiment, comparison, snapshot.experimentHistory)
+        ) {
+            return null
         }
         var stored: ExperimentArchive? = null
         context.moonbellDataStore.edit { prefs ->

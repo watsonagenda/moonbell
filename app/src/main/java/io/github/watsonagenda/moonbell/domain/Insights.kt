@@ -75,6 +75,47 @@ data class ExperimentComparison(
         }
 }
 
+enum class ExperimentResultDirection { SAME, EXPECTED, OPPOSITE }
+
+fun ExperimentComparison.resultDirection(): ExperimentResultDirection? =
+    resultDirection(experiment.deltaMinutes, differenceMinutes)
+
+fun ExperimentArchive.resultDirection(): ExperimentResultDirection? =
+    resultDirection(deltaMinutes, differenceMinutes)
+
+private fun resultDirection(
+    deltaMinutes: Int,
+    differenceMinutes: Double?,
+): ExperimentResultDirection? {
+    val difference = differenceMinutes ?: return null
+    return when {
+        abs(difference) < 2 -> ExperimentResultDirection.SAME
+        (deltaMinutes < 0) == (difference < 0) -> ExperimentResultDirection.EXPECTED
+        else -> ExperimentResultDirection.OPPOSITE
+    }
+}
+
+/** Two same-direction runs of the same setup guard against one noisy week. */
+fun canKeepExperimentResult(
+    experiment: RitualExperiment,
+    comparison: ExperimentComparison,
+    history: List<ExperimentArchive>,
+): Boolean {
+    if (!comparison.finished) return false
+    val direction = resultDirection(
+        experiment.deltaMinutes,
+        comparison.differenceMinutes,
+    ) ?: return false
+    if (direction == ExperimentResultDirection.SAME) return false
+    val previous = history.maxByOrNull { it.endEpochDay } ?: return false
+    if (previous.stepKey != experiment.stepKey ||
+        previous.deltaMinutes != experiment.deltaMinutes
+    ) {
+        return false
+    }
+    return previous.resultDirection() == direction
+}
+
 data class InsightsReport(
     val start: LocalDate,
     val end: LocalDate,
