@@ -1,6 +1,10 @@
 name: Wear OS smoke test
 
 on:
+  pull_request:
+    paths:
+      - "wear/**"
+      - ".github/workflows/wear.yml"
   workflow_dispatch:
 
 permissions:
