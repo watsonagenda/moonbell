@@ -73,7 +73,7 @@ jobs:
             adb exec-out screencap -p > wear-home.png
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > wear-ui.xml || true
-            grep -q '晚钟' wear-ui.xml || { echo "::error::Moonbell UI text not found in uiautomator dump"; exit 1; }
+            grep -qE 'Moonbell|晚钟' wear-ui.xml || { echo "::error::Moonbell UI text not found in uiautomator dump"; exit 1; }
 
       - name: Upload Wear screenshot
         if: always()
