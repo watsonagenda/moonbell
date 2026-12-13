@@ -108,7 +108,11 @@ object Diagnostics {
     }
 
     /** Writes a copy into cache and opens the system share sheet. */
-    fun share(context: Context): Boolean {
+    fun share(
+        context: Context,
+        subject: String = "Moonbell diagnostics",
+        message: String = "",
+    ): Boolean {
         val text = snapshot(context)
         if (text.isBlank()) return false
         return runCatching {
@@ -122,7 +126,8 @@ object Diagnostics {
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Moonbell diagnostics")
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                if (message.isNotBlank()) putExtra(Intent.EXTRA_TEXT, message)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(
