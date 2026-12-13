@@ -332,8 +332,10 @@
     <string name="reliability_test_title">测试闹钟</string>
     <string name="reliability_test_desc">通过 AlarmManager 在约 10 秒后发一条真实通知。</string>
     <string name="reliability_test_button">发送测试提醒</string>
-    <string name="reliability_test_scheduled">已排期。约 10 秒后应收到测试通知。</string>
     <string name="reliability_test_blocked">精确闹钟未获授权，请先开启权限。</string>
+    <string name="reliability_test_pending">等待测试闹钟送达……</string>
+    <string name="reliability_test_delivered">已送达——测试闹钟成功叫醒了晚钟。</string>
+    <string name="reliability_test_dropped">90 秒内未送达。把这次自检视为失败，并按下面的国产 ROM 保活向导处理。</string>
     <string name="reliability_oem_title">国产 ROM 保活向导</string>
     <string name="reliability_oem_detected">检测到：%1$s</string>
     <string name="reliability_oem_fallback">如果当前系统没有对应厂商页面，晚钟会退回应用信息页。这些设置由 ROM 管理，晚钟无法代改。</string>

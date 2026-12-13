@@ -332,8 +332,10 @@
     <string name="reliability_test_title">Test alarm</string>
     <string name="reliability_test_desc">Schedule a real notification in about 10 seconds through AlarmManager.</string>
     <string name="reliability_test_button">Send test reminder</string>
-    <string name="reliability_test_scheduled">Scheduled. You should get a notification in ~10 seconds.</string>
     <string name="reliability_test_blocked">Exact alarms are not allowed. Grant the permission first.</string>
+    <string name="reliability_test_pending">Waiting for the test alarm…</string>
+    <string name="reliability_test_delivered">Delivered — the test alarm reached Moonbell.</string>
+    <string name="reliability_test_dropped">Not delivered after 90 seconds. Treat this as a failed reliability check and use the survival guide below.</string>
     <string name="reliability_oem_title">Chinese ROM survival guide</string>
     <string name="reliability_oem_detected">Detected: %1$s</string>
     <string name="reliability_oem_fallback">If a vendor page does not exist on this build, Moonbell falls back to the app info page. These settings are managed by the ROM, not by Moonbell.</string>
