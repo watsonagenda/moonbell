@@ -145,10 +145,11 @@ AppGallery is optional; with no HarmonyOS device at hand, the alpha stays a buil
 
 Implemented in the alpha: an immersive bedside mode (keep-screen-on big clock, hidden system
 bars, lights-out countdown, next step, battery level, in-place confirmation; screen-on released after confirming), a 2×2 ArkTS service
-card (lights-out, countdown, next step, streak, tap to open), per-step on/off switches and
-15-minute offset editing, 12-step proxy reminders that follow those choices, an alarm-channel
-bedtime reminder (up to 30 min ring, snooze/close actions), in-app "I'm in bed" confirmation
-with streak, nightly + weekly snooze ledger with a weekly recap, local-only diagnostics with
+card (lights-out, countdown, next step, cumulative confirmed nights, tap to open), per-step on/off
+switches and 15-minute offset editing, 12-step proxy reminders that follow those choices, an
+alarm-channel bedtime reminder (up to 30 min ring, snooze/close actions), in-app
+"确认就寝 / Confirm bedtime" confirmation with cumulative confirmed
+nights, nightly + weekly snooze ledger with a weekly recap, local-only diagnostics with
 system-share export/clear, 7-day single-variable experiments (pick an enabled step, move it
 earlier or later by 15–60 minutes, an honest start night that never counts a night already
 confirmed, keep-or-restore at the end, mirrored on the Tonight line as "实验中 · 第 N/7 晚"),
