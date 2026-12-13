@@ -78,7 +78,7 @@ escalating cue cascade** with a hard stop:
 
 | Wave | Timing | Character |
 |---|---|---|
-| 1 | Lights-out (T+0) | Warm, personal: "It's 21:00 — time to sleep." Primary action: **I'm in bed**. |
+| 1 | Lights-out (T+0) | Warm, personal: "It's 21:00 — time to sleep." Primary action: **Confirm bedtime**. |
 | 2 | +10 min | Direct, consequence-focused; sound + vibration on the alarm channel. |
 | 3 | +20 min | Firmer: "You're still up. Phone down, eyes closed." |
 | 4 | +30 min | Final alarm-style full-screen reminder. |
@@ -92,7 +92,7 @@ future bedtime cues easier to ignore.
 
 Any of these ends the cascade immediately:
 
-- tapping **I'm in bed** (or holding the moon on the full-screen screen),
+- tapping **Confirm bedtime** (or holding the moon on the full-screen screen),
 - acknowledging from the notification.
 
 The bedtime channel uses `AudioAttributes.USAGE_ALARM`, so it sounds through Do Not

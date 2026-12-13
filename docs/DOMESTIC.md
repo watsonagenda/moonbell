@@ -12,7 +12,7 @@ open Android surface — Live Updates, notification mirroring, and (for watches)
 During the last two hours before lights-out, Moonbell posts one **Live Update** card:
 
 - Android 16+ `Notification.ProgressStyle`, one point per ritual step, a chronometer that
-  counts down to lights-out, and one action: **我上床了 / I'm in bed**.
+  counts down to lights-out, and one action: **确认就寝 / Confirm bedtime**.
 - The notification is ongoing and silent (`wind_down_live` channel, IMPORTANCE_LOW), and it
   requests promotion only when
   `Build.VERSION.SDK_INT >= 36 && NotificationManager.canPostPromotedNotifications()`.
@@ -75,10 +75,10 @@ matters.
 ### Wear OS companion (v0.5.1, shipped)
 
 - A separate `:wear` APK (`moonbell-wear-v1.0.0.apk`) with the lights-out countdown, the
-  next ritual step and one **我上床了 / I'm in bed** button. Same `applicationId` and
+  next ritual step and one **确认就寝 / Confirm bedtime** button. Same `applicationId` and
   signing key as the phone APK; install both.
 - Phone bridge in `:app` accepts the confirmation and routes it through the existing
-  strict-mode acknowledge path (streak, cancel notifications + escalation, dismiss the
+  strict-mode acknowledge path (cumulative confirmed nights, cancel notifications + escalation, dismiss the
   full-screen bedtime screen). State is pushed to the watch on launch, on request and on
   every settings change.
 - Only nodes with `isNearby == true` are addressed, so messages use the paired Bluetooth
