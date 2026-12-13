@@ -56,6 +56,9 @@ jobs:
             adb shell settings put secure user_setup_complete 1 || true
             adb shell settings put global device_provisioned 1 || true
             adb shell svc power stayon true || true
+            adb shell dumpsys battery unplug || true
+            adb emu power ac off || true
+            for i in $(seq 1 45); do adb shell dumpsys window windows | grep -q TrayInitializationOverlay || break; sleep 1; done
             adb shell settings put system screen_off_timeout 600000 || true
             adb shell pm list packages | grep moonbell || true
             adb shell input keyevent 82 || true
@@ -64,14 +67,13 @@ jobs:
             adb shell input keyevent KEYCODE_WAKEUP || true
             sleep 2
             adb shell am start -W -n io.github.watsonagenda.moonbell/io.github.watsonagenda.moonbell.wear.WearMainActivity || true
-            sleep 30
-            adb shell dumpsys activity activities | grep -i moonbell || true
+            sleep 10
             adb shell dumpsys activity exit-info io.github.watsonagenda.moonbell > wear-exit-info.txt || true
-            adb logcat -d -b crash -b main -b system -t 2000 > wear-logcat.txt || true
+            adb logcat -v threadtime -d > wear-logcat.txt || true
             adb exec-out screencap -p > wear-home.png
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > wear-ui.xml || true
-            grep -qE '晚钟|同步中|我上床了|Moonbell' wear-ui.xml || echo "::warning::Moonbell UI text not found in uiautomator dump"
+            grep -q '晚钟' wear-ui.xml || { echo "::error::Moonbell UI text not found in uiautomator dump"; exit 1; }
 
       - name: Upload Wear screenshot
         if: always()
