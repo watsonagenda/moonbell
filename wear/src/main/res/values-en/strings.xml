@@ -19,4 +19,17 @@
     <string name="complication_duration_h">%1$dh</string>
     <string name="complication_duration_m">%1$dm</string>
     <string name="complication_preview_next">Take a warm shower</string>
+<string name="wear_home_next">Next</string>
+<string name="wear_home_get_into_bed">Get into bed</string>
+<string name="wear_home_syncing">Syncing</string>
+<string name="wear_home_open_phone">Open Moonbell on your phone</string>
+<string name="wear_home_sending">Sending…</string>
+<string name="wear_home_confirm_bed">Confirm bedtime</string>
+<string name="wear_home_confirm_sent">Phone notified: bedtime confirmed</string>
+<string name="wear_home_not_connected">Phone not connected</string>
+<string name="wear_home_too_early">Not close to bedtime yet</string>
+<string name="wear_home_acked">Confirmed for tonight</string>
+<string name="wear_home_countdown_hm">%1$dh %2$dm to lights-out</string>
+<string name="wear_home_countdown_m">%1$d min to lights-out</string>
+<string name="wear_home_past_m">%1$d min past lights-out</string>
 </resources>

@@ -19,4 +19,17 @@
     <string name="complication_duration_h">%1$d时</string>
     <string name="complication_duration_m">%1$d分</string>
     <string name="complication_preview_next">泡个热水澡</string>
+<string name="wear_home_next">下一项</string>
+<string name="wear_home_get_into_bed">准备上床</string>
+<string name="wear_home_syncing">同步中</string>
+<string name="wear_home_open_phone">打开手机上的晚钟</string>
+<string name="wear_home_sending">发送中…</string>
+<string name="wear_home_confirm_bed">确认就寝</string>
+<string name="wear_home_confirm_sent">已告诉手机：确认就寝</string>
+<string name="wear_home_not_connected">未连接手机</string>
+<string name="wear_home_too_early">还没到睡前窗口</string>
+<string name="wear_home_acked">今晚已确认</string>
+<string name="wear_home_countdown_hm">距离熄灯 %1$d 小时 %2$d 分</string>
+<string name="wear_home_countdown_m">距离熄灯 %1$d 分钟</string>
+<string name="wear_home_past_m">已过熄灯 %1$d 分钟</string>
 </resources>
