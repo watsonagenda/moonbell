@@ -9,7 +9,7 @@ trusts the pair.
 - Shows the lights-out clock and a live countdown.
 - Shows the next wind-down step (for example, “Phone to the hallway”) and its time.
 - Shows tonight’s confirmation state and cumulative confirmed nights.
-- One **我上床了 / I'm in bed** button sends a nearby-node message to the phone. The phone
+- One **确认就寝 / Confirm bedtime** button sends a nearby-node message to the phone. The phone
   confirms the night through the same path as its own button: the cumulative count grows,
   notifications and the escalation chain stop, and the full-screen bedtime screen closes.
 - Refreshes automatically; if the watch starts before the phone, it asks the phone for
@@ -73,6 +73,6 @@ The two sides exchange small `DataMap` payloads on these message paths:
 |---|---|---|
 | `/moonbell/state` | phone → watch | bedtime, countdown anchor, next step, time, confirmed flag, cumulative confirmed nights |
 | `/moonbell/request_state` | watch → phone | “send me the current plan” |
-| `/moonbell/confirm_in_bed` | watch → phone | “I’m in bed” — acknowledge tonight |
+| `/moonbell/confirm_in_bed` | watch → phone | “Confirm bedtime” — acknowledge tonight |
 
 Only nearby nodes are addressed on both sides. There is no internet fallback.
