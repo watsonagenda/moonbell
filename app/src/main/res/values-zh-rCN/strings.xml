@@ -265,6 +265,9 @@
     <string name="ritual_reset_default">恢复默认</string>
     <string name="ritual_current_offset">当前：熄灯前 %1$s</string>
     <string name="action_done">完成</string>
+    <string name="settings_advanced">高级</string>
+    <string name="settings_advanced_show">展开</string>
+    <string name="settings_advanced_hide">收起</string>
 
     <!-- 诊断日志：仅本地、默认关闭、用户主动分享 -->
     <string name="settings_diagnostics">诊断日志</string>
