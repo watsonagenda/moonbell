@@ -47,6 +47,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -276,8 +278,16 @@ fun SettingRow(
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    // A row backed by its own control (a switch) already exposes its semantics;
+    // merging those rows would swallow the switch into one unclear tap target.
+    val rowSemantics = if (onClick != null && trailing == null) {
+        Modifier.semantics(mergeDescendants = true) { role = Role.Button }
+    } else {
+        Modifier
+    }
     Row(
         modifier
+            .then(rowSemantics)
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(horizontal = 18.dp, vertical = 14.dp),
