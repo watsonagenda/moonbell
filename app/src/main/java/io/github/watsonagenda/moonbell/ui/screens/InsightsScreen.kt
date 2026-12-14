@@ -397,6 +397,12 @@ private fun SummaryCard(report: InsightsReport, onTryExperiment: (String, Int) -
                     color = TextPrimary,
                 )
             }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.insights_semantics_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextTertiary,
+            )
             report.averageDelayMinutes?.let { average ->
                 Spacer(Modifier.height(4.dp))
                 Text(

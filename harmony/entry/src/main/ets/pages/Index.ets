@@ -476,7 +476,7 @@ struct Index {
     const ok = await Reminders.publishAll(context, now.getTime() < bedtime.getTime());
     Diagnostics.log(context, 'Ack', `in bed date=${night} streak=${s.streak}`);
     this.reminderStatus = ok
-      ? tr('已确认上床，今晚不再催', 'Confirmed — no more nudges tonight')
+      ? tr('已确认就寝，今晚不再催', 'Bedtime confirmed — no more nudges tonight')
       : tr('已记录，但提醒重排失败', 'Recorded, but rescheduling failed');
     CardStore.refresh(context);
     if (this.ambient) {
@@ -977,7 +977,7 @@ struct Index {
       }, (row: StepRow) => row.key)
 
       if (!this.ackedToday && this.nearBedtime) {
-        Button(tr('我上床了', 'I’m in bed'))
+        Button(tr('确认就寝', 'Confirm bedtime'))
           .width('100%')
           .height(52)
           .borderRadius(26)
@@ -1064,7 +1064,7 @@ struct Index {
           Column() {
             Text(tr('床头模式', 'Bedside clock')).fontSize(14).fontColor('#F5F3FF')
             Text(tr(
-              '屏幕常亮的大时钟、熄灯倒计时和下一项仪式；确认上床后不再常亮。',
+              '屏幕常亮的大时钟、熄灯倒计时和下一项仪式；确认就寝后不再常亮。',
               'A big always-on clock with the countdown and next step; screen-on ends after you confirm.'
             ))
             .fontSize(11)
@@ -1728,7 +1728,7 @@ struct Index {
       .justifyContent(FlexAlign.Center)
 
       if (!this.ackedToday && this.nearBedtime) {
-        Button(tr('我上床了', 'I’m in bed'))
+        Button(tr('确认就寝', 'Confirm bedtime'))
           .width('86%')
           .height(50)
           .borderRadius(25)

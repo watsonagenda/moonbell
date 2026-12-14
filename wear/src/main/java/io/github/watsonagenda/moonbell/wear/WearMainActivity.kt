@@ -1,5 +1,6 @@
 package io.github.watsonagenda.moonbell.wear
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -108,7 +109,7 @@ private fun WearHome() {
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = "晚钟",
+                text = context.getString(R.string.app_name),
                 fontSize = 11.sp,
                 letterSpacing = 2.sp,
                 color = Color(0xFFA9A5CC),
@@ -123,19 +124,19 @@ private fun WearHome() {
                     color = Color(0xFFF5F3FF),
                 )
                 Text(
-                    text = countdownText(state),
+                    text = countdownText(state, context),
                     fontSize = 12.sp,
                     color = Color(0xFFF7E8C2),
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "下一项",
+                    text = context.getString(R.string.wear_home_next),
                     fontSize = 9.sp,
                     letterSpacing = 1.sp,
                     color = Color(0xFF6E6A93),
                 )
                 Text(
-                    text = state.nextTitle.ifBlank { "准备上床" },
+                    text = state.nextTitle.ifBlank { context.getString(R.string.wear_home_get_into_bed) },
                     fontSize = 14.sp,
                     color = Color(0xFFF5F3FF),
                     textAlign = TextAlign.Center,
@@ -150,12 +151,12 @@ private fun WearHome() {
                 }
             } else {
                 Text(
-                    text = "同步中",
+                    text = context.getString(R.string.wear_home_syncing),
                     fontSize = 22.sp,
                     color = Color(0xFFF5F3FF),
                 )
                 Text(
-                    text = "打开手机上的晚钟",
+                    text = context.getString(R.string.wear_home_open_phone),
                     fontSize = 12.sp,
                     color = Color(0xFFA9A5CC),
                     textAlign = TextAlign.Center,
@@ -183,12 +184,12 @@ private fun WearHome() {
                         onClick = {
                             if (sending) return@Button
                             sending = true
-                            status = "发送中…"
+                            status = context.getString(R.string.wear_home_sending)
                             scope.launch {
                                 withContext(Dispatchers.IO) {
                                     WearMessenger.confirmInBed(context) { sent ->
                                         sending = false
-                                        status = if (sent > 0) "已告诉手机：我在床上" else "未连接手机"
+                                        status = if (sent > 0) context.getString(R.string.wear_home_confirm_sent) else context.getString(R.string.wear_home_not_connected)
                                     }
                                 }
                             }
@@ -204,14 +205,14 @@ private fun WearHome() {
                         ),
                     ) {
                         Text(
-                            text = if (sending) "发送中…" else "我上床了",
+                            text = if (sending) context.getString(R.string.wear_home_sending) else context.getString(R.string.wear_home_confirm_bed),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                         )
                     }
                 } else {
                     Text(
-                        text = "还没到睡前窗口",
+                        text = context.getString(R.string.wear_home_too_early),
                         fontSize = 12.sp,
                         color = Color(0xFFA9A5CC),
                         textAlign = TextAlign.Center,
@@ -232,13 +233,13 @@ private fun WearHome() {
     }
 }
 
-private fun countdownText(state: WearState): String {
-    if (state.acked) return "今晚已确认"
+private fun countdownText(state: WearState, context: Context): String {
+    if (state.acked) return context.getString(R.string.wear_home_acked)
     if (state.bedtimeEpochMs <= 0L) return ""
     val minutes = ((state.bedtimeEpochMs - System.currentTimeMillis()) / 60_000L).toInt()
     return when {
-        minutes > 60 -> "距离熄灯 ${minutes / 60} 小时 ${minutes % 60} 分"
-        minutes > 0 -> "距离熄灯 $minutes 分钟"
-        else -> "已过熄灯 ${-minutes} 分钟"
+        minutes > 60 -> context.getString(R.string.wear_home_countdown_hm, minutes / 60, minutes % 60)
+        minutes > 0 -> context.getString(R.string.wear_home_countdown_m, minutes)
+        else -> context.getString(R.string.wear_home_past_m, -minutes)
     }
 }

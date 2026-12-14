@@ -5,10 +5,10 @@
     <string name="tile_description">Bedtime, next ritual step and confirmation</string>
     <string name="complication_label">Moonbell bedtime countdown</string>
     <string name="tile_title">Moonbell</string>
-    <string name="tile_acked_streak">In bed · %1$d nights confirmed</string>
-    <string name="tile_acked">In bed · good night</string>
+    <string name="tile_acked_streak">Confirmed bedtime · %1$d nights</string>
+    <string name="tile_acked">Confirmed bedtime · good night</string>
     <string name="tile_open_sync">Open Moonbell on your phone</string>
-    <string name="complication_label_acked">In bed</string>
+    <string name="complication_label_acked">Confirmed</string>
     <string name="complication_label_app">Moonbell</string>
     <string name="complication_label_passed">Past</string>
     <string name="complication_label_countdown">To lights-out</string>
@@ -19,4 +19,17 @@
     <string name="complication_duration_h">%1$dh</string>
     <string name="complication_duration_m">%1$dm</string>
     <string name="complication_preview_next">Take a warm shower</string>
+<string name="wear_home_next">Next</string>
+<string name="wear_home_get_into_bed">Get into bed</string>
+<string name="wear_home_syncing">Syncing</string>
+<string name="wear_home_open_phone">Open Moonbell on your phone</string>
+<string name="wear_home_sending">Sending…</string>
+<string name="wear_home_confirm_bed">Confirm bedtime</string>
+<string name="wear_home_confirm_sent">Phone notified: bedtime confirmed</string>
+<string name="wear_home_not_connected">Phone not connected</string>
+<string name="wear_home_too_early">Not close to bedtime yet</string>
+<string name="wear_home_acked">Confirmed for tonight</string>
+<string name="wear_home_countdown_hm">%1$dh %2$dm to lights-out</string>
+<string name="wear_home_countdown_m">%1$d min to lights-out</string>
+<string name="wear_home_past_m">%1$d min past lights-out</string>
 </resources>

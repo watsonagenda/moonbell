@@ -28,18 +28,18 @@
     <string name="home_streak_none">Start tonight</string>
     <string name="home_experiment_running">Experiment · %1$s %2$s · night %3$d/7</string>
     <string name="home_experiment_done">Experiment finished · see the result</string>
-    <string name="home_im_in_bed">I’m in bed</string>
-    <string name="home_past_lights_out">Past lights-out — are you in bed?</string>
+    <string name="home_im_in_bed">Confirm bedtime</string>
+    <string name="home_past_lights_out">Past lights-out — confirm bedtime?</string>
     <string name="home_sleep_window">Sleep window %1$s</string>
     <string name="home_ritual_progress">Ritual progress</string>
     <string name="home_ritual_progress_count">%1$d/%2$d</string>
     <string name="home_goodnight_title">Good night 🌙</string>
     <string name="home_goodnight_clean_title">Got here on your own 🌙</string>
-    <string name="home_goodnight_body">You’re in bed. Wake anchor %1$s.</string>
+    <string name="home_goodnight_body">Bedtime confirmed. Wake anchor %1$s.</string>
     <string name="home_goodnight_clean_body">No borrowed time tonight. Wake anchor %1$s.</string>
     <string name="ambient_goodnight_clean">Good night · on your own</string>
     <string name="home_lights_out_passed">Lights out passed</string>
-    <string name="home_ack_prompt">Bedtime is close — heading to bed?</string>
+    <string name="home_ack_prompt">Bedtime is close — confirm bedtime?</string>
     <string name="home_bedtime">Bedtime</string>
     <string name="home_wake">Wake</string>
     <string name="home_duration_hm">%1$d h %2$d m</string>
@@ -63,7 +63,7 @@
     <string name="settings_bedtime">Bedtime</string>
     <string name="settings_wake_time">Wake-up time</string>
     <string name="settings_strict">Strict mode</string>
-    <string name="settings_strict_desc">Full-screen alarm at bedtime. No snooze — only “I’m in bed” stops it.</string>
+    <string name="settings_strict_desc">Full-screen alarm at bedtime. No snooze — only “Confirm bedtime” stops it.</string>
     <string name="settings_permissions">Permissions</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_desc">Required for every reminder</string>
@@ -92,7 +92,7 @@
     <string name="onboarding_title_2">Pick your bedtime</string>
     <string name="onboarding_body_2">Tell me when you want to be asleep. The whole evening gets computed backwards from there.</string>
     <string name="onboarding_title_3">Let it be stubborn</string>
-    <string name="onboarding_body_3">At bedtime, reminders escalate for up to 45 minutes until you confirm you’re in bed. That’s the whole point.</string>
+    <string name="onboarding_body_3">At bedtime, reminders escalate for up to 45 minutes until you confirm bedtime. That’s the whole point.</string>
     <string name="onboarding_bedtime_label">Asleep by</string>
     <string name="onboarding_wake_label">Wake up at</string>
     <string name="onboarding_duration_hint">That is %1$d hours in bed. Most adults need 7–9 hours of actual sleep — consider a shorter window.</string>
@@ -119,7 +119,7 @@
     <string name="notif_escalation_2_text">You’re still up. Phone down, eyes closed.</string>
     <string name="notif_escalation_3_title">Last call</string>
     <string name="notif_escalation_3_text">Bed. Now. Good night.</string>
-    <string name="notif_action_im_in_bed">I’m in bed</string>
+    <string name="notif_action_im_in_bed">Confirm bedtime</string>
     <string name="notif_action_open">Open</string>
 
     <!-- Protocol steps -->
@@ -148,12 +148,12 @@
     <string name="step_paper_book_title">In bed with a paper book</string>
     <string name="step_paper_book_body">Only if drowsy: print book under a dim lamp, or slow breathing. No feeds, no short videos.</string>
     <string name="step_lights_out_title">Lights out</string>
-    <string name="step_lights_out_body">Lights out. Reminders escalate for up to 45 minutes — and stop the moment you confirm you’re in bed.</string>
+    <string name="step_lights_out_body">Lights out. Reminders escalate for up to 45 minutes — and stop the moment you confirm bedtime.</string>
 
     <!-- Full-screen bedtime screen -->
     <string name="bedtime_screen_title">Time for bed</string>
     <string name="bedtime_screen_subtitle">Lights out was set for %1$s.</string>
-    <string name="bedtime_screen_hold">Hold to say good night</string>
+    <string name="bedtime_screen_hold">Hold to confirm bedtime</string>
     <string name="bedtime_screen_hold_hint">Press and hold the moon</string>
     <string name="bedtime_screen_done">Good night</string>
 
@@ -361,8 +361,8 @@
     <string name="tile_acked">Confirmed · good night</string>
     <string name="tile_rain_start">Start wind-down rain</string>
     <string name="tile_rain_playing">Rain playing · tap to stop</string>
-    <string name="shortcut_ack_short">I’m in bed</string>
-    <string name="shortcut_ack_long">Confirm you’re in bed and stop tonight’s nudges</string>
+    <string name="shortcut_ack_short">Confirm bedtime</string>
+    <string name="shortcut_ack_long">Confirm bedtime and stop tonight’s nudges</string>
     <string name="shortcut_ack_disabled">Shortcut unavailable</string>
     <string name="shortcut_ack_done">Good night — recorded</string>
     <string name="shortcut_ack_too_early">Not close to bedtime yet — try again this evening</string>
@@ -467,7 +467,8 @@
     <string name="insights_export_done">CSV saved</string>
     <string name="insights_export_failed">Could not save the CSV</string>
     <string name="insights_privacy">The CSV contains only nights and counts from this phone. Nothing is uploaded, and the app has no internet permission.</string>
-    <string name="insights_no_data">No confirmed nights yet. Tap “I’m in bed” tonight, then come back.</string>
+    <string name="insights_no_data">No confirmed nights yet. Tap “Confirm bedtime” tonight, then come back.</string>
+    <string name="insights_semantics_note">This chart shows when you confirmed bedtime, not whether you slept.</string>
     <string name="ritual_experiment_lock">Experiment in progress: “%1$s” is managed for 7 nights.</string>
     <string name="ritual_experiment_finished_lock">Experiment finished: “%1$s” is still managed by it. End the experiment in Local insights to restore the original time.</string>
     <string name="ritual_experiment_badge">Experiment</string>
