@@ -9,6 +9,14 @@ import io.github.watsonagenda.moonbell.R
  */
 object WindDownProtocol {
 
+    /** A 4-step first-run protocol: the two strongest levers plus two easy wins. */
+    val liteKeys: Set<String> = setOf(
+        "caffeine_cutoff",
+        "phone_away",
+        "paper_book",
+        "lights_out",
+    )
+
     val steps: List<RitualStepSpec> = listOf(
         RitualStepSpec(
             key = "caffeine_cutoff",
@@ -125,6 +133,9 @@ object WindDownProtocol {
     )
 
     fun spec(key: String): RitualStepSpec? = steps.firstOrNull { it.key == key }
+
+    fun defaultDisabledKeys(enabledKeys: Set<String> = liteKeys): Set<String> =
+        steps.filter { it.key !in enabledKeys }.map { it.key }.toSet()
 
     fun enabledKeys(disabledKeys: Set<String>): Set<String> =
         steps.filter { it.key !in disabledKeys }.map { it.key }.toSet()

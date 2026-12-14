@@ -195,6 +195,18 @@ class SettingsRepository(private val context: Context) {
         context.moonbellDataStore.edit { it[KEY_ONBOARDING_DONE] = done }
     }
 
+    /**
+     * First run starts quiet: four high-leverage steps, not the full 12-step
+     * wall. An absent key means the user has not chosen anything yet.
+     */
+    suspend fun setLiteProtocolDefaults() {
+        context.moonbellDataStore.edit { prefs ->
+            if (prefs[KEY_DISABLED_STEPS] == null) {
+                prefs[KEY_DISABLED_STEPS] = WindDownProtocol.defaultDisabledKeys()
+            }
+        }
+    }
+
     // --- Daytime eye care (opt-in 20-20-20) --------------------------------
 
     /** Turning the reminder off also clears the live session and counters. */
