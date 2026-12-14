@@ -240,8 +240,8 @@ object MoonbellNotifications {
         return notifyCompat(context, ID_EYE_CARE, builder.build())
     }
 
-    fun showMorningAnchor(context: Context) {
-        if (!canPost(context)) return
+    fun showMorningAnchor(context: Context): Boolean {
+        if (!canPost(context)) return false
         val strings = AppLanguage.wrap(context)
         val text = strings.getString(R.string.morning_anchor_text)
         val builder = base(context, CHANNEL_MORNING)
@@ -250,7 +250,7 @@ object MoonbellNotifications {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
-        notifyCompat(context, ID_MORNING, builder.build())
+        return notifyCompat(context, ID_MORNING, builder.build())
     }
 
     /** One quiet daily nudge: a pocket of genuinely uncommitted time exists. */

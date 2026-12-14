@@ -32,7 +32,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ACTION_STEP -> handleStep(context, app, settings, intent, now)
                     ACTION_ESCALATION -> handleEscalation(context, app, settings, intent, now)
-                    ACTION_MORNING -> handleMorning(context, settings, intent, now)
+                    ACTION_MORNING -> handleMorning(context, app, settings, intent, now)
                     ACTION_CAPSULE_START -> handleCapsuleStart(context, settings, intent, now)
                     ACTION_WHITE_SPACE -> handleWhiteSpace(context, settings, intent, now)
                 }
@@ -184,8 +184,9 @@ class ReminderReceiver : BroadcastReceiver() {
         Diagnostics.log(context, "Reminder", "capsule start night=$nightOf minutes=$minutes")
     }
 
-    private fun handleMorning(
+    private suspend fun handleMorning(
         context: Context,
+        app: MoonbellApp,
         settings: MoonbellSettings,
         intent: Intent,
         now: ZonedDateTime,
@@ -201,7 +202,9 @@ class ReminderReceiver : BroadcastReceiver() {
         }
         Diagnostics.log(context, "Reminder", "morning anchor night=$nightOf stale=$stale")
         if (stale) return
-        MoonbellNotifications.showMorningAnchor(context)
+        if (MoonbellNotifications.showMorningAnchor(context)) {
+            app.container.settingsRepository.recordMorningAnchorNote(nightOf)
+        }
     }
 
     /**

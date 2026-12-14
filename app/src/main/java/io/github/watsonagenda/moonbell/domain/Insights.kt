@@ -134,6 +134,9 @@ data class InsightsReport(
     val experiment: ExperimentComparison?,
     val experimentHistory: List<ExperimentArchive> = emptyList(),
     val latestNight: NightInsight?,
+    /** Count of wake-anchor notes actually posted for nights in this period. */
+    val morningAnchorNoteCount: Int = 0,
+    val morningAnchorEnabled: Boolean = false,
 )
 
 /**
@@ -195,6 +198,8 @@ object InsightsEngine {
             experiment = experimentComparison(settings, now),
             experimentHistory = settings.experimentHistory,
             latestNight = nights.maxByOrNull { it.night },
+            morningAnchorNoteCount = morningAnchorNoteCount(settings, start, end),
+            morningAnchorEnabled = settings.morningAnchorEnabled,
         )
     }
 
@@ -295,6 +300,15 @@ object InsightsEngine {
                 val at = Instant.ofEpochMilli(event.epochMs).atZone(zone)
                 SleepPlanEngine.currentNight(at, settings.bedtime)
             }
+    }
+
+    private fun morningAnchorNoteCount(
+        settings: MoonbellSettings,
+        start: LocalDate,
+        end: LocalDate,
+    ): Int = settings.morningAnchorNoteDays.count { day ->
+        val night = LocalDate.ofEpochDay(day)
+        !night.isBefore(start) && !night.isAfter(end)
     }
 
     private fun topApp(events: List<UsageEvent>): String? = events
