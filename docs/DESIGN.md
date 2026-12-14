@@ -32,14 +32,13 @@ screen reads as "night" rather than "OLED demo".
 - **Instrument Serif** (OFL) — display only: the big bedtime numeral, headlines at
   24sp+, the wordmark. Tight tracking (-1 to -2sp) at display sizes.
 - **Manrope** (OFL, variable) — all UI text at weights 400/500/600.
-- Under a Latin locale, display text uses the bundled Instrument Serif and Chinese
-  glyphs fall back to the system face. Under a Chinese locale, display text asks
-  for the system serif face instead, because Instrument Serif carries no CJK glyphs
-  and the default system CJK face is sans — the switch keeps one serif hierarchy
-  across both languages. No CJK font is bundled.
-- Headlines at 34sp and below carry no negative tracking, so a headline reads the same
-  in both languages; the tight -1 to -2sp tracking stays on the Latin display faces
-  where it was tuned.
+- Chinese display text has no serif. Instrument Serif covers only
+  Latin/Greek/Cyrillic, and the platform's default CJK face is sans — Noto Serif
+  CJK is not a system font on Android and only appears on rooted devices that
+  install it as a module. A display serif for Chinese would mean bundling a CJK
+  subset (multi-MB) or asking the user to install a font; neither is worth it for
+  this app, so the Chinese hierarchy is carried by size and weight instead. No
+  CJK font is bundled.
 - Numerals that change on a schedule (countdowns) use the serif face; time pickers
   and dense rows use Manrope.
 

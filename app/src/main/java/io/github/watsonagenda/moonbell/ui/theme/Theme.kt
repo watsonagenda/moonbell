@@ -5,11 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalConfiguration
-import java.util.Locale
 
 private val MoonbellColorScheme = darkColorScheme(
     primary = AuroraViolet,
@@ -40,15 +37,9 @@ val MoonbellShapes = Shapes(
 
 @Composable
 fun MoonbellTheme(content: @Composable () -> Unit) {
-    // Display and headline styles get their serif per locale: Instrument Serif has
-    // no CJK glyphs, so a Chinese UI would otherwise render serif English
-    // headlines next to sans Chinese ones.
-    val locales = LocalConfiguration.current.locales
-    val localeTag = (locales.takeIf { it.size() > 0 }?.get(0) ?: Locale.getDefault()).toLanguageTag()
-    val typography = remember(localeTag) { moonbellTypography(localeTag) }
     MaterialTheme(
         colorScheme = MoonbellColorScheme,
-        typography = typography,
+        typography = MoonbellTypography,
         shapes = MoonbellShapes,
         content = content,
     )

@@ -12,26 +12,13 @@ import io.github.watsonagenda.moonbell.R
 
 /**
  * Instrument Serif carries the "evening edition" mood — used for big numerals and
- * display headings. Manrope does the quiet UI work. Instrument Serif covers only
- * Latin/Greek/Cyrillic, so display text under a Chinese locale asks the system for
- * its serif face instead of silently landing on the default sans CJK face. No CJK
- * font is bundled; the APK stays small and the license list stays as-is.
+ * display headings. Manrope does the quiet UI work. Chinese text falls back to the
+ * system CJK face glyph-by-glyph, which keeps the APK small.
  */
 val SerifFamily = FontFamily(
     Font(R.font.instrument_serif, weight = FontWeight.Normal, style = FontStyle.Normal),
     Font(R.font.instrument_serif_italic, weight = FontWeight.Normal, style = FontStyle.Italic),
 )
-
-/** The platform serif face — Noto Serif CJK on Android 9+, Noto Serif SC above. */
-private val PlatformSerif: FontFamily = FontFamily.Serif
-
-/**
- * Display serif for a BCP-47 locale tag: Chinese display text shares the serif
- * look the English headline already has, without bundling a CJK font.
- */
-fun displaySerifFor(localeTag: String): FontFamily =
-    if (localeTag.startsWith("zh")) PlatformSerif else SerifFamily
-
 
 private fun manrope(weight: Int) = Font(
     resId = R.font.manrope,
@@ -47,44 +34,34 @@ val SansFamily = FontFamily(
     manrope(800),
 )
 
-/**
- * Typography for a locale tag. Display and headline styles take their serif from
- * [displaySerifFor], so a Chinese UI gets a serif headline instead of silently
- * dropping to the platform sans face while the English one stays serif.
- */
-fun moonbellTypography(localeTag: String): Typography {
-    val serif = displaySerifFor(localeTag)
-    return buildTypography(serif)
-}
-
-private fun buildTypography(serif: FontFamily): Typography = Typography(
+val MoonbellTypography = Typography(
     displayLarge = TextStyle(
-        fontFamily = serif,
+        fontFamily = SerifFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 84.sp,
         lineHeight = 88.sp,
         letterSpacing = (-2).sp,
     ),
     displayMedium = TextStyle(
-        fontFamily = serif,
+        fontFamily = SerifFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 58.sp,
         lineHeight = 62.sp,
         letterSpacing = (-1).sp,
     ),
     displaySmall = TextStyle(
-        fontFamily = serif,
+        fontFamily = SerifFamily,
         fontSize = 40.sp,
         lineHeight = 46.sp,
         letterSpacing = (-0.5).sp,
     ),
     headlineLarge = TextStyle(
-        fontFamily = serif,
+        fontFamily = SerifFamily,
         fontSize = 34.sp,
         lineHeight = 40.sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = serif,
+        fontFamily = SerifFamily,
         fontSize = 27.sp,
         lineHeight = 33.sp,
     ),
