@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
       Only the play variant ships the Wear Data Layer bridge. The foss build
       leaves this whole source set out, so the service never reaches its merged
       manifest and no Google Play services class is referenced from it.
+
+      tools:node="merge" is required for a component declared outside the main
+      manifest: without it the merger treats the element as a duplicate of
+      nothing and AAPT rejects the file.
     -->
     <service
         android:name=".wear.WearBridgeService"
-        android:exported="true">
+        android:exported="true"
+        tools:node="merge">
         <intent-filter>
             <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
             <data
