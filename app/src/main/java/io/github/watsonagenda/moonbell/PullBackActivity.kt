@@ -47,7 +47,6 @@ class PullBackActivity : ComponentActivity() {
         setContent {
             MoonbellTheme {
                 PullBackScreen(
-                    appLabel = appLabel,
                     usageText = usageText,
                     promise = promise,
                     onOpenMoonbell = {

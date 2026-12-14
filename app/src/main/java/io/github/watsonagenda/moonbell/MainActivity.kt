@@ -55,7 +55,6 @@ class MainActivity : ComponentActivity() {
             MoonbellTheme {
                 if (debugScreen == "pullback") {
                     PullBackScreen(
-                        appLabel = intent.getStringExtra("pullback_app").orEmpty(),
                         usageText = intent.getStringExtra("pullback_usage").orEmpty(),
                         promise = intent.getStringExtra("pullback_mode") ==
                             PullBackActivity.MODE_PROMISE,

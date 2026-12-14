@@ -387,7 +387,6 @@ object MoonbellNotifications {
         settings: MoonbellSettings,
         nightOf: LocalDate,
         index: Int,
-        foregroundAppLabel: String? = null,
     ) {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)
@@ -404,12 +403,7 @@ object MoonbellNotifications {
             2 -> R.string.notif_escalation_2_text
             else -> R.string.notif_escalation_3_text
         }
-        val text = strings.getString(textRes) +
-            if (foregroundAppLabel != null) {
-                strings.getString(R.string.notif_app_suffix, foregroundAppLabel)
-            } else {
-                ""
-            }
+        val text = strings.getString(textRes)
         val builder = base(context, CHANNEL_BEDTIME)
             .setContentTitle(strings.getString(titleRes))
             .setContentText(text)
@@ -423,7 +417,7 @@ object MoonbellNotifications {
     }
 
     /**
-     * The "wrap it up" check-in: shows the app we noticed plus one-tap replies
+     * The "wrap it up" check-in: shows the time spent plus one-tap replies
      * (and a budgeted "borrow 5 minutes" when the ledger still has room).
      * Returns whether the notification was actually posted.
      */
@@ -436,7 +430,7 @@ object MoonbellNotifications {
     ): Boolean {
         if (!canPost(context)) return false
         val strings = AppLanguage.wrap(context)
-        val body = strings.getString(R.string.usage_nudge_text, appLabel, usageTodayText)
+        val body = strings.getString(R.string.usage_nudge_text, usageTodayText)
         val builder = base(context, CHANNEL_USAGE)
             .setContentTitle(strings.getString(R.string.usage_nudge_title))
             .setContentText(body)
@@ -520,7 +514,7 @@ object MoonbellNotifications {
     ): Boolean {
         if (!canPost(context)) return false
         val strings = AppLanguage.wrap(context)
-        val body = strings.getString(R.string.pull_back_body, appLabel, usageText)
+        val body = strings.getString(R.string.pull_back_body, usageText)
         val pageIntent = PendingIntent.getActivity(
             context,
             760_100,
@@ -578,7 +572,7 @@ object MoonbellNotifications {
     fun showPromisePullBack(context: Context, appLabel: String, usageText: String): Boolean {
         if (!canPost(context)) return false
         val strings = AppLanguage.wrap(context)
-        val body = strings.getString(R.string.pull_back_promise_body, appLabel, usageText)
+        val body = strings.getString(R.string.pull_back_promise_body, usageText)
         val pageIntent = PendingIntent.getActivity(
             context,
             760_100,
