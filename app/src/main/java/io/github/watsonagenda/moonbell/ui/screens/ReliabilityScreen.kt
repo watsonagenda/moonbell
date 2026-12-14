@@ -127,7 +127,7 @@ fun ReliabilityScreen(settings: MoonbellSettings, onBack: () -> Unit) {
         }
 
         item { SectionLabel(stringResource(R.string.reliability_health), Modifier.padding(start = 4.dp, top = 4.dp)) }
-        item { AuditSection() }
+        item { AuditSection(settings) }
         item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column {
@@ -332,7 +332,7 @@ private fun HealthRow(
 }
 
 @Composable
-private fun AuditSection() {
+private fun AuditSection(settings: MoonbellSettings) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(0) }
     var reportMessage by remember { mutableStateOf<String?>(null) }
