@@ -333,6 +333,7 @@ private fun HealthRow(
 private fun AuditSection() {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(0) }
+    var reportMessage by remember { mutableStateOf<String?>(null) }
     val lastLightsOut = remember(refresh) {
         AuditLog.events(context).firstOrNull {
             it.event == AuditLog.EVENT_STEP_FIRED && it.detail == "lights_out"
@@ -373,19 +374,42 @@ private fun AuditSection() {
                 )
             }
             Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.audit_report_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = TextTertiary,
+            )
+            Spacer(Modifier.height(8.dp))
             GradientButton(
-                text = stringResource(R.string.audit_export),
+                text = stringResource(R.string.audit_report_missed),
                 onClick = {
                     Diagnostics.setEnabled(context, true)
-                    Diagnostics.log(context, "Audit", "bundle requested from reliability screen")
+                    Diagnostics.log(context, "Audit", "user reported last night did not ring")
                     AuditLog.bundleText(context).lineSequence().forEach { line ->
                         Diagnostics.log(context, "Audit", line)
                     }
-                    Diagnostics.share(context)
+                    val shared = Diagnostics.share(
+                        context = context,
+                        subject = context.getString(R.string.audit_report_subject),
+                        message = context.getString(R.string.audit_report_body),
+                    )
+                    reportMessage = if (shared) {
+                        null
+                    } else {
+                        context.getString(R.string.audit_report_failed)
+                    }
                     refresh++
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
+            reportMessage?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextTertiary,
+                )
+            }
         }
     }
 }
