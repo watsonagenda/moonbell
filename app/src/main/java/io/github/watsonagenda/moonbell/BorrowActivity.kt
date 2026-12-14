@@ -91,12 +91,12 @@ class BorrowActivity : ComponentActivity() {
                                 Diagnostics.log(
                                     context,
                                     "Borrow",
-                                    "challenge solved, granted remainingTonight=${result.remainingTonight} app=$appLabel",
+                                    "challenge solved, granted usedTonight=${result.usedTonight} app=$appLabel",
                                 )
                                 MoonbellNotifications.showBorrowGranted(
                                     context,
-                                    (settings.nightlyBorrowMinutes - result.remainingTonight).coerceAtLeast(0),
-                                    (settings.weeklyBorrowMinutes - result.remainingWeek).coerceAtLeast(0),
+                                    result.usedTonight,
+                                    result.usedThisWeek,
                                 )
                                 finish()
                             } else {

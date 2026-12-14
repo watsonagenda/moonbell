@@ -111,9 +111,27 @@ data class MoonbellSettings(
 
 data class BorrowResult(
     val granted: Boolean,
-    val remainingTonight: Int,
-    val remainingWeek: Int,
+    val usedTonight: Int,
+    val usedThisWeek: Int,
 )
+
+internal fun decideBorrow(
+    nightlyAllowance: Int,
+    weeklyAllowance: Int,
+    tonightUsed: Int,
+    weekUsed: Int,
+    minutes: Int,
+): BorrowResult {
+    val cappedTonightUsed = tonightUsed.coerceIn(0, nightlyAllowance.coerceAtLeast(0))
+    val cappedWeekUsed = weekUsed.coerceIn(0, weeklyAllowance.coerceAtLeast(0))
+    val remainingTonight = (nightlyAllowance.coerceAtLeast(0) - cappedTonightUsed)
+    val remainingWeek = (weeklyAllowance.coerceAtLeast(0) - cappedWeekUsed)
+    return if (minutes > remainingTonight || minutes > remainingWeek) {
+        BorrowResult(false, cappedTonightUsed, cappedWeekUsed)
+    } else {
+        BorrowResult(true, cappedTonightUsed + minutes, cappedWeekUsed + minutes)
+    }
+}
 
 class SettingsRepository(private val context: Context) {
 
@@ -427,19 +445,24 @@ class SettingsRepository(private val context: Context) {
             } else {
                 0
             }
-            val remainingTonight = (nightlyAllowance - tonightUsed).coerceAtLeast(0)
-            val remainingWeek = (weeklyAllowance - weekUsed).coerceAtLeast(0)
-            if (minutes > remainingTonight || minutes > remainingWeek) {
-                result = BorrowResult(false, remainingTonight, remainingWeek)
+            val decision = decideBorrow(
+                nightlyAllowance,
+                weeklyAllowance,
+                tonightUsed,
+                weekUsed,
+                minutes,
+            )
+            if (!decision.granted) {
+                result = decision
                 return@edit
             }
             prefs[KEY_LEDGER_NIGHT] = nightOf.toEpochDay()
-            prefs[KEY_BORROWED_TONIGHT] = tonightUsed + minutes
+            prefs[KEY_BORROWED_TONIGHT] = decision.usedTonight
             prefs[KEY_LEDGER_WEEK] = weekStart.toEpochDay()
-            prefs[KEY_BORROWED_WEEK] = weekUsed + minutes
+            prefs[KEY_BORROWED_WEEK] = decision.usedThisWeek
             prefs[KEY_USAGE_SNOOZE_UNTIL] = nowMs + minutes * 60_000L
             appendEvent(prefs, UsageEvent(nowMs, appLabel, REPLY_BORROW))
-            result = BorrowResult(true, remainingTonight - minutes, remainingWeek - minutes)
+            result = decision
         }
         return result
     }

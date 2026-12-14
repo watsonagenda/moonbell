@@ -119,11 +119,9 @@ fun UsageScreen(
     var showWeeklyDialog by remember { mutableStateOf(false) }
     var moreSettingsOpen by remember { mutableStateOf(false) }
     val weekStart = remember(ui.now) { UsageLedger.weekStart(ui.now.toLocalDate()) }
-    val remainingTonight = UsageLedger.remainingTonight(settings, ui.nightOf)
-    val remainingWeek = UsageLedger.remainingThisWeek(settings, weekStart)
     // D050: show what was spent, not what is left — an observation, not a debt.
-    val usedTonight = (settings.nightlyBorrowMinutes - remainingTonight).coerceAtLeast(0)
-    val usedWeek = (settings.weeklyBorrowMinutes - remainingWeek).coerceAtLeast(0)
+    val usedTonight = UsageLedger.usedTonight(settings, ui.nightOf)
+    val usedWeek = UsageLedger.usedThisWeek(settings, weekStart)
     val recap = remember(settings.usageEvents, ui.now, weekStart) {
         UsageLedger.recap(settings.usageEvents, ui.now, weekStart)
     }
