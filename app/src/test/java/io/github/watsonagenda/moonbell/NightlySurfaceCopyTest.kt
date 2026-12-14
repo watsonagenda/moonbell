@@ -73,7 +73,7 @@ class NightlySurfaceCopyTest {
     fun `nightly copy does not name the foreground app`() {
         val english = readStrings(Path.of("src/main/res/values/strings.xml"))
         val chinese = readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml"))
-        val appSurfaceKeys = listOf(
+        val durationOnlyKeys = listOf(
             "usage_nudge_text",
             "pull_back_body",
             "pull_back_promise_body",
@@ -83,14 +83,21 @@ class NightlySurfaceCopyTest {
         assertFalse(chinese.containsKey("notif_app_suffix"))
         assertFalse(english.containsKey("borrow_current_app"))
         assertFalse(chinese.containsKey("borrow_current_app"))
-        appSurfaceKeys.forEach { key ->
+        durationOnlyKeys.forEach { key ->
             listOf(english, chinese).forEach { strings ->
                 assertFalse(
-                    "Nightly surface $key must not contain an app-name placeholder",
-                    strings.getValue(key).contains("%1\$s"),
+                    "Nightly surface $key must carry only one duration placeholder",
+                    Regex("%\\d+\\$[sd]").findAll(strings.getValue(key)).count() != 1,
                 )
             }
         }
+
+        val notifications = Path.of("src/main/java/io/github/watsonagenda/moonbell/notify/MoonbellNotifications.kt")
+            .toFile()
+            .readText()
+        assertFalse(notifications.contains("R.string.usage_nudge_text, appLabel"))
+        assertFalse(notifications.contains("R.string.pull_back_body, appLabel"))
+        assertFalse(notifications.contains("R.string.pull_back_promise_body, appLabel"))
     }
 
     @Test
