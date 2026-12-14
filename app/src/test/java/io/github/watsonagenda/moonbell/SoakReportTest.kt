@@ -78,7 +78,8 @@ class SoakReportTest {
     }
 
     @Test
- fun inProgressNightStillExports() {
+    @Test
+    fun inProgressNightStillExports() {
         val tonight = LocalDate.of(2026, 12, 15)
         // After lights-out but inside the night window: the night in progress counts.
         val now = nowAt(tonight, 23, 30)
@@ -148,8 +149,7 @@ class SoakReportTest {
         assertEquals(10, row.borrowedMinutes)
     }
 
-    fun separatesCheckArrivalFromNotificationSent() {
-@Test
+    @Test
     fun borrowAfterMidnightStaysOnTheSameNight() {
         val tonight = LocalDate.of(2026, 12, 15)
         val night = LocalDate.of(2026, 12, 14)
