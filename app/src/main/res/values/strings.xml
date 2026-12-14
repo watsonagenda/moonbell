@@ -215,7 +215,7 @@
     <string name="usage_warm_screen_state_off">Off</string>
     <string name="usage_warm_screen_state_unknown">Not readable</string>
     <string name="usage_nudge_title">A quiet check-in</string>
-    <string name="usage_nudge_text">This app has had %1$s today. Choose what happens next.</string>
+    <string name="usage_nudge_text">You have used %1$s today. Choose what happens next.</string>
     <string name="usage_action_video">Watching video</string>
     <string name="usage_action_chat">Chatting</string>
     <string name="usage_action_work">Working</string>
@@ -227,14 +227,14 @@
     <string name="usage_pull_back_title">Pull me back</string>
     <string name="usage_pull_back_desc">After 45 minutes in a watched app, a high-priority banner appears; tap it for the wrap-up page. You can turn this off any time.</string>
     <string name="pull_back_title">Time to wrap up</string>
-    <string name="pull_back_body">You’ve spent %1$s in a watched app tonight. Open Moonbell and let the evening slow down.</string>
+    <string name="pull_back_body">You’ve spent %1$s in watched apps tonight. Open Moonbell and let the evening slow down.</string>
     <string name="pull_back_open">Open Moonbell</string>
     <string name="pull_back_snooze">%1$d more minutes</string>
     <string name="pull_back_eye">Tip: turn on the system eye comfort or night mode in display settings — it is easier on the eyes at night.</string>
     <string name="pull_back_eye_action">Open display settings</string>
     <string name="pull_back_eye_failed">Couldn’t open display settings</string>
     <string name="pull_back_promise_title">Ready to put it down?</string>
-    <string name="pull_back_promise_body">The 15 minutes you chose are up — %1$s in a watched app tonight. Put it down, or open Moonbell.</string>
+    <string name="pull_back_promise_body">The 15 minutes you chose are up — %1$s in watched apps tonight. Put it down, or open Moonbell.</string>
     <string name="usage_borrow_granted_title">Borrowed 5 minutes</string>
     <string name="usage_borrow_granted">Tonight: %1$d min used · This week: %2$d min used</string>
     <string name="usage_borrow_denied">You can stop here tonight.</string>
