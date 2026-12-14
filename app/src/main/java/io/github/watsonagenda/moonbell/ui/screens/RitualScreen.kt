@@ -171,16 +171,15 @@ fun RitualScreen(
             }
         }
         items(stepsToShow) { step ->
-            val spec = step.spec
-            val effectiveOffset = ui.settings.stepOffsets[spec.key] ?: spec.offsetMinutes
-            val locked = spec.key == lockedSpec?.key
+            val effectiveOffset = ui.settings.stepOffsets[step.key] ?: step.offsetMinutes
+            val locked = step.key == lockedSpec?.key
             RitualSpecCard(
-                spec = spec,
+                spec = step,
                 effectiveOffset = effectiveOffset,
-                enabled = spec.key !in ui.settings.disabledStepKeys,
+                enabled = step.key !in ui.settings.disabledStepKeys,
                 locked = locked,
-                onToggle = if (locked) null else ({ onToggleStep(spec.key, it) }),
-                onEdit = if (spec.key == "lights_out" || locked) null else ({ editingSpec = spec }),
+                onToggle = if (locked) null else ({ onToggleStep(step.key, it) }),
+                onEdit = if (step.key == "lights_out" || locked) null else ({ editingSpec = step }),
             )
         }
         if (folded) {
