@@ -38,7 +38,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.alarm.ReliabilityTest
+import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.OemGuidance
+import io.github.watsonagenda.moonbell.data.SoakReport
 import io.github.watsonagenda.moonbell.ui.Permissions
 import io.github.watsonagenda.moonbell.ui.components.DividerLine
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
@@ -57,7 +59,7 @@ import io.github.watsonagenda.moonbell.ui.theme.Warning
 import kotlinx.coroutines.delay
 
 @Composable
-fun ReliabilityScreen(onBack: () -> Unit) {
+fun ReliabilityScreen(settings: MoonbellSettings, onBack: () -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var refresh by remember { mutableIntStateOf(0) }
@@ -334,6 +336,7 @@ private fun AuditSection() {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(0) }
     var reportMessage by remember { mutableStateOf<String?>(null) }
+    var exportMessage by remember { mutableStateOf<String?>(null) }
     val lastLightsOut = remember(refresh) {
         AuditLog.events(context).firstOrNull {
             it.event == AuditLog.EVENT_STEP_FIRED && it.detail == "lights_out"
@@ -403,6 +406,38 @@ private fun AuditSection() {
                 modifier = Modifier.fillMaxWidth(),
             )
             reportMessage?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextTertiary,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            SettingRow(
+                title = stringResource(R.string.soak_export),
+                subtitle = stringResource(R.string.soak_export_desc),
+                onClick = {
+                    val nights = SoakReport.nights(
+                        auditEvents = AuditLog.events(context),
+                        settings = settings,
+                        now = java.time.ZonedDateTime.now(),
+                    )
+                    val shared = Diagnostics.shareText(
+                        context = context,
+                        text = SoakReport.renderCsv(nights),
+                        subject = context.getString(R.string.soak_export_subject),
+                        message = context.getString(R.string.soak_export_body),
+                        fileName = "moonbell-soak.csv",
+                    )
+                    exportMessage = if (shared) {
+                        null
+                    } else {
+                        context.getString(R.string.soak_export_failed)
+                    }
+                },
+            )
+            exportMessage?.let {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = it,

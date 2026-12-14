@@ -31,7 +31,7 @@ object BedtimeActions {
             return false
         }
         Diagnostics.log(context, "Ack", "$source night=$targetNight")
-        AuditLog.record(context, AuditLog.EVENT_ACK, source)
+        AuditLog.record(context, AuditLog.EVENT_ACK, source, targetNight.toEpochDay())
         MoonbellNotifications.cancelAll(context)
         app.container.reminderScheduler.cancelEscalations(targetNight)
         WindDownAudioService.stop(context)
