@@ -7,12 +7,24 @@ SourceCode: https://github.com/watsonagenda/moonbell
 IssueTracker: https://github.com/watsonagenda/moonbell/issues
 Changelog: https://github.com/watsonagenda/moonbell/releases
 AutoName: Moonbell
-Summary: Science-based wind-down and a bedtime alarm that keeps going
+Summary: Science-based wind-down and a firm 45-minute bedtime alarm
 
 RepoType: git
 Repo: https://github.com/watsonagenda/moonbell.git
 
 Builds:
+  - versionName: 2.13.0
+    versionCode: 23
+    commit: v2.13.0
+    subdir: app
+    gradle:
+      - yes
+  - versionName: 2.12.0
+    versionCode: 22
+    commit: v2.12.0
+    subdir: app
+    gradle:
+      - yes
   - versionName: 2.11.0
     versionCode: 21
     commit: v2.11.0
@@ -106,5 +118,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 2.11.0
-CurrentVersionCode: 21
+CurrentVersion: 2.13.0
+CurrentVersionCode: 23
