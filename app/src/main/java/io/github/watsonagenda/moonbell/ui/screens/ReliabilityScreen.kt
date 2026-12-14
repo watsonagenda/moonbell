@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -53,18 +54,29 @@ import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 import io.github.watsonagenda.moonbell.ui.theme.Success
 import io.github.watsonagenda.moonbell.ui.theme.Warning
+import kotlinx.coroutines.delay
 
 @Composable
 fun ReliabilityScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var refresh by remember { mutableIntStateOf(0) }
+    var testStatus by remember { mutableStateOf(ReliabilityTest.status(context)) }
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) refresh++
+            if (event == Lifecycle.Event.ON_RESUME) {
+                refresh++
+                testStatus = ReliabilityTest.status(context)
+            }
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(testStatus) {
+        while (testStatus == ReliabilityTest.Status.PENDING) {
+            delay(2_000L)
+            testStatus = ReliabilityTest.status(context)
+        }
     }
 
     val notificationsOk = remember(refresh) { Permissions.notificationsGranted(context) }
@@ -178,10 +190,11 @@ fun ReliabilityScreen(onBack: () -> Unit) {
                     GradientButton(
                         text = stringResource(R.string.reliability_test_button),
                         onClick = {
-                            testMessage = if (ReliabilityTest.schedule(context)) {
-                                context.getString(R.string.reliability_test_scheduled)
+                            if (ReliabilityTest.schedule(context)) {
+                                testMessage = null
+                                testStatus = ReliabilityTest.status(context)
                             } else {
-                                context.getString(R.string.reliability_test_blocked)
+                                testMessage = context.getString(R.string.reliability_test_blocked)
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -191,6 +204,24 @@ fun ReliabilityScreen(onBack: () -> Unit) {
                             text = it,
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary,
+                        )
+                    }
+                    // The verifiable part: what actually happened to the last test.
+                    val statusText = when (testStatus) {
+                        ReliabilityTest.Status.DELIVERED -> context.getString(R.string.reliability_test_delivered)
+                        ReliabilityTest.Status.DROPPED -> context.getString(R.string.reliability_test_dropped)
+                        ReliabilityTest.Status.PENDING -> context.getString(R.string.reliability_test_pending)
+                        ReliabilityTest.Status.IDLE -> null
+                    }
+                    statusText?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = when (testStatus) {
+                                ReliabilityTest.Status.DELIVERED -> Success
+                                ReliabilityTest.Status.DROPPED -> Warning
+                                else -> TextSecondary
+                            },
                         )
                     }
                 }
