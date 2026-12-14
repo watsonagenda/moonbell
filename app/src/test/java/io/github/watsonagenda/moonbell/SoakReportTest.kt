@@ -235,7 +235,13 @@ class SoakReportTest {
         assertEquals(9, blankRow.size)
         // No "null" text may leak into the cells.
         assertTrue(lines[1].contains("null").not())
-        assertTrue(blankRow[1].isEmpty())
+        // A night with no record still shows its planned lights-out, inferred
+        // from the bedtime in effect; only the chain events stay empty.
+        assertEquals("2026-11-16T22:00+08:00", blankRow[1])
+        assertTrue(blankRow[2].isEmpty())
+        assertTrue(blankRow[3].isEmpty())
+        assertTrue(blankRow[5].isEmpty())
+        assertTrue(blankRow[6].isEmpty())
     }
 
     @Test

@@ -98,6 +98,14 @@ data class AuditEntry(
         java.time.Instant.ofEpochMilli(timestampMs).atZone(java.time.ZoneId.systemDefault())
 
     /**
+     * The same instant resolved in an explicit [zone]. Callers that already
+     * know the zone they are reporting in must use this, so one report never
+     * mixes the export zone with the device's current one.
+     */
+    fun at(zone: java.time.ZoneId): java.time.ZonedDateTime =
+        java.time.Instant.ofEpochMilli(timestampMs).atZone(zone)
+
+    /**
      * The night this event belongs to. Events recorded before the night key
      * existed are mapped through the night-window rule using the bedtime in
      * effect now, which is the only inference available for them.

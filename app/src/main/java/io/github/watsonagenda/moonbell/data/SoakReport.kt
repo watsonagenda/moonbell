@@ -91,7 +91,7 @@ object SoakReport {
             )
             val fired = events.lastOrNull {
                 it.first.event == AuditLog.EVENT_STEP_FIRED && it.first.detail == "lights_out"
-            }?.first?.at()
+            }?.first?.at(zone)
             SoakNight(
                 night = night,
                 plannedLightsOutAt = planned,
@@ -107,16 +107,16 @@ object SoakReport {
                     .size * UsageLedger.BORROW_STEP_MINUTES,
                 check90At = events.lastOrNull {
                     it.first.event == AuditLog.EVENT_LATE_NIGHT_CHECK && it.first.detail == "90"
-                }?.first?.at(),
+                }?.first?.at(zone),
                 fired90At = events.lastOrNull {
                     it.first.event == AuditLog.EVENT_LATE_NIGHT_FIRED && it.first.detail == "90"
-                }?.first?.at(),
+                }?.first?.at(zone),
                 check180At = events.lastOrNull {
                     it.first.event == AuditLog.EVENT_LATE_NIGHT_CHECK && it.first.detail == "180"
-                }?.first?.at(),
+                }?.first?.at(zone),
                 fired180At = events.lastOrNull {
                     it.first.event == AuditLog.EVENT_LATE_NIGHT_FIRED && it.first.detail == "180"
-                }?.first?.at(),
+                }?.first?.at(zone),
             )
         }
     }
@@ -149,7 +149,12 @@ object SoakReport {
     }
 
     private val DATE: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE
-    private val TIME: DateTimeFormatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME
+
+    /**
+     * Minute precision: a plan of 21:30 has no meaningful seconds column, and
+     * the reader of this CSV is a person looking at last night.
+     */
+    private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mmXXX")
 
     private fun escape(value: String): String {
         val needsQuotes = value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }
