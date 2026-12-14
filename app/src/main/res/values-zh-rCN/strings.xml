@@ -496,4 +496,18 @@
     <string name="ambient_battery">%1$d%%</string>
         <string name="ambient_battery_charging">充电中 · %1$d%%</string>
     <string name="ambient_wake">起床 %1$s · 还有 %2$s</string>
+
+    <!-- 本地备份 -->
+    <string name="settings_backup">备份与恢复</string>
+    <string name="settings_backup_create">创建备份</string>
+    <string name="settings_backup_create_desc">把夜晚记录、回执、实验和设置保存为本地 JSON 快照。</string>
+    <string name="settings_backup_restore">恢复备份</string>
+    <string name="settings_backup_restore_desc">先读取备份并确认会替换什么，再执行恢复。</string>
+    <string name="settings_backup_privacy">备份只保存在你选择的文件里，Moonbell 不会上传。</string>
+    <string name="settings_backup_created">备份已保存</string>
+    <string name="settings_backup_failed">备份失败</string>
+    <string name="settings_backup_restored">备份已恢复</string>
+    <string name="settings_backup_restore_confirm_title">恢复这份备份？</string>
+    <string name="settings_backup_restore_confirm_body">来自 %1$s。会把 %2$d 个累计夜晚、%3$d 次回执和 %4$d 个实验替换为备份内容。</string>
+    <string name="settings_backup_restore_confirm_positive">恢复</string>
 </resources>

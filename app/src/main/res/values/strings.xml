@@ -497,4 +497,18 @@
     <string name="ambient_battery">%1$d%%</string>
         <string name="ambient_battery_charging">Charging · %1$d%%</string>
     <string name="ambient_wake">Wake %1$s · %2$s left</string>
+
+    <!-- Local backup -->
+    <string name="settings_backup">Backup &amp; restore</string>
+    <string name="settings_backup_create">Create backup</string>
+    <string name="settings_backup_create_desc">Save a local JSON snapshot of your nights, check-ins, experiments and settings.</string>
+    <string name="settings_backup_restore">Restore backup</string>
+    <string name="settings_backup_restore_desc">Read a saved backup, confirm what it replaces, then restore.</string>
+    <string name="settings_backup_privacy">Backups stay in the file you choose. Moonbell does not upload them.</string>
+    <string name="settings_backup_created">Backup saved</string>
+    <string name="settings_backup_failed">Backup failed</string>
+    <string name="settings_backup_restored">Backup restored</string>
+    <string name="settings_backup_restore_confirm_title">Restore this backup?</string>
+    <string name="settings_backup_restore_confirm_body">From %1$s. Replaces %2$d cumulative nights, %3$d check-ins and %4$d experiments with the backup.</string>
+    <string name="settings_backup_restore_confirm_positive">Restore</string>
 </resources>

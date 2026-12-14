@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +44,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.AppLanguage
+import io.github.watsonagenda.moonbell.data.Backup
+import io.github.watsonagenda.moonbell.data.BackupSnapshot
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.Permissions
@@ -61,6 +64,13 @@ import io.github.watsonagenda.moonbell.ui.theme.NightDeep
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
+import android.widget.Toast
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import kotlinx.coroutines.launch
 import java.time.LocalTime
 
 @Composable
@@ -80,9 +90,14 @@ fun SettingsScreen(
     onOpenReliability: () -> Unit,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var picker by remember { mutableStateOf<String?>(null) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var advancedOpen by rememberSaveable { mutableStateOf(false) }
+    var pendingRestore by remember { mutableStateOf<BackupSnapshot?>(null) }
+    val repository = remember {
+        (context.applicationContext as io.github.watsonagenda.moonbell.MoonbellApp).container.settingsRepository
+    }
     val languageTag = remember { AppLanguage.stored(context) }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -109,6 +124,38 @@ fun SettingsScreen(
         if (uri != null) {
             Diagnostics.setTreeUri(context, uri)
             refresh++
+        }
+    }
+
+    val createBackupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(Backup.MIME_TYPE),
+    ) { uri ->
+        uri?.let { target ->
+            scope.launch {
+                Backup.create(context, repository, target, version).fold(
+                    onSuccess = {
+                        Toast.makeText(context, R.string.settings_backup_created, Toast.LENGTH_SHORT).show()
+                    },
+                    onFailure = {
+                        Toast.makeText(context, R.string.settings_backup_failed, Toast.LENGTH_SHORT).show()
+                    },
+                )
+            }
+        }
+    }
+
+    val restoreBackupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        uri?.let { source ->
+            scope.launch {
+                Backup.read(context, source).fold(
+                    onSuccess = { snapshot -> pendingRestore = snapshot },
+                    onFailure = {
+                        Toast.makeText(context, R.string.settings_backup_failed, Toast.LENGTH_SHORT).show()
+                    },
+                )
+            }
         }
     }
 
@@ -395,6 +442,35 @@ fun SettingsScreen(
             }
         }
 
+        item { SectionLabel(stringResource(R.string.settings_backup), Modifier.padding(start = 4.dp, top = 4.dp)) }
+        item {
+            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                Column {
+                    SettingRow(
+                        title = stringResource(R.string.settings_backup_create),
+                        subtitle = stringResource(R.string.settings_backup_create_desc),
+                        onClick = {
+                            createBackupLauncher.launch("moonbell-backup-${LocalDate.now()}.json")
+                        },
+                    )
+                    DividerLine()
+                    SettingRow(
+                        title = stringResource(R.string.settings_backup_restore),
+                        subtitle = stringResource(R.string.settings_backup_restore_desc),
+                        onClick = { restoreBackupLauncher.launch(arrayOf(Backup.MIME_TYPE)) },
+                    )
+                }
+            }
+        }
+        item {
+            Text(
+                text = stringResource(R.string.settings_backup_privacy),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextTertiary,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+
         item { SectionLabel(stringResource(R.string.settings_about), Modifier.padding(start = 4.dp, top = 4.dp)) }
         item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
@@ -464,6 +540,51 @@ fun SettingsScreen(
             },
         )
     }
+    pendingRestore?.let { snapshot ->
+        AlertDialog(
+            onDismissRequest = { pendingRestore = null },
+            containerColor = NightDeep,
+            titleContentColor = TextPrimary,
+            title = { Text(stringResource(R.string.settings_backup_restore_confirm_title)) },
+            text = {
+                Text(
+                    text = stringResource(
+                        R.string.settings_backup_restore_confirm_body,
+                        backupDateLabel(context, snapshot.exportedAtMs),
+                        snapshot.settings.cumulativeNights,
+                        snapshot.settings.usageEvents.size,
+                        snapshot.settings.experimentHistory.size,
+                    ),
+                    color = TextSecondary,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingRestore = null
+                        scope.launch {
+                            Backup.restore(repository, snapshot).fold(
+                                onSuccess = {
+                                    Toast.makeText(context, R.string.settings_backup_restored, Toast.LENGTH_SHORT).show()
+                                },
+                                onFailure = {
+                                    Toast.makeText(context, R.string.settings_backup_failed, Toast.LENGTH_SHORT).show()
+                                },
+                            )
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_backup_restore_confirm_positive), color = AuroraTeal)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRestore = null }) {
+                    Text(stringResource(R.string.action_cancel), color = TextPrimary)
+                }
+            },
+        )
+    }
+
 }
 
 @Composable
@@ -549,3 +670,8 @@ private fun versionName(context: Context): String = try {
 } catch (_: Exception) {
     "0.1.0"
 }
+
+private fun backupDateLabel(context: Context, epochMs: Long): String =
+    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+        .withLocale(context.resources.configuration.locales[0])
+        .format(Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()))
