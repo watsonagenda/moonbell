@@ -515,4 +515,8 @@
     <string name="settings_backup_restore_confirm_title">Restore this backup?</string>
     <string name="settings_backup_restore_confirm_body">From %1$s. Replaces %2$d cumulative nights, %3$d check-ins and %4$d experiments with the backup.</string>
     <string name="settings_backup_restore_confirm_positive">Restore</string>
+
+    <!-- ritual fold & serif (task 04 w3) -->
+    <string name="ritual_fold_title">Other steps</string>
+    <string name="ritual_fold_summary">%1$d more, still open to adjust</string>
 </resources>

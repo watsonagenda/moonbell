@@ -32,7 +32,14 @@ screen reads as "night" rather than "OLED demo".
 - **Instrument Serif** (OFL) — display only: the big bedtime numeral, headlines at
   24sp+, the wordmark. Tight tracking (-1 to -2sp) at display sizes.
 - **Manrope** (OFL, variable) — all UI text at weights 400/500/600.
-- Chinese glyphs fall back per-glyph to the system CJK face; no CJK font is bundled.
+- Under a Latin locale, display text uses the bundled Instrument Serif and Chinese
+  glyphs fall back to the system face. Under a Chinese locale, display text asks
+  for the system serif face instead, because Instrument Serif carries no CJK glyphs
+  and the default system CJK face is sans — the switch keeps one serif hierarchy
+  across both languages. No CJK font is bundled.
+- Headlines at 34sp and below carry no negative tracking, so a headline reads the same
+  in both languages; the tight -1 to -2sp tracking stays on the Latin display faces
+  where it was tuned.
 - Numerals that change on a schedule (countdowns) use the serif face; time pickers
   and dense rows use Manrope.
 
