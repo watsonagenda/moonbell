@@ -96,6 +96,8 @@
     <string name="onboarding_bedtime_label">Asleep by</string>
     <string name="onboarding_wake_label">Wake up at</string>
     <string name="onboarding_duration_hint">That is %1$d hours in bed. Most adults need 7–9 hours of actual sleep — consider a shorter window.</string>
+    <string name="onboarding_reliability_title">Check the alarm</string>
+    <string name="onboarding_reliability_desc">Open Background &amp; alarms to send a real test alarm and see ROM steps.</string>
 
     <!-- Time picker -->
     <string name="picker_bedtime_title">Bedtime</string>
