@@ -30,9 +30,10 @@ teach the why behind a step, not just the what; build capacity, then step back.
 
 ## Principles
 
-1. **Celebrate independence, not compliance.** A streak rewards showing up.
-   The clean-night line rewards the night the user handled on their own — no
-   borrowed minutes, no snooze. The outcome, not the attendance.
+1. **Celebrate independence, not compliance.** A cumulative count records what
+   happened without threatening to reset. The clean-night line rewards the night the
+   user handled on their own — no borrowed minutes, no snooze. The outcome, not the
+   attendance.
 2. **Teach why, not just what.** Every ritual step carries its evidence grade
    and citation. A user who knows why screens dim sleeps without being told
    to dim them.

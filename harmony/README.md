@@ -12,11 +12,11 @@ Android APKs, so no Kotlin code is reused.
   progress bar, a 2×2 home-screen service card (lights-out, countdown, next step, tap to
   open), per-step on/off switches and 15-minute offset editing for the wind-down ritual,
   staged reminders that follow those choices, the alarm-channel bedtime reminder with
-  snooze/close actions, in-app “I’m in bed” confirmation with streaks, nightly + weekly
+  snooze/close actions, in-app “确认就寝 / Confirm bedtime” confirmation with a cumulative confirmed-nights count, nightly + weekly
   snooze ledger with a weekly recap, local-only diagnostics with system-share
   export/clear, Simplified Chinese + English. The night window now matches Android: after
   midnight the countdown, progress and confirmation stay on the night in progress until
-  eight hours after lights-out. The bedside screen also shows battery level and charging state, and while the night is in progress it shows the wake time, the time left and the current streak.
+  eight hours after lights-out. The bedside screen also shows battery level and charging state, and while the night is in progress it shows the wake time, the time left and the cumulative confirmed nights.
  7-day single-variable experiments: pick an enabled ritual step, move it earlier or later by
  15–60 minutes, and the step is locked while the run counts seven honest nights (a run
  started after lights-out begins the next evening); at the end keep the tested time or
@@ -66,10 +66,10 @@ No internet permission.
 |---|---|
 | 12-step wind-down timeline | ✅ daily proxy alarm reminders; each step can be switched off or moved ±60 min in 15-minute steps |
 | Bedside clock | ✅ keep-screen-on, dimmed big clock with countdown, next step and confirmation (brightness/keep-screen restored on exit) |
-| 2×2 home widget | ✅ ArkTS service card with bedtime, countdown, next step and streak; refreshed immediately by the app and every 30 min as a fallback |
+| 2×2 home widget | ✅ ArkTS service card with bedtime, countdown, next step and cumulative confirmed nights; refreshed immediately by the app and every 30 min as a fallback |
 | Escalating +10/+20/+30 chain | ⚠️ one alarm-channel reminder ringing up to 30 min with snooze, instead of a text escalation chain |
 | Full-screen bedtime takeover | ❌ impossible for third-party apps (`maxScreenWantAgent` is reserved) |
-| In-app “I’m in bed” + streak | ✅ |
+| In-app “确认就寝 / Confirm bedtime” + cumulative confirmed nights | ✅ |
 | Snooze ledger | ✅ nightly and weekly budgets with a weekly recap |
 | Usage awareness / app-aware escalation | ❌ no public third-party API |
 | Local diagnostics log | ✅ app sandbox; optional system-share export and clear |
