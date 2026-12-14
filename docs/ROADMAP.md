@@ -465,7 +465,7 @@ new permission — the note points at the system setting and lets the user decid
 nag on top of the evening chain — and the cutoff rows never pretend a passed window is
 still running.
 
-## v2.13 — Reliability, cumulative nights & daytime autonomy 🚀 (release-ready 2026-12-12)
+## v2.13 — Reliability, cumulative nights & daytime autonomy ✅ (released 2026-12-14)
 
 **What it is:** the app stops pretending that silence means success, stops using a
 resettable streak, and starts treating the daytime as part of the intervention.
@@ -502,8 +502,8 @@ resettable streak, and starts treating the daytime as part of the intervention.
 
 **What it deliberately is not:** no failure reports uploaded to a server, no “streak
 broke” message, no late-night countdown, no app shaming, and no new permission. The
-experiment result guard remains in review (#51): two same-direction runs of the same
-setup will be required before “keep” is offered.
+experiment result guard requires two same-direction runs of the same setup before
+“keep” is offered.
 
 ---
 
@@ -525,6 +525,5 @@ streak; `v2.7` = experiment status on Tonight and localized watch wording; `v2.8
 experiments that can move a ritual step either earlier or later; `v2.9` = proactive
 pulls into the evening; `v2.10` = the 15-minute promise follow-up and a local pull-back
 recap; `v2.11` = the once-a-night warm-screen suggestion; `v2.12` = honest ritual cutoff
-windows and opt-in daytime eye care. We do
-windows and opt-in daytime eye care; `v2.13` = visible reliability, cumulative nights and
-daytime autonomy. We do not plan a "V3" until v2 has shipped and earned it.
+windows and opt-in daytime eye care; `v2.13` = visible reliability, cumulative nights
+and daytime autonomy. We do not plan a "V3" until v2 has shipped and earned it.
