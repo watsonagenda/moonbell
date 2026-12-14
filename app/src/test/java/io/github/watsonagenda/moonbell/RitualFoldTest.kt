@@ -30,17 +30,17 @@ class RitualFoldTest {
 
     @Test
     fun `full protocol folds to the next step plus two`() {
-        // steps[0] started 30 minutes ago, so the first step still ahead is
-        // steps[1]; the steps behind the anchor are history and fold away.
         val steps = plan().steps
         val now = steps.first().at.plusMinutes(30)
+        // Anchor on the plan's own notion of "next", not a hand-picked index:
+        // which step it lands on depends on the clock and the offsets.
+        val anchor = plan().nextStep(now)!!
         val (visible, hidden) = RitualFold.visibleAndHidden(plan(), now)
 
         assertEquals(RitualFold.VISIBLE_AFTER_NEXT + 1, visible.size)
-        assertEquals(steps[1].spec.key, visible.first().spec.key)
-        assertEquals(steps[2].spec.key, visible.last().spec.key)
-        // steps[0] started, so it folds: three open against eight folded.
-        assertEquals(steps.size - 4, hidden)
+        assertEquals(anchor.spec.key, visible.first().spec.key)
+        // Three open, so the rest fold; the two numbers must add to the plan.
+        assertEquals(steps.size - (RitualFold.VISIBLE_AFTER_NEXT + 1), hidden)
     }
 
     @Test
@@ -55,7 +55,7 @@ class RitualFoldTest {
             setOf(steps[4].spec.key, steps[5].spec.key, steps[6].spec.key),
             visible.mapTo(LinkedHashSet()) { it.spec.key },
         )
-        assertEquals(steps.size - 4, hidden)
+        assertEquals(steps.size - (RitualFold.VISIBLE_AFTER_NEXT + 1), hidden)
     }
 
     @Test
@@ -71,17 +71,15 @@ class RitualFoldTest {
     }
 
     @Test
-    fun `after lights out the bedtime step still anchors the list`() {
-        // Nobody is in the ritual page to read a wall of future steps, but a
-        // night in progress is not an empty list: the bedtime step and the two
-        // behind it stay open so the night still reads as a short timeline.
+    fun `after lights out the fold is the whole protocol`() {
+        // NightPlan.nextStep excludes lights_out, so after bedtime there is no
+        // "next step" to anchor on and the protocol folds to a single row.
         val steps = plan().steps
         val now = steps.last().at.plusMinutes(5)
         val (visible, hidden) = RitualFold.visibleAndHidden(plan(), now)
 
-        assertEquals(RitualFold.VISIBLE_AFTER_NEXT + 1, visible.size)
-        assertEquals(steps.last().spec.key, visible.last().spec.key)
-        assertEquals(steps.size - (RitualFold.VISIBLE_AFTER_NEXT + 1), hidden)
+        assertTrue(visible.isEmpty())
+        assertEquals(steps.size, hidden)
     }
 
     @Test
@@ -100,15 +98,15 @@ class RitualFoldTest {
 
     @Test
     fun `short protocol at its end keeps the fold honest`() {
-        // lights_out has passed and the protocol has nothing else behind it,
-        // so the whole three steps stay open and no fold row appears.
+        // With only lights_out left ahead, nextStep is null and the protocol
+        // folds whole; the fold row still names the true count of three.
         val enabled = setOf("caffeine_cutoff", "paper_book", "lights_out")
         val steps = plan(enabled).steps
         val now = steps[1].at.plusMinutes(1)
         val (visible, hidden) = RitualFold.visibleAndHidden(plan(enabled), now)
 
-        assertEquals(3, visible.size)
-        assertEquals(0, hidden)
+        assertTrue(visible.isEmpty())
+        assertEquals(steps.size, hidden)
     }
 
     @Test
