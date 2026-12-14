@@ -78,7 +78,6 @@ class SoakReportTest {
     }
 
     @Test
-    @Test
     fun inProgressNightStillExports() {
         val tonight = LocalDate.of(2026, 12, 15)
         // After lights-out but inside the night window: the night in progress counts.
