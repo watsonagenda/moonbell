@@ -215,7 +215,7 @@
     <string name="usage_warm_screen_state_off">未开启</string>
     <string name="usage_warm_screen_state_unknown">无法读取</string>
     <string name="usage_nudge_title">安静看一眼</string>
-    <string name="usage_nudge_text">这个应用今天累计 %1$s。选一下下一步。</string>
+    <string name="usage_nudge_text">今天累计 %1$s。选一下下一步。</string>
     <string name="usage_action_video">看视频</string>
     <string name="usage_action_chat">在聊天</string>
     <string name="usage_action_work">在工作</string>
@@ -227,14 +227,14 @@
     <string name="usage_pull_back_title">刷久了拉回</string>
     <string name="usage_pull_back_desc">被勾选的应用用满 45 分钟后，弹出高优先级横幅提醒，点按进入「该收一收了」整页。可随时关闭。</string>
     <string name="pull_back_title">该收一收了</string>
-    <string name="pull_back_body">今晚在受监督的应用里已用 %1$s。打开晚钟，让晚上慢下来吧。</string>
+    <string name="pull_back_body">今晚在受监督应用中已用 %1$s。打开晚钟，让晚上慢下来吧。</string>
     <string name="pull_back_open">打开晚钟</string>
     <string name="pull_back_snooze">再刷 %1$d 分钟</string>
     <string name="pull_back_eye">顺手打开系统护眼或夜间模式，晚上的屏幕会舒服一些。</string>
     <string name="pull_back_eye_action">打开显示设置</string>
     <string name="pull_back_eye_failed">无法打开显示设置</string>
     <string name="pull_back_promise_title">现在可以放下吗？</string>
-    <string name="pull_back_promise_body">你留下的 15 分钟到了——今晚在受监督的应用里已用 %1$s。现在放下，或打开晚钟。</string>
+    <string name="pull_back_promise_body">你留下的 15 分钟到了——今晚在受监督应用中已用 %1$s。现在放下，或打开晚钟。</string>
     <string name="usage_borrow_granted_title">已借 5 分钟</string>
     <string name="usage_borrow_granted">今晚已用 %1$d 分钟 · 本周已用 %2$d 分钟</string>
     <string name="usage_borrow_denied">今晚可以在这里停下。</string>
