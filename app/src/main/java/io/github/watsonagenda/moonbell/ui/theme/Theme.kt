@@ -39,7 +39,7 @@ val MoonbellShapes = Shapes(
 fun MoonbellTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = MoonbellColorScheme,
-        typography = MoonbellTypography,
+        typography = moonbellTypography(),
         shapes = MoonbellShapes,
         content = content,
     )

@@ -181,4 +181,4 @@ Kotlin 2.4 · Jetpack Compose（BOM 2026.11）· Material 3 · 自绘液态玻�
 
 [MIT](LICENSE) © 2026 Moonbell contributors。
 
-字体：[Instrument Serif](https://github.com/google/fonts/tree/main/ofl/instrumentserif) 与 [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope)，SIL Open Font License 1.1（许可证见 `licenses/`）。图标：Material Icons，Apache 2.0。[Haze](https://github.com/chrisbanes/haze)，Apache 2.0。
+字体：[Instrument Serif](https://github.com/google/fonts/tree/main/ofl/instrumentserif)、[Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) 与 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的子集，SIL Open Font License 1.1（许可证见 `licenses/`）。图标：Material Icons，Apache 2.0。[Haze](https://github.com/chrisbanes/haze)，Apache 2.0。

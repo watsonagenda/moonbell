@@ -190,4 +190,4 @@ Issues and pull requests are welcome. Keep the philosophy intact: calm design, h
 
 [MIT](LICENSE) © 2026 Moonbell contributors.
 
-Fonts: [Instrument Serif](https://github.com/google/fonts/tree/main/ofl/instrumentserif) and [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope), SIL Open Font License 1.1 (licenses in `licenses/`). Icons: Material Icons, Apache 2.0. [Haze](https://github.com/chrisbanes/haze), Apache 2.0.
+Fonts: [Instrument Serif](https://github.com/google/fonts/tree/main/ofl/instrumentserif), [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) and a bundled subset of [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc), SIL Open Font License 1.1 (licenses in `licenses/`). Icons: Material Icons, Apache 2.0. [Haze](https://github.com/chrisbanes/haze), Apache 2.0.
