@@ -50,6 +50,11 @@ class MainActivity : ComponentActivity() {
         val seedActiveExperiment = debuggable && intent.getBooleanExtra("seed_active_experiment", false)
         val seedLaterExperiment = debuggable && intent.getBooleanExtra("seed_later_experiment", false)
         val heroHaze = debuggable && intent.getStringExtra("hero") == "haze"
+        // Deterministic screenshot states that would otherwise need scroll-and-tap.
+        val openAdvanced = debuggable && intent.getBooleanExtra("open_advanced", false)
+        val showBackupRestore = debuggable && intent.getBooleanExtra("show_backup_restore", false)
+        val openTools = debuggable && intent.getBooleanExtra("open_tools", false)
+        val seedAudit = debuggable && intent.getBooleanExtra("seed_audit", false)
 
         setContent {
             MoonbellTheme {
@@ -78,6 +83,10 @@ class MainActivity : ComponentActivity() {
                         seedExperiment = seedExperiment,
                         seedActiveExperiment = seedActiveExperiment,
                         seedLaterExperiment = seedLaterExperiment,
+                        openTools = openTools,
+                        openAdvanced = openAdvanced,
+                        showBackupRestore = showBackupRestore,
+                        seedAudit = seedAudit,
                     )
                 }
             }
