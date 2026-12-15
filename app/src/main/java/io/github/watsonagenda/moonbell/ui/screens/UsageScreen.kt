@@ -317,7 +317,7 @@ fun UsageScreen(
                     SettingRow(
                         title = stringResource(R.string.usage_budget_tonight),
                         valueText = stringResource(
-                            R.string.usage_budget_remaining,
+                            R.string.usage_budget_used,
                             usedTonight,
                         ),
                     )
@@ -325,7 +325,7 @@ fun UsageScreen(
                     SettingRow(
                         title = stringResource(R.string.usage_budget_week),
                         valueText = stringResource(
-                            R.string.usage_budget_remaining,
+                            R.string.usage_budget_used,
                             usedWeek,
                         ),
                     )
