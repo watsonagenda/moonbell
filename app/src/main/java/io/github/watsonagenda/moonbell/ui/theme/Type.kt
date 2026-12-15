@@ -152,16 +152,13 @@ private val MoonbellTypographyZh = MoonbellTypography.copy(
 )
 
 /**
+ * The single language-to-typography mapping used by the real theme.
  * Display serif follows the script: Chinese needs the bundled CJK subset, every
- * other language keeps Instrument Serif. Pure mapping so a JVM test can hold it.
+ * other language keeps Instrument Serif. Body and label styles stay on Manrope.
  */
-fun displaySerifFamily(language: String): FontFamily =
-    if (language == "zh") CjkSerifFamily else SerifFamily
+fun moonbellTypographyFor(language: String): Typography =
+    if (language == "zh") MoonbellTypographyZh else MoonbellTypography
 
-/**
- * Locale-aware typography. Body and label styles stay on Manrope either way; only
- * the display roles switch to the script's serif.
- */
 @Composable
 fun moonbellTypography(): Typography =
-    if (Locale.current.language == "zh") MoonbellTypographyZh else MoonbellTypography
+    moonbellTypographyFor(Locale.current.language)
