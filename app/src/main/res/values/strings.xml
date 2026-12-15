@@ -62,6 +62,7 @@
     <string name="step_locked">Always on</string>
     <!-- ritual fold (task 04 w3.1) -->
     <string name="ritual_fold_title">Other steps</string>
+    <string name="ritual_fold_title_settled">All steps have started</string>
     <string name="ritual_fold_summary">%1$d more, still open to adjust</string>
 
     <!-- Settings -->

@@ -185,9 +185,23 @@ fun RitualScreen(
         if (folded) {
             item {
                 GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                    // With nothing left to start, the row must not count what the
+                    // user "still owes": after bedtime "N more" reads as a debt on
+                    // a night they already closed. Describe the fact only.
+                    val settled = leadingPlanSteps.isEmpty()
                     SettingRow(
-                        title = stringResource(R.string.ritual_fold_title),
-                        subtitle = stringResource(R.string.ritual_fold_summary, hiddenCount),
+                        title = stringResource(
+                            if (settled) {
+                                R.string.ritual_fold_title_settled
+                            } else {
+                                R.string.ritual_fold_title
+                            },
+                        ),
+                        subtitle = if (settled) {
+                            null
+                        } else {
+                            stringResource(R.string.ritual_fold_summary, hiddenCount)
+                        },
                         valueText = stringResource(R.string.settings_advanced_show),
                         onClick = { showAllSteps = true },
                     )

@@ -62,6 +62,7 @@
     <string name="step_locked">始终开启</string>
     <!-- ritual fold (task 04 w3.1) -->
     <string name="ritual_fold_title">其余步骤</string>
+    <string name="ritual_fold_title_settled">各步骤均已开始</string>
     <string name="ritual_fold_summary">还有 %1$d 步，仍可调整</string>
 
     <!-- Settings -->
