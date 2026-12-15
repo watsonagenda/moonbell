@@ -8,9 +8,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.sp
 import io.github.watsonagenda.moonbell.R
-import java.util.Locale
 
 /**
  * Instrument Serif carries the "evening edition" mood — used for big numerals and
