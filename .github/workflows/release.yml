@@ -62,12 +62,12 @@ jobs:
           EOF
 
       - name: Assemble release APKs
-        run: ./gradlew --no-daemon :app:assembleRelease :wear:assembleRelease
+        run: ./gradlew --no-daemon :app:assemblePlayRelease :wear:assembleRelease
 
       - name: Verify APK signing key
         run: |
           set -euo pipefail
-          APP="app/build/outputs/apk/release/app-release.apk"
+          APP="app/build/outputs/apk/play/release/app-play-release.apk"
           WEAR="wear/build/outputs/apk/release/wear-release.apk"
           test -f "$APP"
           test -f "$WEAR"
@@ -92,7 +92,7 @@ jobs:
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           set -e
-          APK="app/build/outputs/apk/release/app-release.apk"
+          APK="app/build/outputs/apk/play/release/app-play-release.apk"
           WEAR="wear/build/outputs/apk/release/wear-release.apk"
           OUT="moonbell-${TAG}.apk"
           OUT_WEAR="moonbell-wear-${TAG}.apk"

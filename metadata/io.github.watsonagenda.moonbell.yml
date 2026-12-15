@@ -1,5 +1,5 @@
 Categories:
-  - Health
+  - Habit Tracker
 License: MIT
 AuthorName: watsonagenda
 WebSite: https://github.com/watsonagenda/moonbell
@@ -17,8 +17,11 @@ Builds:
     versionCode: 23
     commit: v2.13.0
     subdir: app
+    # Google Play services is a non-free dependency, so F-Droid builds the foss
+    # flavor: `gradle: - foss` runs `assembleFossRelease` (see the F-Droid
+    # "Submitting to F-Droid Quick Start Guide" build-metadata section).
     gradle:
-      - yes
+      - foss
   - versionName: 2.12.0
     versionCode: 22
     commit: v2.12.0

@@ -82,6 +82,30 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    /*
+     * Two distributions of the same app. `play` is what ships to Google Play
+     * and to GitHub Releases and it carries the Wear Data Layer bridge for the
+     * watch companion. `foss` is what F-Droid builds: Google Play services is
+     * a non-free dependency, so that flavor drops the library, the bridge
+     * service and the source files that touch them.
+     *
+     * Both flavors share the application ID so the identity stays one thing
+     * across every store; a foss install therefore replaces a play install
+     * rather than sitting next to it. Because the two are signed by different
+     * keys, switching between them needs one uninstall first — Android does
+     * not accept a signature change over an existing install.
+     */
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+        }
+        create("foss") {
+            dimension = "distribution"
+        }
+    }
+
 }
 
 kotlin {
@@ -105,7 +129,9 @@ dependencies {
     implementation(libs.haze.glass)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.play.services.wearable)
+    // The Wear Data Layer only ships in the play flavor; the foss flavor must
+    // never see this class, which is why it is scoped instead of shared.
+    "playImplementation"(libs.play.services.wearable)
 
     testImplementation(libs.junit)
     testImplementation(libs.json)
