@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.domain.RitualStepSpec
+import io.github.watsonagenda.moonbell.domain.RitualFold
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
@@ -67,6 +69,7 @@ fun RitualScreen(
     val context = LocalContext.current
     var picker by remember { mutableStateOf<String?>(null) }
     var editingSpec by remember { mutableStateOf<RitualStepSpec?>(null) }
+    var showAllSteps by rememberSaveable { mutableStateOf(false) }
     val night = ui.nightOf
     val experiment = ui.settings.experiment
     // While the record exists — upcoming, active or finished — the repository
@@ -78,6 +81,25 @@ fun RitualScreen(
     val lockedSpec = experiment?.let { stored ->
         WindDownProtocol.steps.firstOrNull { it.key == stored.stepKey }
     }
+    // The protocol is twelve cards. Show the live step and the two behind it
+    // and fold the rest into one row, using the wording the settings page
+    // already uses for folds, so this reads as a known gesture rather than a
+    // new control. After lights-out the fold row is the whole protocol, which
+    // is honest: nothing else in the night is still ahead.
+    // Steps the user switched off stay listed so they can be turned back on
+    // here, which is how the page behaved before the fold; the plan only knows
+    // about enabled steps. Anchor the fold on the plan, then widen the visible
+    // slice back to the full protocol order.
+    val (leadingPlanSteps, hiddenCount) = RitualFold.visibleAndHidden(ui.plan, ui.now)
+    val folded = hiddenCount > 0 && !showAllSteps
+    val stepsToShow = if (folded) {
+        val leadingKeys = leadingPlanSteps.map { it.spec.key }.toSet()
+        WindDownProtocol.steps.filter { it.key in leadingKeys }
+    } else {
+        WindDownProtocol.steps
+    }
+    // After lights-out nothing is ahead, so the fold is the whole protocol.
+    val foldRowNeeded = hiddenCount > 0
 
     LazyColumn(
         modifier = Modifier
@@ -148,17 +170,53 @@ fun RitualScreen(
                 }
             }
         }
-        items(WindDownProtocol.steps) { spec ->
-            val effectiveOffset = ui.settings.stepOffsets[spec.key] ?: spec.offsetMinutes
-            val locked = spec.key == lockedSpec?.key
+        items(stepsToShow) { step ->
+            val effectiveOffset = ui.settings.stepOffsets[step.key] ?: step.offsetMinutes
+            val locked = step.key == lockedSpec?.key
             RitualSpecCard(
-                spec = spec,
+                spec = step,
                 effectiveOffset = effectiveOffset,
-                enabled = spec.key !in ui.settings.disabledStepKeys,
+                enabled = step.key !in ui.settings.disabledStepKeys,
                 locked = locked,
-                onToggle = if (locked) null else ({ onToggleStep(spec.key, it) }),
-                onEdit = if (spec.key == "lights_out" || locked) null else ({ editingSpec = spec }),
+                onToggle = if (locked) null else ({ onToggleStep(step.key, it) }),
+                onEdit = if (step.key == "lights_out" || locked) null else ({ editingSpec = step }),
             )
+        }
+        if (folded) {
+            item {
+                GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                    // With nothing left to start, the row must not count what the
+                    // user "still owes": after bedtime "N more" reads as a debt on
+                    // a night they already closed. Describe the fact only.
+                    val settled = leadingPlanSteps.isEmpty()
+                    SettingRow(
+                        title = stringResource(
+                            if (settled) {
+                                R.string.ritual_fold_title_settled
+                            } else {
+                                R.string.ritual_fold_title
+                            },
+                        ),
+                        subtitle = if (settled) {
+                            null
+                        } else {
+                            stringResource(R.string.ritual_fold_summary, hiddenCount)
+                        },
+                        valueText = stringResource(R.string.settings_advanced_show),
+                        onClick = { showAllSteps = true },
+                    )
+                }
+            }
+        } else if (foldRowNeeded) {
+            item {
+                GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                    SettingRow(
+                        title = stringResource(R.string.ritual_fold_title),
+                        valueText = stringResource(R.string.settings_advanced_hide),
+                        onClick = { showAllSteps = false },
+                    )
+                }
+            }
         }
     }
 
