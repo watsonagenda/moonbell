@@ -122,7 +122,7 @@
     <string name="notif_bedtime_title">Lights out 🌙</string>
     <string name="notif_bedtime_text">It’s %1$s — time to sleep.</string>
     <string name="notif_escalation_0_title">Still up?</string>
-    <string name="notif_escalation_0_text">The bedtime chain is running. Confirm when you're in bed.</string>
+    <string name="notif_escalation_0_text">The bedtime chain is running. Confirm when you’re in bed.</string>
     <string name="notif_escalation_1_title">Bedtime reminder</string>
     <string name="notif_escalation_1_text">Phone down when you can. Confirming stops the chain.</string>
     <string name="notif_escalation_2_title">Third reminder</string>
