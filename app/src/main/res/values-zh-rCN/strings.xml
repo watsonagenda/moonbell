@@ -512,4 +512,11 @@
     <string name="settings_backup_restore_confirm_title">恢复这份备份？</string>
     <string name="settings_backup_restore_confirm_body">来自 %1$s。会把 %2$d 个累计夜晚、%3$d 次回执和 %4$d 个实验替换为备份内容。</string>
     <string name="settings_backup_restore_confirm_positive">恢复</string>
+
+    <!-- soak 报告导出：真机长跑 -->
+    <string name="soak_export">导出 soak 报告</string>
+    <string name="soak_export_desc">按夜导出一份 CSV，覆盖最近 30 晚：计划的熄灯时间、是否真的响过、你何时确认、借了多少分钟，以及两次深夜检查。</string>
+    <string name="soak_export_subject">Moonbell soak 报告</string>
+    <string name="soak_export_body">最近 30 晚每晚一行。空白单元格表示这一夜没有记录到对应事件。</string>
+    <string name="soak_export_failed">无法生成报告</string>
 </resources>

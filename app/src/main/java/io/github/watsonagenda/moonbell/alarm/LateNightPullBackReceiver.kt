@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import io.github.watsonagenda.moonbell.MoonbellApp
+import io.github.watsonagenda.moonbell.data.AuditLog
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.domain.LateNightPullBack
@@ -43,6 +44,15 @@ class LateNightPullBackReceiver : BroadcastReceiver() {
                 }
 
                 val foreground = UsageMonitor.foregroundPackage(context)
+                // The check itself is part of the record even when it decides
+                // not to nag: "the alarm arrived, no notification was needed"
+                // is a different outcome from "the alarm never came".
+                AuditLog.record(
+                    context,
+                    AuditLog.EVENT_LATE_NIGHT_CHECK,
+                    if (is90) "90" else "180",
+                    nightOf.toEpochDay(),
+                )
                 val decision = LateNightPullBack.Input(
                     lateNightEnabled = settings.lateNightPullBackEnabled,
                     usageEnabled = settings.usageNudgesEnabled,
@@ -65,6 +75,12 @@ class LateNightPullBackReceiver : BroadcastReceiver() {
                 // a failed post (permissions, channel) keeps the slot alive.
                 val posted = MoonbellNotifications.showLateNightPullBack(context)
                 if (posted) {
+                    AuditLog.record(
+                        context,
+                        AuditLog.EVENT_LATE_NIGHT_FIRED,
+                        if (is90) "90" else "180",
+                        nightOf.toEpochDay(),
+                    )
                     if (is90) {
                         repo.markLateNight90Done(nightOf)
                     } else {

@@ -216,7 +216,10 @@ fun MoonbellRoot(
             }
 
             showReliability -> {
-                ReliabilityScreen(onBack = { showReliability = false })
+                ReliabilityScreen(
+                    settings = settings,
+                    onBack = { showReliability = false },
+                )
             }
 
             showAmbient -> {
