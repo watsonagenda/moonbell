@@ -28,10 +28,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -71,6 +71,7 @@ fun BedtimeScreen(
 ) {
     val context = LocalContext.current
     val holdLabel = stringResource(R.string.bedtime_screen_hold)
+    val doneLabel = stringResource(R.string.bedtime_screen_done)
     var pressing by remember { mutableStateOf(false) }
     var fired by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
@@ -97,12 +98,36 @@ fun BedtimeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.weight(1f))
-            Box(
+            Text(
+                text = stringResource(R.string.bedtime_screen_title),
+                style = MaterialTheme.typography.headlineLarge,
+                color = TextPrimary,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(
+                    R.string.bedtime_screen_subtitle,
+                    MoonbellFormat.time(context, bedtime),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(28.dp))
+            Column(
                 modifier = Modifier
-                    .size(244.dp)
-                    .semantics {
-                        contentDescription = holdLabel
+                    .semantics(mergeDescendants = true) {
                         role = Role.Button
+                        // Speak the live state instead of pinning one label:
+                        // during the hold the control is no longer "hold to
+                        // confirm", and leaving the old text would tell a
+                        // screen-reader user the press did nothing.
+                        stateDescription = if (pressing) {
+                            doneLabel
+                        } else {
+                            holdLabel
+                        }
                         onClick(label = holdLabel) {
                             onConfirm()
                             true
@@ -120,49 +145,36 @@ fun BedtimeScreen(
                             },
                         )
                     },
-                contentAlignment = Alignment.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                CircularProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.size(236.dp),
-                    color = MoonCream,
-                    strokeWidth = 2.dp,
-                    trackColor = Color.White.copy(alpha = 0.07f),
+                Box(
+                    modifier = Modifier.size(244.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.size(236.dp),
+                        color = MoonCream,
+                        strokeWidth = 2.dp,
+                        trackColor = Color.White.copy(alpha = 0.07f),
+                    )
+                    CrescentMoon(size = 140.dp)
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = if (pressing) doneLabel else holdLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (pressing) MoonCream else TextSecondary,
                 )
-                CrescentMoon(size = 140.dp)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.bedtime_screen_hold_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextTertiary,
+                )
             }
-            Spacer(Modifier.height(30.dp))
-            Text(
-                text = stringResource(R.string.bedtime_screen_title),
-                style = MaterialTheme.typography.headlineLarge,
-                color = TextPrimary,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(
-                    R.string.bedtime_screen_subtitle,
-                    MoonbellFormat.time(context, bedtime),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
-                textAlign = TextAlign.Center,
-            )
             Spacer(Modifier.weight(1f))
-            Text(
-                text = stringResource(
-                    if (pressing) R.string.bedtime_screen_done else R.string.bedtime_screen_hold,
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                color = if (pressing) MoonCream else TextSecondary,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.bedtime_screen_hold_hint),
-                style = MaterialTheme.typography.labelSmall,
-                color = TextTertiary,
-            )
-            Spacer(Modifier.height(44.dp))
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
