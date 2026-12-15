@@ -72,7 +72,6 @@ class BorrowActivity : ComponentActivity() {
                 val repository = app.container.settingsRepository
                 var denied by remember { mutableStateOf(false) }
                 BorrowScreen(
-                    appLabel = appLabel,
                     denied = denied,
                     onCancel = { finish() },
                     onSolved = {
@@ -91,12 +90,12 @@ class BorrowActivity : ComponentActivity() {
                                 Diagnostics.log(
                                     context,
                                     "Borrow",
-                                    "challenge solved, granted usedTonight=${result.usedTonight} app=$appLabel",
+                                    "challenge solved, granted remainingTonight=${result.remainingTonight} app=$appLabel",
                                 )
                                 MoonbellNotifications.showBorrowGranted(
                                     context,
-                                    result.usedTonight,
-                                    result.usedThisWeek,
+                                    (settings.nightlyBorrowMinutes - result.remainingTonight).coerceAtLeast(0),
+                                    (settings.weeklyBorrowMinutes - result.remainingWeek).coerceAtLeast(0),
                                 )
                                 finish()
                             } else {
@@ -135,7 +134,6 @@ private fun newChallenge(): Challenge {
 
 @Composable
 private fun BorrowScreen(
-    appLabel: String,
     denied: Boolean,
     onCancel: () -> Unit,
     onSolved: () -> Unit,
@@ -165,14 +163,6 @@ private fun BorrowScreen(
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
             )
-            if (appLabel.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.borrow_current_app, appLabel),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = TextTertiary,
-                )
-            }
             Spacer(Modifier.height(28.dp))
             if (denied) {
                 GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
