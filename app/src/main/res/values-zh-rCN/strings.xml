@@ -122,13 +122,13 @@
     <string name="notif_bedtime_title">熄灯时间到 🌙</string>
     <string name="notif_bedtime_text">现在是 %1$s — 该睡了。</string>
     <string name="notif_escalation_0_title">还没睡？</string>
-    <string name="notif_escalation_0_text">过了熄灯时间，每一分钟都是从明天借的。</string>
-    <string name="notif_escalation_1_title">还在刷？</string>
-    <string name="notif_escalation_1_text">明天会替今晚买单。手机放下，上床。</string>
+    <string name="notif_escalation_0_text">睡前提醒还在继续；确认就寝后会停止。</string>
+    <string name="notif_escalation_1_title">睡前提醒</string>
+    <string name="notif_escalation_1_text">可以放下手机了。确认就寝后会停止提醒。</string>
     <string name="notif_escalation_2_title">第三次提醒</string>
     <string name="notif_escalation_2_text">你还没睡。手机放下，闭上眼睛。</string>
     <string name="notif_escalation_3_title">最后一次</string>
-    <string name="notif_escalation_3_text">现在，去睡。晚安。</string>
+    <string name="notif_escalation_3_text">点"确认就寝"可以停止；不确认的话，45 分钟后也会自动停下。</string>
     <string name="notif_action_im_in_bed">确认就寝</string>
     <string name="notif_action_open">打开</string>
 
@@ -242,14 +242,14 @@
     <string name="pull_back_promise_body">「%1$s」还在前台——今晚已经用了 %2$s。放下它，或者打开晚钟。</string>
     <string name="usage_borrow_granted_title">已借 5 分钟</string>
     <string name="usage_borrow_granted">今晚已用 %1$d 分钟 · 本周已用 %2$d 分钟</string>
-    <string name="usage_borrow_denied">今晚额度已用完</string>
+    <string name="usage_borrow_denied">今晚可以在这里停下。</string>
     <string name="borrow_title">借 5 分钟</string>
     <string name="borrow_hint">答对这道题，就再给你 5 分钟。</string>
     <string name="borrow_current_app">当前 App：%1$s</string>
     <string name="borrow_question">%1$d + %2$d = ?</string>
     <string name="borrow_wrong">不对，换一道再试</string>
     <string name="borrow_cancel">不借了，去睡</string>
-    <string name="borrow_denied">今晚额度已经用完了。该睡了。</string>
+    <string name="borrow_denied">今晚可以在这里停下。</string>
     <string name="borrow_close">关闭</string>
     <string name="usage_budget_title">借时额度</string>
     <string name="usage_budget_tonight">今晚</string>

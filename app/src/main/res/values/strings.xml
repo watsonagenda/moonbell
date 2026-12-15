@@ -122,13 +122,13 @@
     <string name="notif_bedtime_title">Lights out 🌙</string>
     <string name="notif_bedtime_text">It’s %1$s — time to sleep.</string>
     <string name="notif_escalation_0_title">Still up?</string>
-    <string name="notif_escalation_0_text">Every minute past bedtime is borrowed from tomorrow.</string>
-    <string name="notif_escalation_1_title">Still scrolling?</string>
-    <string name="notif_escalation_1_text">Tomorrow-you pays for this. Phone down, bed.</string>
+    <string name="notif_escalation_0_text">The bedtime chain is running. Confirm when you're in bed.</string>
+    <string name="notif_escalation_1_title">Bedtime reminder</string>
+    <string name="notif_escalation_1_text">Phone down when you can. Confirming stops the chain.</string>
     <string name="notif_escalation_2_title">Third reminder</string>
     <string name="notif_escalation_2_text">You’re still up. Phone down, eyes closed.</string>
     <string name="notif_escalation_3_title">Last call</string>
-    <string name="notif_escalation_3_text">Bed. Now. Good night.</string>
+    <string name="notif_escalation_3_text">Confirm bedtime to stop the chain; otherwise it stops after 45 minutes.</string>
     <string name="notif_action_im_in_bed">Confirm bedtime</string>
     <string name="notif_action_open">Open</string>
 
@@ -242,14 +242,14 @@
     <string name="pull_back_promise_body">%1$s is still open — %2$s this evening. Put it down, or open Moonbell.</string>
     <string name="usage_borrow_granted_title">Borrowed 5 minutes</string>
     <string name="usage_borrow_granted">Tonight: %1$d min used · This week: %2$d min used</string>
-    <string name="usage_borrow_denied">No budget left tonight</string>
+    <string name="usage_borrow_denied">You can stop here tonight.</string>
     <string name="borrow_title">Borrow 5 minutes</string>
     <string name="borrow_hint">Solve this to get 5 more minutes.</string>
     <string name="borrow_current_app">Currently using %1$s</string>
     <string name="borrow_question">%1$d + %2$d = ?</string>
     <string name="borrow_wrong">Not quite — one more</string>
     <string name="borrow_cancel">Never mind, off to bed</string>
-    <string name="borrow_denied">You’re out of budget for tonight. Time for bed.</string>
+    <string name="borrow_denied">You can stop here tonight.</string>
     <string name="borrow_close">Close</string>
     <string name="usage_budget_title">Snooze budget</string>
     <string name="usage_budget_tonight">Tonight</string>
