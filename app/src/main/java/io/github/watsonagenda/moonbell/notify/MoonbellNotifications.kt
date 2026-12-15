@@ -705,10 +705,10 @@ object MoonbellNotifications {
         return notifyCompat(context, ID_WARM, builder.build())
     }
 
-    fun showBorrowGranted(context: Context, remainingTonight: Int, remainingWeek: Int) {
+    fun showBorrowGranted(context: Context, usedTonight: Int, usedThisWeek: Int) {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)
-        val text = strings.getString(R.string.usage_borrow_granted, remainingTonight, remainingWeek)
+        val text = strings.getString(R.string.usage_borrow_granted, usedTonight, usedThisWeek)
         val builder = base(context, CHANNEL_USAGE)
             .setContentTitle(strings.getString(R.string.usage_borrow_granted_title))
             .setContentText(text)

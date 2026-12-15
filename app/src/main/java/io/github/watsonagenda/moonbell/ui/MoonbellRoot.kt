@@ -126,11 +126,6 @@ fun MoonbellRoot(
         if (seedLaterExperiment) {
             repo.seedActiveExperiment(ZonedDateTime.now(), deltaMinutes = 30)
         }
-        if (seedAudit) {
-            // One lights-out record inside the 24h window so the audit panel can be
-            // screenshotted in its "ran last night" state instead of "no data".
-            AuditLog.record(context, AuditLog.EVENT_STEP_FIRED, "lights_out")
-        }
     }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -146,6 +141,17 @@ fun MoonbellRoot(
     }
 
     val settings = settingsOrNull ?: return
+
+    LaunchedEffect(settings, seedAudit) {
+        if (seedAudit) {
+            AuditLog.record(
+                context,
+                AuditLog.EVENT_STEP_FIRED,
+                "lights_out",
+                SleepPlanEngine.currentNight(now, settings.bedtime).toEpochDay(),
+            )
+        }
+    }
     val ui = remember(settings, now) { buildMainUiState(settings, now) }
     val audioPlaying by WindDownAudioService.playing.collectAsState()
     val scope = rememberCoroutineScope()
@@ -226,7 +232,10 @@ fun MoonbellRoot(
             }
 
             showReliability -> {
-                ReliabilityScreen(onBack = { showReliability = false })
+                ReliabilityScreen(
+                    settings = settings,
+                    onBack = { showReliability = false },
+                )
             }
 
             showAmbient -> {

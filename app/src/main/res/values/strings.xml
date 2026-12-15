@@ -254,7 +254,7 @@
     <string name="usage_budget_title">Snooze budget</string>
     <string name="usage_budget_tonight">Tonight</string>
     <string name="usage_budget_week">This week</string>
-    <string name="usage_budget_remaining">%1$d min used</string>
+    <string name="usage_budget_used">%1$d min used</string>
     <string name="usage_budget_used_up">Used up</string>
     <string name="usage_allowance_night">Nightly allowance</string>
     <string name="usage_allowance_week">Weekly allowance</string>
@@ -520,4 +520,11 @@
     <string name="settings_backup_restore_confirm_body">From %1$s. Replaces %2$d cumulative nights, %3$d check-ins and %4$d experiments with the backup.</string>
     <string name="settings_backup_restore_confirm_positive">Restore</string>
 
+
+    <!-- Soak report (task book 04, work order 2) -->
+    <string name="soak_export">Export soak report</string>
+    <string name="soak_export_desc">Save one CSV row per night for the last 30 nights: planned lights-out, whether it actually rang, when you confirmed, borrowed minutes and both late-night checks.</string>
+    <string name="soak_export_subject">Moonbell soak report</string>
+    <string name="soak_export_body">One row per night for the last 30 nights. Empty cells mean the chain did not record that event.</string>
+    <string name="soak_export_failed">Could not prepare the report</string>
 </resources>
