@@ -101,14 +101,14 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 Diagnostics.log(
                     context,
                     "Action",
-                    "borrow granted=${result.granted} remainingTonight=${result.remainingTonight} " +
-                        "remainingWeek=${result.remainingWeek} app=$appLabel",
+                    "borrow granted=${result.granted} usedTonight=${result.usedTonight} " +
+                        "usedThisWeek=${result.usedThisWeek} app=$appLabel",
                 )
                 if (result.granted) {
                     MoonbellNotifications.showBorrowGranted(
                         context,
-                        result.remainingTonight,
-                        result.remainingWeek,
+                        result.usedTonight,
+                        result.usedThisWeek,
                     )
                 }
             } finally {

@@ -37,25 +37,31 @@ object UsageLedger {
     fun remainingTonight(
         settings: MoonbellSettings,
         nightOf: LocalDate,
-    ): Int {
-        val used = if (settings.ledgerNightEpochDay == nightOf.toEpochDay()) {
-            settings.borrowedTonightMinutes
-        } else {
-            0
-        }
-        return (settings.nightlyBorrowMinutes - used).coerceAtLeast(0)
-    }
+    ): Int = (settings.nightlyBorrowMinutes.coerceAtLeast(0) - usedTonight(settings, nightOf))
+        .coerceAtLeast(0)
 
     fun remainingThisWeek(
         settings: MoonbellSettings,
         weekStart: LocalDate,
-    ): Int {
-        val used = if (settings.ledgerWeekStartEpochDay == weekStart.toEpochDay()) {
-            settings.borrowedThisWeekMinutes
-        } else {
-            0
-        }
-        return (settings.weeklyBorrowMinutes - used).coerceAtLeast(0)
+    ): Int = (settings.weeklyBorrowMinutes.coerceAtLeast(0) - usedThisWeek(settings, weekStart))
+        .coerceAtLeast(0)
+
+    fun usedTonight(
+        settings: MoonbellSettings,
+        nightOf: LocalDate,
+    ): Int = if (settings.ledgerNightEpochDay == nightOf.toEpochDay()) {
+        settings.borrowedTonightMinutes.coerceIn(0, settings.nightlyBorrowMinutes.coerceAtLeast(0))
+    } else {
+        0
+    }
+
+    fun usedThisWeek(
+        settings: MoonbellSettings,
+        weekStart: LocalDate,
+    ): Int = if (settings.ledgerWeekStartEpochDay == weekStart.toEpochDay()) {
+        settings.borrowedThisWeekMinutes.coerceIn(0, settings.weeklyBorrowMinutes.coerceAtLeast(0))
+    } else {
+        0
     }
 
     fun canBorrow(

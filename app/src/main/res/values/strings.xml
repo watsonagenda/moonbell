@@ -250,7 +250,7 @@
     <string name="usage_budget_title">Snooze budget</string>
     <string name="usage_budget_tonight">Tonight</string>
     <string name="usage_budget_week">This week</string>
-    <string name="usage_budget_remaining">%1$d min used</string>
+    <string name="usage_budget_used">%1$d min used</string>
     <string name="usage_budget_used_up">Used up</string>
     <string name="usage_allowance_night">Nightly allowance</string>
     <string name="usage_allowance_week">Weekly allowance</string>
