@@ -533,12 +533,12 @@ private fun TonightToolsCard(
                 DividerLine()
                 SettingRow(
                     title = stringResource(R.string.usage_budget_tonight),
-                    valueText = stringResource(R.string.usage_budget_remaining, usedTonight),
+                    valueText = stringResource(R.string.usage_budget_used, usedTonight),
                 )
                 DividerLine()
                 SettingRow(
                     title = stringResource(R.string.usage_budget_week),
-                    valueText = stringResource(R.string.usage_budget_remaining, usedWeek),
+                    valueText = stringResource(R.string.usage_budget_used, usedWeek),
                 )
                 DividerLine()
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
