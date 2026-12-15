@@ -250,7 +250,7 @@
     <string name="usage_budget_title">借时额度</string>
     <string name="usage_budget_tonight">今晚</string>
     <string name="usage_budget_week">本周</string>
-    <string name="usage_budget_remaining">已用 %1$d 分钟</string>
+    <string name="usage_budget_used">已用 %1$d 分钟</string>
     <string name="usage_budget_used_up">已用完</string>
     <string name="usage_allowance_night">每晚额度</string>
     <string name="usage_allowance_week">每周额度</string>
