@@ -12,9 +12,6 @@ import kotlinx.coroutines.launch
  * moment the wearable dependency left its classpath.
  */
 object SurfacePush {
-    /** True in the variants that ship the Wear Data Layer bridge. */
-    val watchCompanionAvailable: Boolean = true
-
     suspend fun toWatch(context: Context, settings: MoonbellSettings? = null) {
         WearSync.pushState(context, settings)
     }
