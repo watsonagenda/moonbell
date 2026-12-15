@@ -32,17 +32,7 @@ screen reads as "night" rather than "OLED demo".
 - **Instrument Serif** (OFL) — display only: the big bedtime numeral, headlines at
   24sp+, the wordmark. Tight tracking (-1 to -2sp) at display sizes.
 - **Manrope** (OFL, variable) — all UI text at weights 400/500/600.
-- **Noto Serif SC** (OFL, bundled subset) — the Chinese display face. Android ships
-  no CJK serif, so Chinese headlines would otherwise fall back to the platform's
-  sans CJK face and the serif hierarchy would exist only in English. The bundled
-  file covers GB2312 level 1 (3755 common characters) plus ASCII and the CJK
-  punctuation the copy uses, which keeps it to ~1.5 MB.
-- Regenerating the CJK subset: download `NotoSerifSC[wght].ttf` from
-  `google/fonts/ofl/notoserifsc`, pin the weight with
-  `fonttools varLib.instancer ... wght=400 --update-name-table`, then
-  `fonttools subset ... --text-file=<GB2312 level-1 + ASCII + punctuation>`.
-  Add any rare character a new string needs and re-run; otherwise that glyph alone
-  falls back to the system sans face.
+- Chinese glyphs fall back per-glyph to the system CJK face; no CJK font is bundled.
 - Numerals that change on a schedule (countdowns) use the serif face; time pickers
   and dense rows use Manrope.
 
@@ -100,3 +90,44 @@ The 1Hz aurora is a deliberate product decision: a bedtime app must not animate 
 - Citations are visible on the ritual cards and in [SCIENCE.md](SCIENCE.md); the app
   never implies more certainty than the literature supports.
 - The bedtime screen is deliberately the only screen with no playful motion.
+
+## Reproducing the screenshots
+
+Everything runs on GitHub Actions: run `Instrumented tests & screenshots` against
+the branch (`gh workflow run "Instrumented tests & screenshots" -R watsonagenda/moonbell
+--ref <branch>`). It installs the debug APK on a Pixel 6 emulator, walks the screens
+with `am start` debug extras, and uploads `moonbell-screenshots`. No local build, no
+local emulator — the APK and the screenshots must match what a user would get.
+
+Each launch passes a debug extra; only the `screen`/`language`/`seed_*` ones read
+state, the rest set initial UI state so no tap has to guess a coordinate. All of them
+are ignored in release builds (`FLAG_DEBUGGABLE` gate in `MainActivity`).
+
+| Screenshot | `screen` / extras | What it proves |
+|---|---|---|
+| `00-onboarding-zh` | _(none, first run)_ | onboarding first screen |
+| `01-tonight-zh` | `tonight` | next step, hero, bedtime time |
+| `01b-tonight-experiment-zh` | `tonight` + `seed_active_experiment` | experiment lock banner |
+| `01c-tonight-experiment-done-zh` | `tonight` + `seed_experiment` | experiment finished banner |
+| `01d-tonight-experiment-later-zh` | `tonight` + `seed_later_experiment` | experiment moved later |
+| `02-ritual-zh` | `ritual` | protocol list against the fold |
+| `03-settings-zh` | `settings` | settings top half |
+| `03b-settings-more-zh` | `settings` + scroll | settings bottom half |
+| `03d-reliability-audit-zh` | `reliability` + `seed_audit` | audit panel with a lights-out record inside 24h (not "no data") |
+| `03d1…03d3-insights-*` | `insights` + `seed_insights` | insights cards, weekday/regularity/history/experiment |
+| `03e-ambient-zh` | `ambient` | bedside screen |
+| `04-usage-zh` / `04b` / `04c` | `usage` + scrolls | usage budgets and comfort copy |
+| `04d-ritual-zh` | `ritual` | fold mid-protocol |
+| `04e-tonight-tools-closed-zh` | `tonight` | tools fold collapsed (default) |
+| `04f-tonight-tools-open-zh` | `tonight` + `open_tools` | tools fold expanded, rows visible |
+| `05-settings-advanced-closed-zh` | `settings` | Advanced fold collapsed |
+| `05b-settings-advanced-open-zh` | `settings` + `open_advanced` | Advanced fold expanded |
+| `05c-settings-backup-zh` | `settings` + scroll | backup create/restore rows |
+| `05d-settings-restore-confirm-zh` | `settings` + `show_backup_restore` | restore confirmation dialog |
+| `05-bedtime-zh` | `bedtime` | strict bedtime screen |
+| `06-tonight-en` | `tonight` + `language en-US` | English parity |
+| `07-pullback-zh` / `07b` | `pullback` + `pullback_*` | late-night pull-back and its promise variant |
+
+When a surface's layout changes, keep its row honest: the seed parameters are the
+only thing standing between a screenshot and a stale image, so update both the
+extra and the row at the same time.

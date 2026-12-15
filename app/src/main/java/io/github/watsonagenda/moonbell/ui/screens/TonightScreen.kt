@@ -79,12 +79,15 @@ fun TonightScreen(
     onToggleAudio: () -> Unit = {},
     hazeState: HazeState? = null,
     heroHaze: Boolean = true,
+    toolsInitiallyOpen: Boolean = false,
 ) {
     val context = LocalContext.current
-    var toolsOpen by rememberSaveable { mutableStateOf(false) }
+    var toolsOpen by rememberSaveable { mutableStateOf(toolsInitiallyOpen) }
     val weekStart = remember(ui.now) { UsageLedger.weekStart(ui.now.toLocalDate()) }
-    val usedTonight = UsageLedger.usedTonight(ui.settings, ui.nightOf)
-    val usedWeek = UsageLedger.usedThisWeek(ui.settings, weekStart)
+    val remainingTonight = UsageLedger.remainingTonight(ui.settings, ui.nightOf)
+    val remainingWeek = UsageLedger.remainingThisWeek(ui.settings, weekStart)
+    val usedTonight = (ui.settings.nightlyBorrowMinutes - remainingTonight).coerceAtLeast(0)
+    val usedWeek = (ui.settings.weeklyBorrowMinutes - remainingWeek).coerceAtLeast(0)
     val recap = remember(ui.settings.usageEvents, ui.now, weekStart) {
         UsageLedger.recap(ui.settings.usageEvents, ui.now, weekStart)
     }
@@ -533,12 +536,12 @@ private fun TonightToolsCard(
                 DividerLine()
                 SettingRow(
                     title = stringResource(R.string.usage_budget_tonight),
-                    valueText = stringResource(R.string.usage_budget_used, usedTonight),
+                    valueText = stringResource(R.string.usage_budget_remaining, usedTonight),
                 )
                 DividerLine()
                 SettingRow(
                     title = stringResource(R.string.usage_budget_week),
-                    valueText = stringResource(R.string.usage_budget_used, usedWeek),
+                    valueText = stringResource(R.string.usage_budget_remaining, usedWeek),
                 )
                 DividerLine()
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {

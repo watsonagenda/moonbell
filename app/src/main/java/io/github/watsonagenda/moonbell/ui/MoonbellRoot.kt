@@ -60,6 +60,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.audio.WindDownAudioService
 import io.github.watsonagenda.moonbell.MoonbellApp
+import io.github.watsonagenda.moonbell.data.AuditLog
 import io.github.watsonagenda.moonbell.data.SettingsRepository
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
@@ -91,6 +92,10 @@ fun MoonbellRoot(
     seedExperiment: Boolean = false,
     seedActiveExperiment: Boolean = false,
     seedLaterExperiment: Boolean = false,
+    openAdvanced: Boolean = false,
+    showBackupRestore: Boolean = false,
+    seedAudit: Boolean = false,
+    openTools: Boolean = false,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MoonbellApp
@@ -120,6 +125,11 @@ fun MoonbellRoot(
         }
         if (seedLaterExperiment) {
             repo.seedActiveExperiment(ZonedDateTime.now(), deltaMinutes = 30)
+        }
+        if (seedAudit) {
+            // One lights-out record inside the 24h window so the audit panel can be
+            // screenshotted in its "ran last night" state instead of "no data".
+            AuditLog.record(context, AuditLog.EVENT_STEP_FIRED, "lights_out")
         }
     }
 
@@ -216,10 +226,7 @@ fun MoonbellRoot(
             }
 
             showReliability -> {
-                ReliabilityScreen(
-                    settings = settings,
-                    onBack = { showReliability = false },
-                )
+                ReliabilityScreen(onBack = { showReliability = false })
             }
 
             showAmbient -> {
@@ -306,6 +313,7 @@ fun MoonbellRoot(
                     when (tab) {
                         0 -> TonightScreen(
                             ui = ui,
+                            toolsInitiallyOpen = openTools,
                             onAck = onAck,
                             onOpenAmbient = { showAmbient = true },
                             onOpenInsights = { showInsights = true },
@@ -334,6 +342,8 @@ fun MoonbellRoot(
                         )
                         else -> SettingsScreen(
                             ui = ui,
+                            openAdvanced = openAdvanced,
+                            showBackupRestore = showBackupRestore,
                             onEditBedtime = { scope.launch { repo.setBedtime(it) } },
                             onEditWake = { scope.launch { repo.setWakeTime(it) } },
                             onMorningAnchorChange = { scope.launch { repo.setMorningAnchorEnabled(it) } },

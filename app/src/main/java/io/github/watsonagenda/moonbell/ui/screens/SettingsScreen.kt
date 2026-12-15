@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +77,8 @@ import java.time.LocalTime
 @Composable
 fun SettingsScreen(
     ui: MainUiState,
+    openAdvanced: Boolean = false,
+    showBackupRestore: Boolean = false,
     onEditBedtime: (LocalTime) -> Unit,
     onEditWake: (LocalTime) -> Unit,
     onMorningAnchorChange: (Boolean) -> Unit,
@@ -95,6 +98,20 @@ fun SettingsScreen(
     var showLanguageDialog by remember { mutableStateOf(false) }
     var advancedOpen by rememberSaveable { mutableStateOf(false) }
     var pendingRestore by remember { mutableStateOf<BackupSnapshot?>(null) }
+    // Debug-only entry: open the Advanced fold, or surface the restore confirm
+    // dialog, so CI screenshots each state without tapping through the page.
+    LaunchedEffect(openAdvanced) {
+        if (openAdvanced) advancedOpen = true
+    }
+    LaunchedEffect(showBackupRestore) {
+        if (showBackupRestore) {
+            pendingRestore = BackupSnapshot(
+                exportedAtMs = System.currentTimeMillis(),
+                appVersion = "screenshot",
+                settings = ui.settings,
+            )
+        }
+    }
     val repository = remember {
         (context.applicationContext as io.github.watsonagenda.moonbell.MoonbellApp).container.settingsRepository
     }
