@@ -79,9 +79,10 @@ fun TonightScreen(
     onToggleAudio: () -> Unit = {},
     hazeState: HazeState? = null,
     heroHaze: Boolean = true,
+    toolsInitiallyOpen: Boolean = false,
 ) {
     val context = LocalContext.current
-    var toolsOpen by rememberSaveable { mutableStateOf(false) }
+    var toolsOpen by rememberSaveable { mutableStateOf(toolsInitiallyOpen) }
     val weekStart = remember(ui.now) { UsageLedger.weekStart(ui.now.toLocalDate()) }
     val usedTonight = UsageLedger.usedTonight(ui.settings, ui.nightOf)
     val usedWeek = UsageLedger.usedThisWeek(ui.settings, weekStart)
