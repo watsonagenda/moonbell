@@ -142,14 +142,18 @@ fun MoonbellRoot(
 
     val settings = settingsOrNull ?: return
 
+    var auditSeedComplete by remember(seedAudit) { mutableStateOf(!seedAudit) }
     LaunchedEffect(settings, seedAudit) {
-        if (seedAudit) {
+        if (seedAudit && !auditSeedComplete) {
+            // Keep the audit panel from reading its memoized empty state before the
+            // debug seed exists; the UI stays gated until this write completes.
             AuditLog.record(
                 context,
                 AuditLog.EVENT_STEP_FIRED,
                 "lights_out",
                 SleepPlanEngine.currentNight(now, settings.bedtime).toEpochDay(),
             )
+            auditSeedComplete = true
         }
     }
     val ui = remember(settings, now) { buildMainUiState(settings, now) }
@@ -189,6 +193,8 @@ fun MoonbellRoot(
 
     AuroraBackground(Modifier.fillMaxSize().testTag("moonbell-root"), hazeState = hazeState) {
         when {
+            seedAudit && !auditSeedComplete -> Box(Modifier.fillMaxSize())
+
             !settings.onboardingDone && !forceHome -> {
                 OnboardingScreen(
                     initialBedtime = settings.bedtime,

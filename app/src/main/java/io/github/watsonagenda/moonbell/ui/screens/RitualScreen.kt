@@ -38,8 +38,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.watsonagenda.moonbell.R
-import io.github.watsonagenda.moonbell.domain.RitualStepSpec
 import io.github.watsonagenda.moonbell.domain.RitualFold
+import io.github.watsonagenda.moonbell.domain.RitualStepSpec
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
@@ -81,23 +81,17 @@ fun RitualScreen(
     val lockedSpec = experiment?.let { stored ->
         WindDownProtocol.steps.firstOrNull { it.key == stored.stepKey }
     }
-    // The protocol is twelve cards. Show the live step and the two behind it
+    // The protocol is twelve cards. Show the live step and the two after it
     // and fold the rest into one row, using the wording the settings page
     // already uses for folds, so this reads as a known gesture rather than a
     // new control. After lights-out the fold row is the whole protocol, which
     // is honest: nothing else in the night is still ahead.
     // Steps the user switched off stay listed so they can be turned back on
-    // here, which is how the page behaved before the fold; the plan only knows
-    // about enabled steps. Anchor the fold on the plan, then widen the visible
-    // slice back to the full protocol order.
-    val (leadingPlanSteps, hiddenCount) = RitualFold.visibleAndHidden(ui.plan, ui.now)
+    // here, which is how the page behaved before the fold. The plan supplies
+    // the next-step anchor; the visible window stays in full protocol order.
+    val (visibleSteps, hiddenCount) = RitualFold.visibleAndHidden(ui.plan, ui.now)
     val folded = hiddenCount > 0 && !showAllSteps
-    val stepsToShow = if (folded) {
-        val leadingKeys = leadingPlanSteps.map { it.spec.key }.toSet()
-        WindDownProtocol.steps.filter { it.key in leadingKeys }
-    } else {
-        WindDownProtocol.steps
-    }
+    val stepsToShow = if (folded) visibleSteps else WindDownProtocol.steps
     // After lights-out nothing is ahead, so the fold is the whole protocol.
     val foldRowNeeded = hiddenCount > 0
 
@@ -188,7 +182,7 @@ fun RitualScreen(
                     // With nothing left to start, the row must not count what the
                     // user "still owes": after bedtime "N more" reads as a debt on
                     // a night they already closed. Describe the fact only.
-                    val settled = leadingPlanSteps.isEmpty()
+                    val settled = visibleSteps.isEmpty()
                     SettingRow(
                         title = stringResource(
                             if (settled) {

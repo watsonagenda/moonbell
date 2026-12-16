@@ -32,6 +32,30 @@ jobs:
       - name: Assemble debug APKs
         run: ./gradlew --no-daemon :app:assemblePlayDebug :wear:assembleDebug
 
+      - name: Assemble foss release APK
+        run: ./gradlew --no-daemon :app:assembleFossRelease
+
+      - name: Verify foss release APK exists
+        run: |
+          set -euo pipefail
+          FOSS_APK=$(find app/build/outputs/apk/foss/release -maxdepth 1 -type f -name '*.apk' | sort | head -n 1)
+          if [ -z "$FOSS_APK" ]; then
+            echo "::error::assembleFossRelease produced no APK."
+            exit 1
+          fi
+          ls -lh "$FOSS_APK"
+
+      - name: Verify foss classpath excludes Google Play services
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon :app:dependencies --configuration fossReleaseRuntimeClasspath > foss-dependencies.txt
+          if grep -q 'com.google.android.gms' foss-dependencies.txt; then
+            echo "::error::The foss release classpath includes Google Play services."
+            grep 'com.google.android.gms' foss-dependencies.txt
+            exit 1
+          fi
+          echo "No Google Play services dependency in fossReleaseRuntimeClasspath."
+
       - name: Verify phone and watch APKs share a signer
         run: |
           set -e
@@ -42,10 +66,10 @@ jobs:
           echo "wear:  $WEAR_CERT"
           test "$APP_CERT" = "$WEAR_CERT"
 
-      - name: Verify the phone APK has no internet permission
+      - name: Verify the assembled phone APKs have no internet permission
         run: |
           set -e
-          # There is one merged manifest per flavor, so check every one of them:
+          # There is one merged manifest per assembled variant, so check every one:
           # a single find|head would silently test whichever flavor sorted first.
           MERGED=$(find app/build/intermediates -path '*merged*' -name AndroidManifest.xml)
           if [ -z "$MERGED" ]; then
@@ -53,6 +77,10 @@ jobs:
             exit 1
           fi
           echo "$MERGED"
+          if ! echo "$MERGED" | grep -qi 'foss'; then
+            echo "::error::No merged foss manifest found — assembleFossRelease did not produce one."
+            exit 1
+          fi
           if echo "$MERGED" | xargs grep -l "android.permission.INTERNET" >/dev/null 2>&1; then
             echo "::error::The phone APK must never request INTERNET."
             exit 1
