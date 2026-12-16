@@ -32,7 +32,17 @@ screen reads as "night" rather than "OLED demo".
 - **Instrument Serif** (OFL) — display only: the big bedtime numeral, headlines at
   24sp+, the wordmark. Tight tracking (-1 to -2sp) at display sizes.
 - **Manrope** (OFL, variable) — all UI text at weights 400/500/600.
-- Chinese glyphs fall back per-glyph to the system CJK face; no CJK font is bundled.
+- **Noto Serif SC** (OFL, bundled subset) — the Chinese display face. Android ships
+  no CJK serif, so Chinese headlines would otherwise fall back to the platform's
+  sans CJK face and the serif hierarchy would exist only in English. The bundled
+  file covers GB2312 level 1 (3755 common characters) plus ASCII and the CJK
+  punctuation the copy uses, which keeps it to ~1.5 MB.
+- Regenerating the CJK subset: download `NotoSerifSC[wght].ttf` from
+  `google/fonts/ofl/notoserifsc`, pin the weight with
+  `fonttools varLib.instancer ... wght=400 --update-name-table`, then
+  `fonttools subset ... --text-file=<GB2312 level-1 + ASCII + punctuation>`.
+  Add any rare character a new string needs and re-run; otherwise that glyph alone
+  falls back to the system sans face.
 - Numerals that change on a schedule (countdowns) use the serif face; time pickers
   and dense rows use Manrope.
 
