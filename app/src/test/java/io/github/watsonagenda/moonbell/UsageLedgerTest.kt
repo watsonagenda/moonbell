@@ -55,6 +55,17 @@ class UsageLedgerTest {
     }
 
     @Test
+    fun `used minutes follow the current ledger and cap at the allowance`() {
+        assertEquals(10, UsageLedger.usedTonight(settings(borrowedTonight = 10), night))
+        assertEquals(0, UsageLedger.usedTonight(settings(ledgerNight = 0L, borrowedTonight = 10), night))
+        assertEquals(15, UsageLedger.usedTonight(settings(borrowedTonight = 99), night))
+
+        assertEquals(15, UsageLedger.usedThisWeek(settings(borrowedWeek = 15), weekStart))
+        assertEquals(0, UsageLedger.usedThisWeek(settings(ledgerWeek = 0L, borrowedWeek = 15), weekStart))
+        assertEquals(60, UsageLedger.usedThisWeek(settings(borrowedWeek = 99), weekStart))
+    }
+
+    @Test
     fun `borrow requires room in both budgets`() {
         assertTrue(UsageLedger.canBorrow(settings(borrowedTonight = 10, borrowedWeek = 55), night, weekStart))
         assertFalse(UsageLedger.canBorrow(settings(borrowedTonight = 12, borrowedWeek = 0), night, weekStart))
