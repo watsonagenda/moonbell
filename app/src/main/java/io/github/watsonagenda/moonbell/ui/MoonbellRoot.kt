@@ -126,11 +126,6 @@ fun MoonbellRoot(
         if (seedLaterExperiment) {
             repo.seedActiveExperiment(ZonedDateTime.now(), deltaMinutes = 30)
         }
-        if (seedAudit) {
-            // One lights-out record inside the 24h window so the audit panel can be
-            // screenshotted in its "ran last night" state instead of "no data".
-            AuditLog.record(context, AuditLog.EVENT_STEP_FIRED, "lights_out")
-        }
     }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -146,6 +141,15 @@ fun MoonbellRoot(
     }
 
     val settings = settingsOrNull ?: return
+    var auditSeedComplete by remember(seedAudit) { mutableStateOf(!seedAudit) }
+    LaunchedEffect(seedAudit, settings) {
+        if (seedAudit && !auditSeedComplete) {
+            // Keep the audit panel from reading its memoized empty state before the
+            // debug seed exists; the UI stays gated until this write completes.
+            AuditLog.record(context, AuditLog.EVENT_STEP_FIRED, "lights_out")
+            auditSeedComplete = true
+        }
+    }
     val ui = remember(settings, now) { buildMainUiState(settings, now) }
     val audioPlaying by WindDownAudioService.playing.collectAsState()
     val scope = rememberCoroutineScope()
@@ -183,6 +187,8 @@ fun MoonbellRoot(
 
     AuroraBackground(Modifier.fillMaxSize().testTag("moonbell-root"), hazeState = hazeState) {
         when {
+            seedAudit && !auditSeedComplete -> Box(Modifier.fillMaxSize())
+
             !settings.onboardingDone && !forceHome -> {
                 OnboardingScreen(
                     initialBedtime = settings.bedtime,
