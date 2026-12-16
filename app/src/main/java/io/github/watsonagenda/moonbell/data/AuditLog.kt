@@ -36,20 +36,27 @@ object AuditLog {
      * changed since.
      */
     fun record(context: Context, event: String, detail: String, nightEpochDay: Long?) {
-        val prefs = prefs(context)
-        val raw = prefs.getString(KEY_EVENTS, "[]") ?: "[]"
-        val array = JSONArray(raw)
-        array.put(
-            JSONObject()
-                .put("t", System.currentTimeMillis())
-                .apply { nightEpochDay?.let { put(KEY_NIGHT, it) } }
-                .put("e", event)
-                .put("d", detail),
-        )
-        while (array.length() > MAX_EVENTS) {
-            array.remove(0)
+        // Two receivers can write in the same window on the shared scope, and a
+        // lost event is exactly the silent failure this log exists to surface,
+        // so the read-modify-write runs under the same lock the diagnostics log
+        // uses. The write is committed rather than applied, so a receiver that
+        // finishes before the process dies leaves the event on disk.
+        synchronized(prefs(context)) {
+            val prefs = prefs(context)
+            val raw = prefs.getString(KEY_EVENTS, "[]") ?: "[]"
+            val array = JSONArray(raw)
+            array.put(
+                JSONObject()
+                    .put("t", System.currentTimeMillis())
+                    .apply { nightEpochDay?.let { put(KEY_NIGHT, it) } }
+                    .put("e", event)
+                    .put("d", detail),
+            )
+            while (array.length() > MAX_EVENTS) {
+                array.remove(0)
+            }
+            prefs.edit().putString(KEY_EVENTS, array.toString()).commit()
         }
-        prefs.edit().putString(KEY_EVENTS, array.toString()).apply()
     }
 
     fun events(context: Context): List<AuditEntry> {

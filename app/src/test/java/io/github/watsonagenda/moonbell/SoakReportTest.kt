@@ -11,6 +11,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -261,5 +262,28 @@ class SoakReportTest {
         assertEquals("2026-12-14T22:00+08:00", cells[1])
         assertEquals("2026-12-14T22:00+08:00", cells[2])
         assertEquals("0", cells[4])
+    }
+
+    @Test
+    fun aRedeliveredAlarmReportsTheTimeThatActuallySounded() {
+        val tonight = LocalDate.of(2026, 12, 15)
+        val night = LocalDate.of(2026, 12, 14)
+        val firstAttempt = ZonedDateTime.of(night, LocalTime.of(22, 0), zone)
+        // Doze can redeliver inside the 60-minute window, so one night can
+        // legitimately hold two lights_out entries. The report must name the
+        // delivery that actually sounded, not the first attempt, whatever
+        // order the caller passes the events in.
+        val redelivered = firstAttempt.plusMinutes(25)
+        val ordered = listOf(
+            entry(AuditLog.EVENT_STEP_FIRED, "lights_out", firstAttempt, night.toEpochDay()),
+            entry(AuditLog.EVENT_STEP_FIRED, "lights_out", redelivered, night.toEpochDay()),
+        )
+
+        listOf(ordered, ordered.reversed()).forEach { events ->
+            val row = SoakReport.nights(events, settings, nowAt(tonight, 8, 0))
+                .first { it.night == night }
+
+            assertEquals(redelivered, row.lightsOutFiredAt)
+        }
     }
 }

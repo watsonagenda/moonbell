@@ -89,9 +89,17 @@ object SoakReport {
                 settings.bedtime,
                 zone,
             )
-            val fired = events.lastOrNull {
-                it.first.event == AuditLog.EVENT_STEP_FIRED && it.first.detail == "lights_out"
-            }?.first?.at(zone)
+            // The delivery that actually sounded, not the first attempt: an
+            // in-window redelivery can leave two lights_out entries on one
+            // night, and the report has to name the later one. Selecting by
+            // timestamp rather than by list position keeps that true whatever
+            // order the caller passes events in.
+            val fired = events
+                .filter {
+                    it.first.event == AuditLog.EVENT_STEP_FIRED && it.first.detail == "lights_out"
+                }
+                .maxByOrNull { it.first.timestampMs }
+                ?.first?.at(zone)
             SoakNight(
                 night = night,
                 plannedLightsOutAt = planned,
@@ -105,18 +113,30 @@ object SoakReport {
                     .filter { it.epochMs >= planned.toInstant().toEpochMilli() }
                     .filter { it.epochMs < nextLightsOut.toInstant().toEpochMilli() }
                     .size * UsageLedger.BORROW_STEP_MINUTES,
-                check90At = events.lastOrNull {
-                    it.first.event == AuditLog.EVENT_LATE_NIGHT_CHECK && it.first.detail == "90"
-                }?.first?.at(zone),
-                fired90At = events.lastOrNull {
-                    it.first.event == AuditLog.EVENT_LATE_NIGHT_FIRED && it.first.detail == "90"
-                }?.first?.at(zone),
-                check180At = events.lastOrNull {
-                    it.first.event == AuditLog.EVENT_LATE_NIGHT_CHECK && it.first.detail == "180"
-                }?.first?.at(zone),
-                fired180At = events.lastOrNull {
-                    it.first.event == AuditLog.EVENT_LATE_NIGHT_FIRED && it.first.detail == "180"
-                }?.first?.at(zone),
+                check90At = events
+                    .filter {
+                        it.first.event == AuditLog.EVENT_LATE_NIGHT_CHECK && it.first.detail == "90"
+                    }
+                    .maxByOrNull { it.first.timestampMs }
+                    ?.first?.at(zone),
+                fired90At = events
+                    .filter {
+                        it.first.event == AuditLog.EVENT_LATE_NIGHT_FIRED && it.first.detail == "90"
+                    }
+                    .maxByOrNull { it.first.timestampMs }
+                    ?.first?.at(zone),
+                check180At = events
+                    .filter {
+                        it.first.event == AuditLog.EVENT_LATE_NIGHT_CHECK && it.first.detail == "180"
+                    }
+                    .maxByOrNull { it.first.timestampMs }
+                    ?.first?.at(zone),
+                fired180At = events
+                    .filter {
+                        it.first.event == AuditLog.EVENT_LATE_NIGHT_FIRED && it.first.detail == "180"
+                    }
+                    .maxByOrNull { it.first.timestampMs }
+                    ?.first?.at(zone),
             )
         }
     }
