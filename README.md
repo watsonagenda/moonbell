@@ -172,10 +172,11 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Moonbell is developed **cloud-first**: every push is compiled and unit-tested by GitHub Actions, so you don't need an Android SDK to hack on it — just push a branch and read the logs.
 
-Local build (optional):
+Local build (optional; `play` is the Google Play flavor and `foss` is the F-Droid flavor):
 
 ```bash
-./gradlew :app:assembleDebug
+./gradlew :app:assemblePlayDebug
+./gradlew :app:assembleFossDebug
 ```
 
 Requirements: JDK 17+ and an Android SDK with API 36. The first Gradle run downloads everything.

@@ -2,8 +2,6 @@ package io.github.watsonagenda.moonbell.wear
 
 import android.content.Context
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 /**
  * The Google-Play-services half of the watch companion. The two build flavors each
@@ -14,9 +12,5 @@ import kotlinx.coroutines.launch
 object SurfacePush {
     suspend fun toWatch(context: Context, settings: MoonbellSettings? = null) {
         WearSync.pushState(context, settings)
-    }
-
-    fun launch(scope: CoroutineScope, context: Context, settings: MoonbellSettings? = null) {
-        scope.launch { toWatch(context, settings) }
     }
 }
