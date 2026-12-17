@@ -113,11 +113,24 @@ object Diagnostics {
         subject: String = "Moonbell diagnostics",
         message: String = "",
     ): Boolean {
-        val text = snapshot(context)
+        return shareText(context, snapshot(context), subject, message)
+    }
+
+    /**
+     * Writes already-generated [text] into cache and opens the system share
+     * sheet. Shared with the soak report so both exports behave identically.
+     */
+    fun shareText(
+        context: Context,
+        text: String,
+        subject: String = "Moonbell diagnostics",
+        message: String = "",
+        fileName: String = "moonbell-log.txt",
+    ): Boolean {
         if (text.isBlank()) return false
         return runCatching {
             val dir = File(context.cacheDir, "share").apply { mkdirs() }
-            val file = File(dir, "moonbell-log.txt").apply { writeText(text) }
+            val file = File(dir, fileName).apply { writeText(text) }
             val uri = FileProvider.getUriForFile(
                 context,
                 "${context.packageName}.fileprovider",

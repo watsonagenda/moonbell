@@ -146,7 +146,12 @@ fun MoonbellRoot(
         if (seedAudit && !auditSeedComplete) {
             // Keep the audit panel from reading its memoized empty state before the
             // debug seed exists; the UI stays gated until this write completes.
-            AuditLog.record(context, AuditLog.EVENT_STEP_FIRED, "lights_out")
+            AuditLog.record(
+                context,
+                AuditLog.EVENT_STEP_FIRED,
+                "lights_out",
+                SleepPlanEngine.currentNight(now, settings.bedtime).toEpochDay(),
+            )
             auditSeedComplete = true
         }
     }
@@ -232,7 +237,10 @@ fun MoonbellRoot(
             }
 
             showReliability -> {
-                ReliabilityScreen(onBack = { showReliability = false })
+                ReliabilityScreen(
+                    settings = settings,
+                    onBack = { showReliability = false },
+                )
             }
 
             showAmbient -> {
