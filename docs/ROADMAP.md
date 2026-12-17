@@ -176,7 +176,8 @@ Android APK.
   always falling back to app info. Details in [docs/BACKGROUND.md](BACKGROUND.md).
 - **F-Droid metadata + fastlane** (`metadata/`, `fastlane/metadata/android/{en-US,zh-CN}`)
   and a CI job that builds the unsigned release twice and compares SHA-256. The metadata is
-  ready for submission; the app is not in the F-Droid index yet.
+  in the repository, but the app is not in the F-Droid index yet; a tagged `foss` build
+  and manual submission are still required.
 - **Accessibility:** TalkBack can activate the bedtime confirm action without simulating the
   press-and-hold; the bottom tabs expose a selected Tab role and 48dp touch targets.
 - Release APKs remain signed with the stable `CN=Moonbell` key; no behavior removed.
@@ -515,7 +516,7 @@ experiment result guard requires two same-direction runs of the same setup befor
 
 ## Versioning scheme
 
-`v0.x` = fast iterations with real features; `v1.0` = stable signed release with F-Droid-ready metadata;
+`v0.x` = fast iterations with real features; `v1.0` = stable signed release with F-Droid submission metadata;
 `v1.x` = ambient extensions; `v2.0` = local insights; `v2.1` = bedside and watch-face pass;
 `v2.2` = immersive bedside and experiment history; `v2.3` = social-jetlag insight and the
 HarmonyOS night-window fix; `v2.4` = bedtime consistency, a bedside wake glance and the
