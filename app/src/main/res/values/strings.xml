@@ -512,4 +512,11 @@
     <string name="settings_backup_restore_confirm_title">Restore this backup?</string>
     <string name="settings_backup_restore_confirm_body">From %1$s. Replaces %2$d cumulative nights, %3$d check-ins and %4$d experiments with the backup.</string>
     <string name="settings_backup_restore_confirm_positive">Restore</string>
+
+    <!-- soak report export: real-device 30-night run -->
+    <string name="soak_export">Export soak report</string>
+    <string name="soak_export_desc">Save one CSV row per night for the last 30 nights: planned lights-out, whether it actually rang, when you confirmed, borrowed minutes and both late-night checks.</string>
+    <string name="soak_export_subject">Moonbell soak report</string>
+    <string name="soak_export_body">One row per night for the last 30 nights. Empty cells mean the chain did not record that event.</string>
+    <string name="soak_export_failed">Could not prepare the report</string>
 </resources>
