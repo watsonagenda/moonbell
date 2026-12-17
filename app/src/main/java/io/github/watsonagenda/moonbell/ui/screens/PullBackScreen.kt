@@ -45,7 +45,6 @@ import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
  */
 @Composable
 fun PullBackScreen(
-    appLabel: String,
     usageText: String,
     onOpenMoonbell: () -> Unit,
     onSnooze: () -> Unit,
@@ -76,7 +75,15 @@ fun PullBackScreen(
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = stringResource(bodyRes, appLabel, usageText),
+                    text = if (promise) {
+                        stringResource(
+                            bodyRes,
+                            PullBackGate.SNOOZE_MINUTES.toInt(),
+                            usageText,
+                        )
+                    } else {
+                        stringResource(bodyRes, usageText)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary,
                     textAlign = TextAlign.Center,
@@ -90,7 +97,7 @@ fun PullBackScreen(
                 if (promise) {
                     TextButton(onClick = onPutDown) {
                         Text(
-                            text = stringResource(R.string.usage_action_stop),
+                            text = stringResource(R.string.pull_back_put_down),
                             color = MoonCream,
                         )
                     }

@@ -134,7 +134,7 @@ class ReminderReceiver : BroadcastReceiver() {
             "Reminder",
             "escalation index=$index night=$nightOf fg=$foregroundLabel",
         )
-        MoonbellNotifications.showEscalation(context, settings, nightOf, index, foregroundLabel)
+        MoonbellNotifications.showEscalation(context, settings, nightOf, index)
 
         val nextIndex = index + 1
         if (nextIndex < Escalation.offsetsMinutes.size) {

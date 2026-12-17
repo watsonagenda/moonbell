@@ -1,0 +1,180 @@
+package io.github.watsonagenda.moonbell
+
+import java.nio.file.Path
+import javax.xml.parsers.DocumentBuilderFactory
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.w3c.dom.Element
+
+class NightlySurfaceCopyTest {
+
+    private val nightlyKeys = listOf(
+        "notif_bedtime_text",
+        "notif_escalation_1_title",
+        "notif_escalation_1_text",
+        "notif_escalation_2_title",
+        "notif_escalation_2_text",
+        "notif_escalation_3_title",
+        "notif_escalation_3_text",
+        "usage_nudge_title",
+        "usage_nudge_text",
+        "pull_back_body",
+        "pull_back_promise_title",
+        "pull_back_promise_body",
+        "usage_borrow_denied",
+        "borrow_denied",
+    )
+
+    @Test
+    fun `nightly copy is paired across english and chinese`() {
+        val english = readStrings(Path.of("src/main/res/values/strings.xml"))
+        val chinese = readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml"))
+
+        assertEquals(english.keys, chinese.keys)
+        nightlyKeys.forEach { key ->
+            assertTrue("Missing English copy for $key", english.containsKey(key))
+            assertTrue("Missing Chinese copy for $key", chinese.containsKey(key))
+            assertEquals(
+                "Placeholder types and order differ for $key",
+                placeholders(english.getValue(key)),
+                placeholders(chinese.getValue(key)),
+            )
+        }
+    }
+
+    @Test
+    fun `nightly copy avoids debt and shame language`() {
+        val forbiddenPhrases = listOf(
+            "borrowed from tomorrow",
+            "pays for this",
+            "Still scrolling?",
+            "Bed. Now.",
+            "每一分钟都是从明天借的",
+            "买单",
+            "还在刷？",
+            "现在，去睡",
+            "No budget left",
+            "out of budget",
+            "额度已用完",
+        )
+
+        readStrings(Path.of("src/main/res/values/strings.xml")).values.forEach { value ->
+            forbiddenPhrases.forEach { phrase ->
+                assertFalse("Forbidden phrase '$phrase' in English copy: $value", value.contains(phrase))
+            }
+        }
+        readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml")).values.forEach { value ->
+            forbiddenPhrases.forEach { phrase ->
+                assertFalse("Forbidden phrase '$phrase' in Chinese copy: $value", value.contains(phrase))
+            }
+        }
+    }
+
+    @Test
+    fun `nightly copy does not name or aggregate the foreground app`() {
+        val english = readStrings(Path.of("src/main/res/values/strings.xml"))
+        val chinese = readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml"))
+        val durationOnlyKeys = listOf(
+            "usage_nudge_text",
+            "pull_back_body",
+        )
+
+        assertFalse(english.containsKey("notif_app_suffix"))
+        assertFalse(chinese.containsKey("notif_app_suffix"))
+        assertFalse(english.containsKey("borrow_current_app"))
+        assertFalse(chinese.containsKey("borrow_current_app"))
+        listOf("notif_escalation_0_title", "notif_escalation_0_text").forEach { key ->
+            assertFalse(english.containsKey(key))
+            assertFalse(chinese.containsKey(key))
+        }
+        durationOnlyKeys.forEach { key ->
+            listOf(english, chinese).forEach { strings ->
+                assertEquals(
+                    "Nightly surface $key must carry only one duration placeholder",
+                    listOf("%1\$s"),
+                    placeholders(strings.getValue(key)),
+                )
+                listOf("watched apps", "受监督应用", "累计").forEach { phrase ->
+                    assertFalse(
+                        "Nightly surface $key must describe one app: $phrase",
+                        strings.getValue(key).contains(phrase),
+                    )
+                }
+            }
+        }
+        listOf(english, chinese).forEach { strings ->
+            assertEquals(
+                "Promise copy must format the snooze constant before the duration",
+                listOf("%1\$d", "%2\$s"),
+                placeholders(strings.getValue("pull_back_promise_body")),
+            )
+        }
+
+        val notifications = Path.of("src/main/java/io/github/watsonagenda/moonbell/notify/MoonbellNotifications.kt")
+            .toFile()
+            .readText()
+        assertFalse(notifications.contains("R.string.usage_nudge_text, appLabel"))
+        assertFalse(notifications.contains("R.string.pull_back_body, appLabel"))
+        assertFalse(notifications.contains("R.string.pull_back_promise_body, appLabel"))
+        val normalizedNotifications = notifications.replace(Regex("\\s+"), " ")
+        assertTrue(
+            normalizedNotifications.contains(
+                "R.string.pull_back_promise_body, " +
+                    "PullBackGate.SNOOZE_MINUTES.toInt(), usageText",
+            ),
+        )
+    }
+
+    @Test
+    fun `tier three copy stays neutral and anchors the stop time to lights out`() {
+        val english = readStrings(Path.of("src/main/res/values/strings.xml"))
+        val chinese = readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml"))
+        val englishCopy = english.getValue("notif_escalation_3_title") +
+            " " + english.getValue("notif_escalation_3_text")
+        val chineseCopy = chinese.getValue("notif_escalation_3_title") +
+            " " + chinese.getValue("notif_escalation_3_text")
+
+        assertFalse(englishCopy.contains("Last", ignoreCase = true))
+        assertTrue(englishCopy.contains("45 minutes after lights out"))
+        assertFalse(chineseCopy.contains("最后"))
+        assertTrue(chineseCopy.contains("熄灯 45 分钟后"))
+    }
+
+    @Test
+    fun `borrow denial names both nightly and weekly limits`() {
+        val english = readStrings(Path.of("src/main/res/values/strings.xml"))
+        val chinese = readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml"))
+
+        listOf("usage_borrow_denied", "borrow_denied").forEach { key ->
+            assertTrue(english.getValue(key).contains("tonight or this week"))
+            assertTrue(chinese.getValue(key).contains("今晚或本周"))
+        }
+    }
+
+    @Test
+    fun `harmony summary reports used minutes instead of remaining budget`() {
+        val source = Path.of("../harmony/entry/src/main/ets/pages/Index.ets").toFile().readText()
+        val normalized = source.replace(Regex("\\s+"), " ")
+
+        assertFalse(source.contains("this.nightlyBudget - this.borrowedTonight"))
+        assertFalse(source.contains("this.weeklyBudget - this.borrowedThisWeek"))
+        assertFalse(source.contains("No budget left tonight or this week"))
+        assertTrue(normalized.contains("The borrowing limit for tonight or this week has been reached"))
+        assertTrue(normalized.contains("min used tonight ·"))
+        assertTrue(normalized.contains("min used this week"))
+    }
+
+    private fun placeholders(value: String): List<String> =
+        Regex("%\\d+\\$[sd]").findAll(value).map { it.value }.toList()
+
+    private fun readStrings(file: Path): Map<String, String> {
+        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file.toFile())
+        val nodes = document.getElementsByTagName("string")
+        return (0 until nodes.length).map { index ->
+            val node = nodes.item(index) as Element
+            node.getAttribute("name") to node.textContent.trim()
+        }.toMap()
+    }
+}
