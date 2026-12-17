@@ -543,7 +543,7 @@ struct Index {
       s.borrowedTonight = 0;
     }
     if (s.borrowedTonight + 5 > s.nightlyBudget || s.borrowedThisWeek + 5 > s.weeklyBudget) {
-      this.reminderStatus = tr('今晚或本周额度已用完', 'No budget left tonight or this week');
+      this.reminderStatus = tr('今晚或本周的借时已到上限', 'The borrowing limit for tonight or this week has been reached');
       this.refresh();
       return;
     }
@@ -1004,8 +1004,8 @@ struct Index {
       Row() {
         Text(tr('今晚', 'Tonight')).fontSize(13).fontColor('#F5F3FF')
         Text(tr(
-          `借时 ${this.nightlyBudget - this.borrowedTonight} · 本周 ${this.weeklyBudget - this.borrowedThisWeek}`,
-          `${this.nightlyBudget - this.borrowedTonight} min · ${this.weeklyBudget - this.borrowedThisWeek} min this week`
+          `今晚已用 ${this.borrowedTonight} · 本周已用 ${this.borrowedThisWeek}`,
+          `${this.borrowedTonight} min used tonight · ${this.borrowedThisWeek} min used this week`
         ))
         .fontSize(11)
         .fontColor('#6E6A93')

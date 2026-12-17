@@ -162,14 +162,14 @@ object SleepPlanEngine {
 
 /**
  * The stubborn part: once lights-out arrives, keep nudging until the user confirms
- * they are in bed. Four waves — firm at +10, firmer at +20, final alarm at +30,
- * repeating every five minutes — then stop at +45 so the morning alarm and future
- * bedtime cues stay salient. Minutes are relative to lights-out.
+ * they are in bed — firm at +10, firmer at +20, then continuing at +30, +35, +40
+ * and +45. Nothing is scheduled after +45, so the morning alarm and future bedtime
+ * cues stay salient. Minutes are relative to lights-out.
  */
 object Escalation {
     val offsetsMinutes: List<Int> = listOf(10, 20, 30, 35, 40, 45)
 
-    /** 0 = gentle, 1 = firm, 2 = strict, 3 = final. The +10 wave is the first firm one. */
+    /** 1 = firm, 2 = stricter, 3 = continuing at +30, +35, +40 and +45. */
     fun toneTier(index: Int): Int = when {
         index <= 0 -> 1
         index == 1 -> 2
