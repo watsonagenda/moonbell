@@ -26,9 +26,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -57,12 +59,21 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.rememberHazeState
+import io.github.watsonagenda.moonbell.alarm.DayEyeCareReceiver
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.audio.WindDownAudioService
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.AuditLog
+import io.github.watsonagenda.moonbell.data.RuntimePrefs
 import io.github.watsonagenda.moonbell.data.SettingsRepository
+import io.github.watsonagenda.moonbell.domain.DeferredPermissionPrompt
+import io.github.watsonagenda.moonbell.domain.DeferredPermissionPromptContext
+import io.github.watsonagenda.moonbell.domain.ReminderReadiness
+import io.github.watsonagenda.moonbell.domain.UsageAccessToggleDecision
+import io.github.watsonagenda.moonbell.domain.decideUsageAccessToggle
+import io.github.watsonagenda.moonbell.domain.shouldResolvePendingUsageAccess
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.nextDeferredPermissionPrompt
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.ui.components.AuroraBackground
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
@@ -141,6 +152,11 @@ fun MoonbellRoot(
     }
 
     val settings = settingsOrNull ?: return
+    LaunchedEffect(settings.onboardingDone) {
+        if (settings.onboardingDone) {
+            ensureOnboardingCompletedAt(context)
+        }
+    }
     var auditSeedComplete by remember(seedAudit) { mutableStateOf(!seedAudit) }
     LaunchedEffect(seedAudit, settings) {
         if (seedAudit && !auditSeedComplete) {
@@ -177,7 +193,11 @@ fun MoonbellRoot(
         ActivityResultContracts.RequestPermission(),
     ) { permissionTick++ }
     val requestNotifications: () -> Unit = {
-        if (Build.VERSION.SDK_INT >= 33) {
+        // Android grants only one system dialog per install. A repeated call can
+        // silently no-op, so later requests must deep-link to the settings page.
+        val wasRequested = RuntimePrefs.notificationPromptRequested(context)
+        RuntimePrefs.setNotificationPromptRequested(context, true)
+        if (Build.VERSION.SDK_INT >= 33 && !wasRequested) {
             notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
             Permissions.openNotificationSettings(context)
@@ -188,6 +208,178 @@ fun MoonbellRoot(
         scope.launch {
             io.github.watsonagenda.moonbell.notify.BedtimeActions.acknowledge(context, "app")
         }
+    }
+
+    val notificationsOk = remember(resumeTick, permissionTick) {
+        Permissions.notificationsGranted(context)
+    }
+    val exactAlarmsOk = remember(resumeTick) {
+        Permissions.canScheduleExactAlarms(context)
+    }
+    val usageAccessOk = remember(resumeTick) {
+        Permissions.usageAccessGranted(context)
+    }
+    val readiness = remember(notificationsOk, exactAlarmsOk) {
+        ReminderReadiness(notificationsGranted = notificationsOk, exactRemindersGranted = exactAlarmsOk)
+    }
+
+    LaunchedEffect(usageAccessOk, settings.usageNudgesEnabled, settings.dayEyeCareEnabled) {
+        if (!usageAccessOk && (settings.usageNudgesEnabled || settings.dayEyeCareEnabled)) {
+            repo.setUsageNudgesEnabled(false)
+            repo.setDayEyeCareEnabled(false)
+            app.container.reminderScheduler.cancelDayEyeCareCheck()
+            MoonbellNotifications.cancelEyeCare(context)
+        }
+    }
+
+    LaunchedEffect(resumeTick, usageAccessOk, settings.usageNudgesEnabled, settings.dayEyeCareEnabled) {
+        val pendingTarget = RuntimePrefs.pendingUsageAccessTarget(context)
+        val returning = RuntimePrefs.pendingUsageAccessReturning(context)
+        if (!shouldResolvePendingUsageAccess(pendingTarget, usageAccessOk, returning)) {
+            RuntimePrefs.clearPendingUsageAccess(context)
+            return@LaunchedEffect
+        }
+        RuntimePrefs.setPendingUsageAccessReturning(context, false)
+        when (pendingTarget) {
+            RuntimePrefs.USAGE_TARGET -> repo.setUsageNudgesEnabled(true)
+            RuntimePrefs.DAY_EYE_CARE_TARGET -> {
+                repo.setDayEyeCareEnabled(true)
+                app.container.reminderScheduler.scheduleDayEyeCareCheck(repo.settingsSnapshot())
+            }
+        }
+    }
+
+    val onUsageEnabledChange: (Boolean) -> Unit = { enabled ->
+        when (decideUsageAccessToggle(enabled, usageAccessOk)) {
+            UsageAccessToggleDecision.ENABLE -> scope.launch { repo.setUsageNudgesEnabled(true) }
+            UsageAccessToggleDecision.DISABLE -> scope.launch { repo.setUsageNudgesEnabled(false) }
+            UsageAccessToggleDecision.REQUEST_ACCESS -> {
+                RuntimePrefs.setPendingUsageAccessTarget(context, RuntimePrefs.USAGE_TARGET)
+                Permissions.openUsageAccessSettings(context)
+            }
+        }
+    }
+
+    val onDayEyeCareChange: (Boolean) -> Unit = { enabled ->
+        when (decideUsageAccessToggle(enabled, usageAccessOk)) {
+            UsageAccessToggleDecision.ENABLE -> scope.launch {
+                repo.setDayEyeCareEnabled(true)
+                app.container.reminderScheduler.scheduleDayEyeCareCheck(repo.settingsSnapshot())
+            }
+            UsageAccessToggleDecision.DISABLE -> scope.launch {
+                repo.setDayEyeCareEnabled(false)
+                app.container.reminderScheduler.cancelDayEyeCareCheck()
+                MoonbellNotifications.cancelEyeCare(context)
+            }
+            UsageAccessToggleDecision.REQUEST_ACCESS -> {
+                RuntimePrefs.setPendingUsageAccessTarget(context, RuntimePrefs.DAY_EYE_CARE_TARGET)
+                Permissions.openUsageAccessSettings(context)
+            }
+        }
+    }
+
+    val promptContext = remember(
+        settings,
+        resumeTick,
+        now,
+        exactAlarmsOk,
+    ) {
+        val events = AuditLog.events(context)
+        DeferredPermissionPromptContext(
+            onboardingCompletedAtMs = RuntimePrefs.onboardingCompletedAt(context),
+            now = now,
+            bedtime = settings.bedtime,
+            apiLevel = Build.VERSION.SDK_INT,
+            strictMode = settings.strictMode,
+            notificationsGranted = notificationsOk,
+            exactRemindersGranted = exactAlarmsOk,
+            fullScreenGranted = Permissions.canUseFullScreenIntent(context),
+            batteryOptimizationIgnored = Permissions.batteryOptimizationIgnored(context),
+            fullScreenPromptShown = RuntimePrefs.fullScreenPromptShown(context),
+            batteryPromptShown = RuntimePrefs.batteryPromptShown(context),
+            lightsOutDisabled = "lights_out" in settings.disabledStepKeys,
+            lightsOutFiredAtMs = events
+                .filter { it.event == AuditLog.EVENT_STEP_FIRED && it.detail == "lights_out" }
+                .map { it.timestampMs },
+            handledNightEpochDays = events
+                .filter {
+                    (it.event == AuditLog.EVENT_STEP_FIRED && it.detail == "lights_out") ||
+                        it.event == AuditLog.EVENT_ACK
+                }
+                .mapNotNull { it.nightEpochDay }
+                .toSet(),
+        )
+    }
+    var activePrompt by remember { mutableStateOf<DeferredPermissionPrompt?>(null) }
+    LaunchedEffect(promptContext) {
+        activePrompt = nextDeferredPermissionPrompt(promptContext)
+    }
+
+    activePrompt?.let { prompt ->
+        AlertDialog(
+            onDismissRequest = {
+                when (prompt) {
+                    DeferredPermissionPrompt.BATTERY_OPTIMIZATION ->
+                        RuntimePrefs.setBatteryPromptShown(context, true)
+                    DeferredPermissionPrompt.FULL_SCREEN ->
+                        RuntimePrefs.setFullScreenPromptShown(context, true)
+                }
+                activePrompt = null
+            },
+            title = {
+                Text(
+                    stringResource(
+                        if (prompt == DeferredPermissionPrompt.BATTERY_OPTIMIZATION) {
+                            R.string.permission_battery_prompt_title
+                        } else {
+                            R.string.permission_fullscreen_prompt_title
+                        },
+                    ),
+                    color = io.github.watsonagenda.moonbell.ui.theme.TextPrimary,
+                )
+            },
+            text = {
+                Text(
+                    stringResource(
+                        if (prompt == DeferredPermissionPrompt.BATTERY_OPTIMIZATION) {
+                            R.string.permission_battery_prompt_body
+                        } else {
+                            R.string.permission_fullscreen_prompt_body
+                        },
+                    ),
+                    color = io.github.watsonagenda.moonbell.ui.theme.TextSecondary,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        when (prompt) {
+                            DeferredPermissionPrompt.BATTERY_OPTIMIZATION ->
+                                RuntimePrefs.setBatteryPromptShown(context, true)
+                            DeferredPermissionPrompt.FULL_SCREEN ->
+                                RuntimePrefs.setFullScreenPromptShown(context, true)
+                        }
+                        activePrompt = null
+                        if (prompt == DeferredPermissionPrompt.BATTERY_OPTIMIZATION) {
+                            Permissions.requestIgnoreBatteryOptimizations(context)
+                        } else {
+                            Permissions.openFullScreenIntentSettings(context)
+                        }
+                    },
+                ) { Text(stringResource(R.string.action_open)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    when (prompt) {
+                        DeferredPermissionPrompt.BATTERY_OPTIMIZATION ->
+                            RuntimePrefs.setBatteryPromptShown(context, true)
+                        DeferredPermissionPrompt.FULL_SCREEN ->
+                            RuntimePrefs.setFullScreenPromptShown(context, true)
+                    }
+                    activePrompt = null
+                }) { Text(stringResource(R.string.action_later)) }
+            },
+        )
     }
 
     AuroraBackground(Modifier.fillMaxSize().testTag("moonbell-root"), hazeState = hazeState) {
@@ -201,37 +393,29 @@ fun MoonbellRoot(
                     notificationsGranted = remember(resumeTick, permissionTick) {
                         Permissions.notificationsGranted(context)
                     },
-                    exactAlarmsOk = remember(resumeTick) { Permissions.canScheduleExactAlarms(context) },
-                    batteryOk = remember(resumeTick) { Permissions.batteryOptimizationIgnored(context) },
-                    fullScreenOk = remember(resumeTick) { Permissions.canUseFullScreenIntent(context) },
-                    usageOk = remember(resumeTick) { Permissions.usageAccessGranted(context) },
+                    exactAlarmsOk = exactAlarmsOk,
                     onRequestNotifications = requestNotifications,
-                    onRequestBatteryExemption = {
-                        Permissions.requestIgnoreBatteryOptimizations(context)
+                    onOpenExactAlarmSettings = {
+                        Permissions.openExactAlarmSettings(context)
                     },
-                    onOpenFullScreenSettings = {
-                        Permissions.openFullScreenIntentSettings(context)
-                    },
-                    onOpenUsageSettings = {
-                        Permissions.openUsageAccessSettings(context)
-                    },
-                    onDone = { bedtime, wake ->
+                    onSkip = { bedtime, wake ->
                         scope.launch {
                             repo.setBedtime(bedtime)
                             repo.setWakeTime(wake)
                             repo.setLiteProtocolDefaults()
+                            ensureOnboardingCompletedAt(context)
                             repo.setOnboardingDone(true)
                         }
-                        requestNotifications()
                     },
-                    onOpenReliability = { bedtime, wake ->
+                    onStart = { bedtime, wake ->
                         scope.launch {
                             repo.setBedtime(bedtime)
                             repo.setWakeTime(wake)
+                            repo.setLiteProtocolDefaults()
+                            ensureOnboardingCompletedAt(context)
                             repo.setOnboardingDone(true)
                         }
                         requestNotifications()
-                        showReliability = true
                     },
                 )
             }
@@ -305,7 +489,7 @@ fun MoonbellRoot(
                 UsageScreen(
                     ui = ui,
                     onBack = { showUsage = false },
-                    onEnabledChange = { scope.launch { repo.setUsageNudgesEnabled(it) } },
+                    onEnabledChange = onUsageEnabledChange,
                     onStartChange = { scope.launch { repo.setUsageStart(it) } },
                     onIntervalChange = { scope.launch { repo.setUsageIntervalMinutes(it) } },
                     onPullBackChange = { scope.launch { repo.setUsagePullBackEnabled(it) } },
@@ -342,6 +526,13 @@ fun MoonbellRoot(
                             },
                             hazeState = hazeState,
                             heroHaze = heroHaze,
+                            readiness = readiness,
+                            onOpenNotifications = {
+                                Permissions.openNotificationSettings(context)
+                            },
+                            onOpenExactAlarmSettings = {
+                                Permissions.openExactAlarmSettings(context)
+                            },
                         )
                         1 -> RitualScreen(
                             ui = ui,
@@ -367,18 +558,7 @@ fun MoonbellRoot(
                                 scope.launch { repo.setWindDownAudioEnabled(it) }
                                 if (!it) WindDownAudioService.stop(context)
                             },
-                            onDayEyeCareChange = {
-                                scope.launch {
-                                    repo.setDayEyeCareEnabled(it)
-                                    if (it) {
-                                        app.container.reminderScheduler
-                                            .scheduleDayEyeCareCheck(repo.settingsSnapshot())
-                                    } else {
-                                        app.container.reminderScheduler.cancelDayEyeCareCheck()
-                                        MoonbellNotifications.cancelEyeCare(context)
-                                    }
-                                }
-                            },
+                            onDayEyeCareChange = onDayEyeCareChange,
                             onStrictChange = { scope.launch { repo.setStrictMode(it) } },
                             onRequestNotifications = requestNotifications,
                             onOpenUsage = { showUsage = true },
@@ -395,6 +575,12 @@ fun MoonbellRoot(
                 }
             }
         }
+    }
+}
+
+private fun ensureOnboardingCompletedAt(context: android.content.Context) {
+    if (RuntimePrefs.onboardingCompletedAt(context) == 0L) {
+        RuntimePrefs.setOnboardingCompletedAt(context, System.currentTimeMillis())
     }
 }
 
