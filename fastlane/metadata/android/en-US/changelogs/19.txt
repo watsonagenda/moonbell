@@ -1,1 +1,0 @@
-v2.9.0: proactive pulls. Once a watched app has taken 45 minutes in the evening, the next check-in becomes a high-priority heads-up: tap it for a wrap-up page with “Open Moonbell”, “15 more minutes”, and a jump to the display settings for eye comfort. The pull-back fires at most once a night and can be switched off in usage settings.

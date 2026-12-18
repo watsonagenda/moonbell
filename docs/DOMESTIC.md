@@ -36,7 +36,7 @@ Promotion is always the system's decision, never guaranteed.
 Xiaomi's officially documented island path is not an open API: it needs enterprise
 developer certification, a domestic Xiaomi Store listing, a signature-bound App ID,
 scenario review (including UI), an OAID whitelist, and a 7–15 day gray rollout.
-Debug-signed / F-Droid / sideloaded builds cannot pass the signature check, and our
+Debug-signed / sideloaded builds cannot pass the signature check, and our
 no-network design rules out MiPush. A plain ongoing notification does **not** enter the
 island. We therefore do not attach `miui.focus.param`; we only log the capability
 (`canShowFocus`, `notification_focus_protocol`) to the local diagnostics file so users can
@@ -48,7 +48,7 @@ than half-implemented.
 
 ## 2. Wearables
 
-The only wearable platform an indie FOSS app can build for, distribute and test is
+The only wearable platform an independent open-source app can build for, distribute and test is
 **Wear OS**. Everything else is notification mirroring — which Moonbell already supports,
 with one caveat: some bands drop *ongoing* notifications, so the ritual steps are short,
 clearable notifications, while the ongoing capsule is a separate card for phones/islands.
@@ -119,7 +119,7 @@ usage-awareness, no over-lock-screen takeover.
 
 - Distribution: AppGallery only for ordinary users; HAP sideloading is developer-only
   (UDID-bound debug signing). An offline app can declare itself 单机APP; a privacy policy
-  URL is still required. No F-Droid-style channel exists.
+  URL is still required. No comparable open distribution channel exists.
 - CI: feasible on GitHub Actions with Huawei's Linux Command Line Tools +
   `ErBWs/setup-ohos@v2` + `hvigorw`; signing needs AGC-issued certificates/profiles
   (first-time certificate creation is easiest once on macOS/Windows); secrets in CI.
