@@ -44,7 +44,7 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Home & wrist glances (v0.5.1)** — a 2×2 home-screen widget (bedtime, countdown, next step, one-tap “Confirm bedtime”) and a Wear OS tile that opens the watch app; both read the same on-device state.
 - **Local wind-down rain (v0.5.1)** — optional pink/brown noise synthesized on the phone, played by a media foreground service with a Stop action and a 60-minute cap. No audio asset, no network.
 - **Alarm & background check (v1.0)** — Settings → 后台与闹钟 checks notifications, exact alarms, full-screen intent and battery exemption, sends a real 10-second test alarm, and opens the autostart/battery pages of Xiaomi, OPPO/OnePlus, vivo, HONOR, Huawei and Samsung with safe fallbacks.
-- **Reproducible builds (v1.0)** — a CI job builds the unsigned release twice and requires byte-identical SHA-256. F-Droid metadata, fastlane store assets, and the no-Google-Play-services `foss` flavor are in the repo. The app is not in the F-Droid index yet; a tagged `foss` build and manual submission are still required. Release APKs remain signed with `CN=Moonbell`.
+- **Reproducible builds (v1.0)** — a CI job builds the unsigned release twice and requires byte-identical SHA-256. Release APKs remain signed with `CN=Moonbell`.
 - **Quick Settings tile & launcher shortcut (v1.1)** — the tile shows the lights-out countdown (or “past lights-out” / “confirmed”) and opens Moonbell on tap; long-pressing the app icon gives a one-tap “Confirm bedtime”. Every acknowledgement goes through one shared path, so the watch and widget refresh together.
 - **Local insights (v2.0)** — Settings → 本地洞察 shows a 7- or 30-night report: confirmation delay per night, average delay, borrow minutes, nudge replies and the most-nudged app; compares borrowed vs plain nights; exports a CSV through the system file picker; and offers a 7-day single-variable experiment that moves one ritual step earlier or later and compares it with the seven nights before. All computed on the phone, no upload.
 - **Bedside clock & watch faces (v2.1)** — a near-black, dimmed, keep-screen-on bedside screen with the wall clock, lights-out countdown and next step; screen-on ends once you confirm. The watch gains a countdown complication and a wind-down progress ring, and the 7-day experiment now takes any enabled ritual step and 15/30/45/60 minutes.
@@ -69,7 +69,6 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Chinese display serif (v2.14)** — a bundled Noto Serif SC subset (GB2312 level 1 + ASCII + punctuation, ~1.5 MB, OFL) gives Chinese headlines the same serif hierarchy as English.
 - **Screen-reader semantics (v2.14)** — setting rows that act as buttons announce as buttons, and the bedtime action is grouped with its target.
 - **30-night soak report (v2.14)** — Background & alarms exports one CSV row per night for the last 30 nights: planned lights-out, whether it rang, confirmation time, borrowed minutes and both late-night checks.
-- **No-Google-Play-services flavor (v2.14)** — the `foss` flavor builds without Google Play services for F-Droid; the `play` flavor keeps the watch companion.
 - **Strict mode** — a full-screen, lock-screen-penetrating bedtime screen. One deliberate press-and-hold of the moon confirms you're in bed; nothing else stops the chain.
 - **Exact, self-healing scheduling** — `AlarmManager` alarm-clock alarms rescheduled on boot, timezone changes and app updates. No foreground service, no battery drain.
 - **Survives Do Not Disturb** — the bedtime channel uses the alarm audio stream, so it sounds when the system's "allow alarms" switch is on.
@@ -105,9 +104,7 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 **Wear OS watch (optional):** install `moonbell-wear-v2.14.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile or the Moonbell countdown complication from the Wear OS pickers. No extra download.
 
-F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.14.0); later releases update in place. F-Droid will re-sign its own builds.
-
-**F-Droid build and the watch companion:** this repository builds one app in two flavors. The Releases build (`play`) includes the Wear Data Layer bridge, so the optional watch app can pair with the phone. The F-Droid build (`foss`) leaves out Google Play services, because that is not a free dependency; it keeps everything else — reminders, escalation, backup, insights — and simply has no watch companion to talk to. Both flavors use the same application ID, so an F-Droid install takes the place of a release install instead of sitting beside it. Because F-Droid signs with its own key, moving from a release build to the F-Droid build needs one uninstall first, the same as the old debug-signed builds above; moving back does the same. Your nights and history live in the app's own storage, so export a backup from Settings before you switch if you want to carry them across.
+Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.14.0); later releases update in place.
 
 **HarmonyOS:** the Android APK runs on HarmonyOS 4.x and earlier. HarmonyOS 5/6/7 ("NEXT") cannot install APKs, so this repository also contains a native ArkTS/ArkUI edition in [`harmony/`](harmony/README.md). It is an experimental 0.5.0 alpha: GitHub Actions compiles it, and the [HarmonyOS preview release](https://github.com/watsonagenda/moonbell/releases/tag/harmony-v0.5.0-alpha1) carries an **unsigned** HAP for developers/testers. The 0.5.0 alpha adds the 7-day ritual experiments (one variable, an honest start night, keep-or-restore) and a decluttered home (one Tonight row folds the nightly extras, an Advanced toggle folds the log tools); it keeps the immersive bedside mode, ritual progress bar and service card, matches Android’s after-midnight night window so countdown, progress and confirmation stay on last night until eight hours after lights-out, and shows battery level, charging state, wake time, the time left and the cumulative confirmed nights on the bedside screen. Huawei signing and device testing are deferred until a HarmonyOS device is available; AppGallery is optional and not a current goal.
 
@@ -117,7 +114,7 @@ What actually works on Chinese ROMs, bands and watches — and what cannot — i
 in [docs/DOMESTIC.md](docs/DOMESTIC.md). Short version: the open path is Android Live
 Updates (ColorOS 16+, MagicOS 10+, overseas OriginOS 6, community-reported HyperOS 3.1+);
 Xiaomi's private 焦点通知/超级岛 needs enterprise certification and a store-signed build, so
-FOSS builds do not use it. Chinese bands and most watches only mirror phone notifications;
+Moonbell does not use it. Chinese bands and most watches only mirror phone notifications;
 a native companion and tile ship for Wear OS watches (v0.5.1, global GMS SKUs only). The extra ROM steps are in [docs/BACKGROUND.md](docs/BACKGROUND.md).
 
 ## Permissions, and why
@@ -156,7 +153,7 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v0.5 ✅ | Wearables | Wear OS companion (watch countdown, next step, “I’m in bed” over nearby Bluetooth) |
 | v0.5.1 ✅ | Ambient | 2×2 home widget, wearable tile, locally synthesized rain audio |
 | v0.6 🧪 alpha | HarmonyOS | Native ArkTS edition in `harmony/` (0.5.0 alpha; unsigned HAP preview; signing/device test later) |
-| v1.0 ✅ | Stable | Alarm/background health check, Chinese-ROM guide, F-Droid metadata, reproducible-build CI |
+| v1.0 ✅ | Stable | Alarm/background health check, Chinese-ROM guide, reproducible-build CI |
 | v1.1 ✅ | Ambient | Quick Settings tile, “I’m in bed” launcher shortcut, one shared acknowledgement path |
 | v2.0 ✅ | Insights | 7/30-night confirmation report, CSV export, 7-day single-variable experiment |
 | v2.1 ✅ | Bedside & watch faces | Always-on bedside clock, Wear OS countdown/progress complication, adjustable experiment step and amount |
@@ -172,18 +169,17 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v2.11 ✅ | Warm-screen reminder | A once-a-night quiet note when the system night mode is off, with a settings shortcut |
 | v2.12 ✅ | Honest ritual windows & optional daytime eye care | Cutoff steps read as windows; a quiet daytime 20-20-20 reminder, off by default |
 | v2.13 ✅ | Reliability & autonomy | Local overnight audit, cumulative confirmed nights, quiet late-night checks, clean-night line and daytime white space |
-| v2.14 ✅ | Ritual fold & respectful polish | Ritual page folds to next step + two, neutral nightly copy, bundled Chinese serif, screen-reader semantics, 30-night soak export, foss flavor |
+| v2.14 ✅ | Ritual fold & respectful polish | Ritual page folds to next step + two, neutral nightly copy, bundled Chinese serif, screen-reader semantics, 30-night soak export |
 | v2.x | Next | More local experiments and ambient refinements, still with no cloud |
 
 ## Build from source
 
 Moonbell is developed **cloud-first**: every push is compiled and unit-tested by GitHub Actions, so you don't need an Android SDK to hack on it — just push a branch and read the logs.
 
-Local build (optional; `play` is the Google Play flavor and `foss` is the F-Droid flavor):
+Local build (optional):
 
 ```bash
-./gradlew :app:assemblePlayDebug
-./gradlew :app:assembleFossDebug
+./gradlew :app:assembleDebug
 ```
 
 Requirements: JDK 17+ and an Android SDK with API 36. The first Gradle run downloads everything.

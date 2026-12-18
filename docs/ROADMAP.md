@@ -174,10 +174,8 @@ Android APK.
 - **Chinese-ROM survival guide:** detected vendor family, five-step checklist and guarded
   buttons for Xiaomi/HyperOS, OPPO/OnePlus/realme, vivo/iQOO, HONOR, Huawei and Samsung,
   always falling back to app info. Details in [docs/BACKGROUND.md](BACKGROUND.md).
-- **F-Droid metadata + fastlane** (`metadata/`, `fastlane/metadata/android/{en-US,zh-CN}`)
-  and a CI job that builds the unsigned release twice and compares SHA-256. The metadata is
-  in the repository, but the app is not in the F-Droid index yet; a tagged `foss` build
-  and manual submission are still required.
+- **Reproducible builds:** a CI job that builds the unsigned release twice and compares
+  SHA-256.
 - **Accessibility:** TalkBack can activate the bedtime confirm action without simulating the
   press-and-hold; the bottom tabs expose a selected Tab role and 48dp touch targets.
 - Release APKs remain signed with the stable `CN=Moonbell` key; no behavior removed.
@@ -510,8 +508,8 @@ experiment result guard requires two same-direction runs of the same setup befor
 
 ## v2.14 — Ritual fold & respectful polish ✅ (released 2026-12-18)
 
-**What it is:** the screen you use every night gets shorter and calmer, the copy stops
-pushing, and the build gets an F-Droid shape.
+**What it is:** the screen you use every night gets shorter and calmer, and the copy stops
+pushing.
 
 - **Ritual fold:** the ritual page shows the next step and the two after it in effective
   time order; every other step folds behind one row (“Other steps · N other steps, still
@@ -535,11 +533,8 @@ pushing, and the build gets an F-Droid shape.
   30 nights (planned lights-out, whether it actually rang, confirmation time, borrowed
   minutes, both late-night checks); audit events carry their night key and the ring
   buffer holds 768 entries.
-- **foss flavor:** the phone app builds as `play` (keeps the Wear Data Layer bridge) or
-  `foss` (no Google Play services, no watch companion). F-Droid metadata builds `foss`.
-- **Docs & tooling:** README build commands match the flavors; the unused watch push
-  helper is removed; the screenshot pipeline covers the v2.13 surfaces; F-Droid store copy
-  fits the 500-character limit and the readiness wording matches reality.
+- **Docs & tooling:** the unused watch push helper is removed; the screenshot pipeline
+  covers the v2.13 surfaces.
 - Both APKs are version 2.14.0 / versionCode 24.
 
 **What it deliberately is not:** no new permissions, no new feature switches, no
@@ -556,7 +551,7 @@ untouched.
 
 ## Versioning scheme
 
-`v0.x` = fast iterations with real features; `v1.0` = stable signed release with F-Droid submission metadata;
+`v0.x` = fast iterations with real features; `v1.0` = stable signed release with reproducibility checks;
 `v1.x` = ambient extensions; `v2.0` = local insights; `v2.1` = bedside and watch-face pass;
 `v2.2` = immersive bedside and experiment history; `v2.3` = social-jetlag insight and the
 HarmonyOS night-window fix; `v2.4` = bedtime consistency, a bedside wake glance and the
@@ -568,5 +563,5 @@ pulls into the evening; `v2.10` = the 15-minute promise follow-up and a local pu
 recap; `v2.11` = the once-a-night warm-screen suggestion; `v2.12` = honest ritual cutoff
 windows and opt-in daytime eye care; `v2.13` = visible reliability, cumulative nights
 and daytime autonomy; `v2.14` = ritual fold, respectful nightly copy, a bundled Chinese
-display serif, the 30-night soak export and a Google-Play-free `foss` flavor. We do not
-plan a "V3" until v2 has shipped and earned it.
+display serif and the 30-night soak export. We do not plan a "V3" until v2 has shipped
+and earned it.

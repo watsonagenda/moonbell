@@ -34,14 +34,14 @@ jobs:
       - name: Build twice and compare
         run: |
           set -e
-          ./gradlew --no-daemon :app:assemblePlayRelease --no-build-cache
-          FIRST=$(find app/build/outputs/apk/play/release -type f -name '*.apk' | head -n 1)
+          ./gradlew --no-daemon :app:assembleRelease --no-build-cache
+          FIRST=$(find app/build/outputs/apk/release -type f -name '*.apk' | head -n 1)
           test -n "$FIRST"
           cp "$FIRST" /tmp/moonbell-first.apk
           sha256sum /tmp/moonbell-first.apk
           rm -rf app/build
-          ./gradlew --no-daemon :app:assemblePlayRelease --no-build-cache
-          SECOND=$(find app/build/outputs/apk/play/release -type f -name '*.apk' | head -n 1)
+          ./gradlew --no-daemon :app:assembleRelease --no-build-cache
+          SECOND=$(find app/build/outputs/apk/release -type f -name '*.apk' | head -n 1)
           test -n "$SECOND"
           sha256sum "$SECOND"
           cmp /tmp/moonbell-first.apk "$SECOND"

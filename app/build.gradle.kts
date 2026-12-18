@@ -44,7 +44,7 @@ android {
     }
 
     dependenciesInfo {
-        // Keep dependency metadata out of the APK so F-Droid can reproduce it.
+        // Keep dependency metadata out of the APK so rebuilds stay reproducible.
         includeInApk = false
         includeInBundle = false
     }
@@ -56,14 +56,14 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // F-Droid rebuilds from a tagged tree; a VCS stamp would make the APK
-            // non-reproducible across checkouts.
+            // Rebuilds from a tagged tree must stay byte-identical; a VCS stamp
+            // would make the APK non-reproducible across checkouts.
             vcsInfo {
                 include = false
             }
             // The release workflow writes keystore.properties from repository
-            // secrets. Local builds without it produce an unsigned APK so
-            // F-Droid and other distributors can sign it themselves.
+            // secrets. Local builds without it produce an unsigned APK that
+            // other distributors can sign themselves.
             signingConfig = signingConfigs.findByName("release")
         }
     }
@@ -80,29 +80,6 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-
-    /*
-     * Two distributions of the same app. `play` is what ships to Google Play
-     * and to GitHub Releases and it carries the Wear Data Layer bridge for the
-     * watch companion. `foss` is what F-Droid builds: Google Play services is
-     * a non-free dependency, so that flavor drops the library, the bridge
-     * service and the source files that touch them.
-     *
-     * Both flavors share the application ID so the identity stays one thing
-     * across every store; a foss install therefore replaces a play install
-     * rather than sitting next to it. Because the two are signed by different
-     * keys, switching between them needs one uninstall first — Android does
-     * not accept a signature change over an existing install.
-     */
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("play") {
-            dimension = "distribution"
-        }
-        create("foss") {
-            dimension = "distribution"
         }
     }
 
@@ -129,9 +106,7 @@ dependencies {
     implementation(libs.haze.glass)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.work.runtime.ktx)
-    // The Wear Data Layer only ships in the play flavor; the foss flavor must
-    // never see this class, which is why it is scoped instead of shared.
-    "playImplementation"(libs.play.services.wearable)
+    implementation(libs.play.services.wearable)
 
     testImplementation(libs.junit)
     testImplementation(libs.json)

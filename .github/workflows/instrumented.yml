@@ -31,7 +31,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Assemble app and test APKs
-        run: ./gradlew --no-daemon :app:assemblePlayDebug :app:assemblePlayDebugAndroidTest
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
 
       - name: Run smoke test and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
@@ -48,7 +48,7 @@ jobs:
             adb shell settings put secure navigation_mode 2 || true
             adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural || true
             adb shell cmd overlay disable com.android.internal.systemui.navbar.threebutton || true
-            adb install -r app/build/outputs/apk/play/debug/app-play-debug.apk
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -W -n io.github.watsonagenda.moonbell/.MainActivity
             sleep 8
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true

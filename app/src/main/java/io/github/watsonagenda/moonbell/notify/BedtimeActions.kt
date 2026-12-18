@@ -9,7 +9,7 @@ import io.github.watsonagenda.moonbell.audio.WindDownAudioService
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.AuditLog
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
-import io.github.watsonagenda.moonbell.wear.SurfacePush
+import io.github.watsonagenda.moonbell.wear.WearSync
 import io.github.watsonagenda.moonbell.widget.MoonbellWidget
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -39,7 +39,7 @@ object BedtimeActions {
             Intent(BedtimeActivity.ACTION_CLOSE_BEDTIME).setPackage(context.packageName),
         )
         runCatching { MoonbellWidget().updateAll(context) }
-        runCatching { SurfacePush.toWatch(context) }
+        runCatching { WearSync.pushState(context) }
         return true
     }
 }

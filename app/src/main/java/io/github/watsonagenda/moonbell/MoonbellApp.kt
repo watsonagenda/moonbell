@@ -16,7 +16,7 @@ import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.RuntimePrefs
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
-import io.github.watsonagenda.moonbell.wear.SurfacePush
+import io.github.watsonagenda.moonbell.wear.WearSync
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import io.github.watsonagenda.moonbell.widget.MoonbellWidget
 import kotlinx.coroutines.CoroutineScope
@@ -155,7 +155,7 @@ class MoonbellApp : Application() {
             return
         }
         RuntimePrefs.setLastSurfacePush(this, now)
-        SurfacePush.toWatch(this, settings)
+        WearSync.pushState(this, settings)
         runCatching {
             val manager = GlanceAppWidgetManager(this)
             manager.getGlanceIds(MoonbellWidget::class.java).forEach { glanceId ->
