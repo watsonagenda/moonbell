@@ -64,6 +64,12 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Cumulative nights (v2.13)** — confirmation surfaces say “N nights confirmed” with a counter that only grows; the borrow card shows time used, not time left.
 - **Late-night quiet pull-back (v2.13)** — opt-in through usage awareness: at lights-out +90 and +180 minutes, one silent check can return if a watched app is still in front. It never names the app or shows a countdown.
 - **Daytime autonomy (v2.13)** — a clean night gets a quiet “got here on your own” line, Tonight puts the next step first, and an opt-in daytime white-space nudge reserves 20 minutes for you earlier in the day.
+- **Ritual fold (v2.14)** — the ritual page shows your next step and the two after it; the rest fold behind one row that opens on demand, and after lights-out the page folds to a single “All steps have started” row.
+- **Respectful, factual nightly copy (v2.14)** — bedtime reminders state facts instead of debts, usage nudges say “this app” instead of naming it, and the last reminder says the chain stops 45 minutes after lights-out. Borrow notifications report the minutes used correctly.
+- **Chinese display serif (v2.14)** — a bundled Noto Serif SC subset (GB2312 level 1 + ASCII + punctuation, ~1.5 MB, OFL) gives Chinese headlines the same serif hierarchy as English.
+- **Screen-reader semantics (v2.14)** — setting rows that act as buttons announce as buttons, and the bedtime action is grouped with its target.
+- **30-night soak report (v2.14)** — Background & alarms exports one CSV row per night for the last 30 nights: planned lights-out, whether it rang, confirmation time, borrowed minutes and both late-night checks.
+- **No-Google-Play-services flavor (v2.14)** — the `foss` flavor builds without Google Play services for F-Droid; the `play` flavor keeps the watch companion.
 - **Strict mode** — a full-screen, lock-screen-penetrating bedtime screen. One deliberate press-and-hold of the moon confirms you're in bed; nothing else stops the chain.
 - **Exact, self-healing scheduling** — `AlarmManager` alarm-clock alarms rescheduled on boot, timezone changes and app updates. No foreground service, no battery drain.
 - **Survives Do Not Disturb** — the bedtime channel uses the alarm audio stream, so it sounds when the system's "allow alarms" switch is on.
@@ -93,13 +99,13 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 
 ## Install
 
-1. Grab the latest phone APK (`moonbell-v2.13.0.apk`) from [Releases](../../releases).
+1. Grab the latest phone APK (`moonbell-v2.14.0.apk`) from [Releases](../../releases).
 2. Allow installing apps from this source when Android asks.
 3. Open Moonbell, pick your bedtime and wake time, and grant notifications + exact alarms.
 
-**Wear OS watch (optional):** install `moonbell-wear-v2.13.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile or the Moonbell countdown complication from the Wear OS pickers. No extra download.
+**Wear OS watch (optional):** install `moonbell-wear-v2.14.0.apk` on the watch and keep the phone APK installed. Both use the same package name and signing key, so the Wear Data Layer can pair them. On the watch, enable developer options and sideload over ADB (Bluetooth or Wi-Fi debugging). The watch app talks to the phone only over the paired, nearby connection; it never opens a socket. Only global Wear OS watches with Google Play services are supported. Long-press the phone home screen to add the 2×2 Moonbell widget; add the watch tile or the Moonbell countdown complication from the Wear OS pickers. No extra download.
 
-F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.13.0); later releases update in place. F-Droid will re-sign its own builds.
+F-Droid metadata is in the repository, but the app is not in the F-Droid index yet; until then use Releases. Release APKs from v0.5.0 onward are signed with Moonbell's stable release key (`CN=Moonbell`), and the phone and watch APKs share that signer (CI verifies it). If you installed a v0.4.0 or earlier debug-signed build, uninstall it once — Android will not accept a key change — then install the latest release (v2.14.0); later releases update in place. F-Droid will re-sign its own builds.
 
 **F-Droid build and the watch companion:** this repository builds one app in two flavors. The Releases build (`play`) includes the Wear Data Layer bridge, so the optional watch app can pair with the phone. The F-Droid build (`foss`) leaves out Google Play services, because that is not a free dependency; it keeps everything else — reminders, escalation, backup, insights — and simply has no watch companion to talk to. Both flavors use the same application ID, so an F-Droid install takes the place of a release install instead of sitting beside it. Because F-Droid signs with its own key, moving from a release build to the F-Droid build needs one uninstall first, the same as the old debug-signed builds above; moving back does the same. Your nights and history live in the app's own storage, so export a backup from Settings before you switch if you want to carry them across.
 
@@ -166,6 +172,7 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v2.11 ✅ | Warm-screen reminder | A once-a-night quiet note when the system night mode is off, with a settings shortcut |
 | v2.12 ✅ | Honest ritual windows & optional daytime eye care | Cutoff steps read as windows; a quiet daytime 20-20-20 reminder, off by default |
 | v2.13 ✅ | Reliability & autonomy | Local overnight audit, cumulative confirmed nights, quiet late-night checks, clean-night line and daytime white space |
+| v2.14 🚀 | Ritual fold & respectful polish | Ritual page folds to next step + two, neutral nightly copy, bundled Chinese serif, screen-reader semantics, 30-night soak export, foss flavor |
 | v2.x | Next | More local experiments and ambient refinements, still with no cloud |
 
 ## Build from source
