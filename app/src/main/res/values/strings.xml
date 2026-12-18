@@ -149,7 +149,8 @@
     <string name="step_exercise_cutoff_title">End hard workouts</string>
     <string name="step_exercise_cutoff_body">Finish vigorous training about 2.5 hours before lights-out. A comfort rule, not a prohibition — evening exercise doesn’t hurt most sleep.</string>
     <string name="step_cutoff_until">until %1$s lights-out</string>
-    <string name="step_cutoff_in_effect">in effect</string>
+    <string name="step_cutoff_in_effect">cutoff passed · in effect</string>
+    <string name="notif_cutoff_reminder_text">Last chance: finish by %1$s, then leave it for tomorrow.</string>
     <string name="step_dim_lights_title">Dim the lights, warm the screens</string>
     <string name="step_dim_lights_body">Lamps instead of overhead lights, screens on the warmest night mode. The light drop tells your clock that night is coming.</string>
     <string name="step_work_shutdown_title">Work offline</string>
