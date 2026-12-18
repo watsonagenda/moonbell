@@ -172,7 +172,7 @@ The full product shape per release lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | v2.11 ✅ | Warm-screen reminder | A once-a-night quiet note when the system night mode is off, with a settings shortcut |
 | v2.12 ✅ | Honest ritual windows & optional daytime eye care | Cutoff steps read as windows; a quiet daytime 20-20-20 reminder, off by default |
 | v2.13 ✅ | Reliability & autonomy | Local overnight audit, cumulative confirmed nights, quiet late-night checks, clean-night line and daytime white space |
-| v2.14 🚀 | Ritual fold & respectful polish | Ritual page folds to next step + two, neutral nightly copy, bundled Chinese serif, screen-reader semantics, 30-night soak export, foss flavor |
+| v2.14 ✅ | Ritual fold & respectful polish | Ritual page folds to next step + two, neutral nightly copy, bundled Chinese serif, screen-reader semantics, 30-night soak export, foss flavor |
 | v2.x | Next | More local experiments and ambient refinements, still with no cloud |
 
 ## Build from source
