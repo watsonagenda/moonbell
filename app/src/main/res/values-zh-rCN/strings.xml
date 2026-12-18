@@ -149,7 +149,8 @@
     <string name="step_exercise_cutoff_title">高强度运动收工</string>
     <string name="step_exercise_cutoff_body">剧烈训练在睡前约 2.5 小时结束。这是舒适规则而非禁令——对大多数人，傍晚运动并不伤害睡眠。</string>
     <string name="step_cutoff_until">直到 %1$s 熄灯</string>
-    <string name="step_cutoff_in_effect">生效中</string>
+    <string name="step_cutoff_in_effect">已截止 · 生效中</string>
+    <string name="notif_cutoff_reminder_text">最后机会：%1$s 前结束，之后留给明天。</string>
     <string name="step_dim_lights_title">灯光调暗，屏幕转暖</string>
     <string name="step_dim_lights_body">用台灯代替顶灯，手机电脑切到最暖的夜间模式。这场“光线的日落”会告诉生物钟：夜晚来了。</string>
     <string name="step_work_shutdown_title">工作下线，明早再说</string>
