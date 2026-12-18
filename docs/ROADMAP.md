@@ -508,6 +508,46 @@ experiment result guard requires two same-direction runs of the same setup befor
 
 ---
 
+## v2.14 — Ritual fold & respectful polish 🚀 (release-ready 2026-12-18)
+
+**What it is:** the screen you use every night gets shorter and calmer, the copy stops
+pushing, and the build gets an F-Droid shape.
+
+- **Ritual fold:** the ritual page shows the next step and the two after it in effective
+  time order; every other step folds behind one row (“Other steps · N other steps, still
+  open to adjust”) that expands on demand. Before lights-out the anchor falls back to
+  lights-out when no timed step is left, and a lights-out-only plan stays visible; at or
+  after lights-out the page folds to one neutral “All steps have started” row. Disabled
+  steps stay in the window so they can be switched back on.
+- **Respectful nightly copy:** debt, shame and command-style bedtime copy is replaced by
+  neutral facts; the tier-3 escalation says the chain stops 45 minutes after lights-out;
+  usage nudges and pull-back surfaces say “this app” instead of naming the foreground
+  app; borrowing is refused only when a nightly or weekly limit would actually be
+  exceeded.
+- **Borrow reporting:** the borrow notification reports the minutes actually used after
+  borrowing (tonight and this week), matching the in-app card.
+- **Chinese display serif:** a bundled Noto Serif SC subset (GB2312 level 1 + ASCII +
+  punctuation, ~1.5 MB, OFL) gives Chinese display type the same serif hierarchy as
+  English.
+- **Screen-reader semantics:** setting rows that act as buttons announce as buttons, and
+  the bedtime action is grouped with its target.
+- **30-night soak report:** Background & alarms exports one CSV row per night for the last
+  30 nights (planned lights-out, whether it actually rang, confirmation time, borrowed
+  minutes, both late-night checks); audit events carry their night key and the ring
+  buffer holds 768 entries.
+- **foss flavor:** the phone app builds as `play` (keeps the Wear Data Layer bridge) or
+  `foss` (no Google Play services, no watch companion). F-Droid metadata builds `foss`.
+- **Docs & tooling:** README build commands match the flavors; the unused watch push
+  helper is removed; the screenshot pipeline covers the v2.13 surfaces; F-Droid store copy
+  fits the 500-character limit and the readiness wording matches reality.
+- Both APKs are version 2.14.0 / versionCode 24.
+
+**What it deliberately is not:** no new permissions, no new feature switches, no
+network; the reliability core (AlarmManager, DataStore, permission semantics) is
+untouched.
+
+---
+
 ## Non-goals (explicit)
 
 - No accounts, cloud sync, social feed, ads, or analytics SDKs.
@@ -527,4 +567,6 @@ experiments that can move a ritual step either earlier or later; `v2.9` = proact
 pulls into the evening; `v2.10` = the 15-minute promise follow-up and a local pull-back
 recap; `v2.11` = the once-a-night warm-screen suggestion; `v2.12` = honest ritual cutoff
 windows and opt-in daytime eye care; `v2.13` = visible reliability, cumulative nights
-and daytime autonomy. We do not plan a "V3" until v2 has shipped and earned it.
+and daytime autonomy; `v2.14` = ritual fold, respectful nightly copy, a bundled Chinese
+display serif, the 30-night soak export and a Google-Play-free `foss` flavor. We do not
+plan a "V3" until v2 has shipped and earned it.

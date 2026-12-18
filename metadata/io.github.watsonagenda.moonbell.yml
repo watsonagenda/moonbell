@@ -13,6 +13,12 @@ RepoType: git
 Repo: https://github.com/watsonagenda/moonbell.git
 
 Builds:
+  - versionName: 2.14.0
+    versionCode: 24
+    commit: v2.14.0
+    subdir: app
+    gradle:
+      - foss
   - versionName: 2.13.0
     versionCode: 23
     commit: v2.13.0
@@ -118,5 +124,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 2.13.0
-CurrentVersionCode: 23
+CurrentVersion: 2.14.0
+CurrentVersionCode: 24
