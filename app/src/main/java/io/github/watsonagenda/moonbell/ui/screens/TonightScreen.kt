@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,8 @@ import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.domain.PlannedStep
+import io.github.watsonagenda.moonbell.domain.ReminderPermission
+import io.github.watsonagenda.moonbell.domain.ReminderReadiness
 import io.github.watsonagenda.moonbell.domain.RitualStepKind
 import io.github.watsonagenda.moonbell.domain.UsageLedger
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
@@ -65,6 +68,7 @@ import io.github.watsonagenda.moonbell.ui.theme.Success
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
+import io.github.watsonagenda.moonbell.ui.theme.Warning
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
@@ -75,6 +79,9 @@ fun TonightScreen(
     onOpenAmbient: () -> Unit,
     onOpenInsights: () -> Unit,
     onOpenUsage: () -> Unit,
+    readiness: ReminderReadiness,
+    onOpenNotifications: () -> Unit,
+    onOpenExactAlarmSettings: () -> Unit,
     audioPlaying: Boolean = false,
     onToggleAudio: () -> Unit = {},
     hazeState: HazeState? = null,
@@ -98,6 +105,13 @@ fun TonightScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Spacer(Modifier.height(0.dp))
+        if (!readiness.isReady) {
+            PermissionStatusLine(
+                readiness = readiness,
+                onOpenNotifications = onOpenNotifications,
+                onOpenExactAlarmSettings = onOpenExactAlarmSettings,
+            )
+        }
         HeaderRow(ui)
         ui.nextStep?.let { NextUpCard(ui, it) }
         HeroCard(ui, if (heroHaze) hazeState else null)
@@ -388,6 +402,13 @@ private fun RitualProgress(ui: MainUiState) {
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Icon(
+                Icons.Outlined.BarChart,
+                contentDescription = null,
+                tint = TextTertiary,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(10.dp))
             Text(
                 text = stringResource(R.string.home_ritual_progress),
                 style = MaterialTheme.typography.labelSmall,
@@ -672,5 +693,52 @@ private fun GoodNightCard(ui: MainUiState) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun PermissionStatusLine(
+    readiness: ReminderReadiness,
+    onOpenNotifications: () -> Unit,
+    onOpenExactAlarmSettings: () -> Unit,
+) {
+    val message = stringResource(
+        R.string.home_reminder_not_ready,
+        when (readiness.primaryMissing) {
+            ReminderPermission.EXACT_REMINDERS -> stringResource(R.string.home_missing_exact_reminders)
+            ReminderPermission.NOTIFICATIONS, null -> stringResource(R.string.home_missing_notifications)
+        },
+    )
+    val target: () -> Unit = when (readiness.primaryMissing) {
+        ReminderPermission.EXACT_REMINDERS -> onOpenExactAlarmSettings
+        ReminderPermission.NOTIFICATIONS, null -> onOpenNotifications
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Warning.copy(alpha = 0.14f))
+            .clickable(onClick = target)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Outlined.NotificationsActive,
+            contentDescription = message,
+            tint = Warning,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodySmall,
+            color = TextPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(R.string.action_fix),
+            style = MaterialTheme.typography.labelMedium,
+            color = AuroraTeal,
+        )
     }
 }

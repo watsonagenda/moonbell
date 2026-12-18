@@ -32,11 +32,19 @@ class DayEyeCareReceiver : BroadcastReceiver() {
         val app = context.applicationContext as? MoonbellApp ?: return
         val pending = goAsync()
         app.appScope.launch {
+            var stopChain = false
             try {
                 val repo = app.container.settingsRepository
                 val settings = runCatching { repo.settingsSnapshot() }.getOrNull() ?: return@launch
                 val now = ZonedDateTime.now()
                 val nowMs = now.toInstant().toEpochMilli()
+                if (!UsageMonitor.hasUsageAccess(context)) {
+                    repo.setDayEyeCareEnabled(false)
+                    app.container.reminderScheduler.cancelDayEyeCareCheck()
+                    MoonbellNotifications.cancelEyeCare(context)
+                    stopChain = true
+                    return@launch
+                }
                 val foreground = UsageMonitor.foregroundPackage(context)
                     ?.takeIf { !isLauncher(context, it) }
 
@@ -104,12 +112,14 @@ class DayEyeCareReceiver : BroadcastReceiver() {
                     }
                 }
             } finally {
-                runCatching {
-                    val latest = app.container.settingsRepository.settingsSnapshot()
-                    app.container.reminderScheduler.scheduleDayEyeCareCheck(latest)
-                    // Throttled refresh keeps the widget/watch countdown from
-                    // running a full day behind when nothing else wakes us.
-                    app.refreshSurfaces(latest, force = false)
+                if (!stopChain) {
+                    runCatching {
+                        val latest = app.container.settingsRepository.settingsSnapshot()
+                        app.container.reminderScheduler.scheduleDayEyeCareCheck(latest)
+                        // Throttled refresh keeps the widget/watch countdown from
+                        // running a full day behind when nothing else wakes us.
+                        app.refreshSurfaces(latest, force = false)
+                    }
                 }
                 pending.finish()
             }
