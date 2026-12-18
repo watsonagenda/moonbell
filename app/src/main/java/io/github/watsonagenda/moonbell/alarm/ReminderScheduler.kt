@@ -19,6 +19,7 @@ import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.domain.WhiteSpace
+import io.github.watsonagenda.moonbell.domain.reminderMomentFor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -58,7 +59,7 @@ class ReminderScheduler(
                 offsetOverrides = settings.stepOffsets,
             )
             plan.steps.forEachIndexed { index, step ->
-                if (step.at.isAfter(now)) scheduleStep(nightOf, index, step)
+                if (reminderMomentFor(step, now) != null) scheduleStep(nightOf, index, step, now)
             }
         }
         RuntimePrefs.setArmedThrough(appContext, firstNight.toEpochDay() + NIGHTS_AHEAD - 1)
@@ -135,7 +136,7 @@ class ReminderScheduler(
         )
         for (index in plan.steps.indices) {
             val step = plan.steps[index]
-            if (!step.at.isAfter(now)) {
+            if (reminderMomentFor(step, now) == null) {
                 continue
             }
             val pending = PendingIntent.getBroadcast(
@@ -151,12 +152,14 @@ class ReminderScheduler(
         return true
     }
 
-    private fun scheduleStep(nightOf: LocalDate, stepIndex: Int, step: PlannedStep) {
+    private fun scheduleStep(nightOf: LocalDate, stepIndex: Int, step: PlannedStep, now: ZonedDateTime) {
+        val reminderAt = reminderMomentFor(step, now) ?: return
+        val triggerAt = reminderAt.toInstant().toEpochMilli()
         val intent = Intent(appContext, ReminderReceiver::class.java).apply {
             action = ReminderReceiver.ACTION_STEP
             putExtra(ReminderReceiver.EXTRA_STEP_KEY, step.spec.key)
             putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
-            putExtra(ReminderReceiver.EXTRA_TRIGGER_AT_MS, step.at.toInstant().toEpochMilli())
+            putExtra(ReminderReceiver.EXTRA_TRIGGER_AT_MS, triggerAt)
         }
         val pi = PendingIntent.getBroadcast(
             appContext,
@@ -164,7 +167,6 @@ class ReminderScheduler(
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val triggerAt = step.at.toInstant().toEpochMilli()
         if (step.spec.offsetMinutes == 0) {
             setAlarmClock(triggerAt, pi)
         } else {
