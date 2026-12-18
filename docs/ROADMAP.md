@@ -508,7 +508,7 @@ experiment result guard requires two same-direction runs of the same setup befor
 
 ---
 
-## v2.14 — Ritual fold & respectful polish 🚀 (release-ready 2026-12-18)
+## v2.14 — Ritual fold & respectful polish ✅ (released 2026-12-18)
 
 **What it is:** the screen you use every night gets shorter and calmer, the copy stops
 pushing, and the build gets an F-Droid shape.
