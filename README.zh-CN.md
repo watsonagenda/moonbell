@@ -163,10 +163,11 @@ F-Droid 元数据已经放进仓库，但尚未进入 F-Droid 索引；在此之
 
 晚钟采用 **云端优先** 开发：每次推送都由 GitHub Actions 编译并跑单元测试——你不需要本地 Android SDK，推个分支看日志即可。
 
-本地构建（可选）：
+本地构建（可选；`play` 是 Google Play 变体，`foss` 是 F-Droid 变体）：
 
 ```bash
-./gradlew :app:assembleDebug
+./gradlew :app:assemblePlayDebug
+./gradlew :app:assembleFossDebug
 ```
 
 需要 JDK 17+ 与 API 36 的 Android SDK；首次构建会自动下载依赖。

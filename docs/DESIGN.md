@@ -35,12 +35,28 @@ screen reads as "night" rather than "OLED demo".
 - **Noto Serif SC** (OFL, bundled subset) — the Chinese display face. Android ships
   no CJK serif, so Chinese headlines would otherwise fall back to the platform's
   sans CJK face and the serif hierarchy would exist only in English. The bundled
-  file covers GB2312 level 1 (3755 common characters) plus ASCII and the CJK
-  punctuation the copy uses, which keeps it to ~1.5 MB.
+  file covers GB2312 level 1 (3755 common characters), printable ASCII, and the
+  punctuation in its original subset, which keeps it to ~1.5 MB.
 - Regenerating the CJK subset: download `NotoSerifSC[wght].ttf` from
-  `google/fonts/ofl/notoserifsc`, pin the weight with
-  `fonttools varLib.instancer ... wght=400 --update-name-table`, then
-  `fonttools subset ... --text-file=<GB2312 level-1 + ASCII + punctuation>`.
+  `google/fonts/ofl/notoserifsc`. Build `subset-glyphs.txt` from GB2312 level 1,
+  printable ASCII (`U+0020`–`U+007E`), and the current punctuation:
+  `·–—‘’“”…、。《》「」！（），：；？`
+  (`U+00B7`, `U+2013`, `U+2014`, `U+2018`, `U+2019`, `U+201C`, `U+201D`,
+  `U+2026`, `U+3001`, `U+3002`, `U+300A`, `U+300B`, `U+300C`, `U+300D`,
+  `U+FF01`, `U+FF08`, `U+FF09`, `U+FF0C`, `U+FF1A`, `U+FF1B`, `U+FF1F`).
+  Pin the weight and subset the pinned file:
+
+  ```bash
+  fonttools varLib.instancer 'NotoSerifSC[wght].ttf' wght=400 \
+    --update-name-table --output=NotoSerifSC-Regular.ttf
+  fonttools subset NotoSerifSC-Regular.ttf \
+    --text-file=subset-glyphs.txt \
+    --layout-features=kern,liga,locl \
+    --no-hinting \
+    --desubroutinize \
+    --output-file=app/src/main/res/font/noto_serif_sc.ttf
+  ```
+
   Add any rare character a new string needs and re-run; otherwise that glyph alone
   falls back to the system sans face.
 - Numerals that change on a schedule (countdowns) use the serif face; time pickers
