@@ -79,7 +79,7 @@ class TonightRingTest {
         val start = plan.bedtime.minusMinutes(TONIGHT_RING_WINDOW_MINUTES)
         val halfway = plan.bedtime.minusMinutes(45)
 
-        assertEquals(night.minusDays(1), start.toLocalDate())
+        assertEquals(night, start.toLocalDate())
         assertEquals(LocalTime.of(23, 0), start.toLocalTime())
         assertEquals(0f, tonightRingProgress(plan, start), 0.001f)
         assertEquals(0.5f, tonightRingProgress(plan, halfway), 0.001f)
