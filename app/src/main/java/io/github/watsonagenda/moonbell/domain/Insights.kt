@@ -1,6 +1,8 @@
 package io.github.watsonagenda.moonbell.domain
 
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.AuditEntry
+import io.github.watsonagenda.moonbell.data.AuditLog
 import io.github.watsonagenda.moonbell.data.UsageEvent
 import java.time.Duration
 import java.time.Instant
@@ -137,6 +139,8 @@ data class InsightsReport(
     /** Count of wake-anchor notes actually posted for nights in this period. */
     val morningAnchorNoteCount: Int = 0,
     val morningAnchorEnabled: Boolean = false,
+    /** Count of quiet late-night reminders that actually posted in this period. */
+    val lateNightReminderCount: Int = 0,
 )
 
 /**
@@ -152,6 +156,7 @@ object InsightsEngine {
         settings: MoonbellSettings,
         now: ZonedDateTime,
         periodDays: Int,
+        auditEvents: List<AuditEntry> = emptyList(),
     ): InsightsReport {
         val days = periodDays.coerceIn(1, 90)
         val end = now.toLocalDate()
@@ -200,6 +205,13 @@ object InsightsEngine {
             latestNight = nights.maxByOrNull { it.night },
             morningAnchorNoteCount = morningAnchorNoteCount(settings, start, end),
             morningAnchorEnabled = settings.morningAnchorEnabled,
+            lateNightReminderCount = lateNightReminderCount(
+                events = auditEvents,
+                settings = settings,
+                zone = now.zone,
+                start = start,
+                end = end,
+            ),
         )
     }
 
@@ -309,6 +321,22 @@ object InsightsEngine {
     ): Int = settings.morningAnchorNoteDays.count { day ->
         val night = LocalDate.ofEpochDay(day)
         !night.isBefore(start) && !night.isAfter(end)
+    }
+
+    private fun lateNightReminderCount(
+        events: List<AuditEntry>,
+        settings: MoonbellSettings,
+        zone: ZoneId,
+        start: LocalDate,
+        end: LocalDate,
+    ): Int {
+        if (!settings.lateNightPullBackEnabled || !settings.usageNudgesEnabled) {
+            return 0
+        }
+        return events.count { event ->
+            event.event == AuditLog.EVENT_LATE_NIGHT_FIRED &&
+                event.night(settings, zone).let { night -> !night.isBefore(start) && !night.isAfter(end) }
+        }
     }
 
     private fun topApp(events: List<UsageEvent>): String? = events
