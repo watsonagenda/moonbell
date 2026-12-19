@@ -33,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,7 +65,6 @@ import io.github.watsonagenda.moonbell.domain.RitualStepKind
 import io.github.watsonagenda.moonbell.domain.RingMarker
 import io.github.watsonagenda.moonbell.domain.RitualFold
 import io.github.watsonagenda.moonbell.domain.activeCutoffs
-import io.github.watsonagenda.moonbell.domain.millisUntilNextRingMinute
 import io.github.watsonagenda.moonbell.domain.nextRingStep
 import io.github.watsonagenda.moonbell.domain.ringMarkerAngles
 import io.github.watsonagenda.moonbell.domain.tonightRingMinute
@@ -84,6 +82,7 @@ import io.github.watsonagenda.moonbell.ui.components.SettingRow
 import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
 import io.github.watsonagenda.moonbell.ui.theme.Danger
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
+import io.github.watsonagenda.moonbell.ui.theme.MoonWarm
 import io.github.watsonagenda.moonbell.ui.theme.Success
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
@@ -94,7 +93,6 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlinx.coroutines.delay
 
 @Composable
 fun TonightScreen(
@@ -115,14 +113,9 @@ fun TonightScreen(
     val context = LocalContext.current
     var toolsOpen by rememberSaveable { mutableStateOf(toolsInitiallyOpen) }
     var showAllSteps by rememberSaveable { mutableStateOf(false) }
-    var ringNow by remember { mutableStateOf(tonightRingMinute(ui.now)) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            val current = ZonedDateTime.now()
-            ringNow = tonightRingMinute(current)
-            delay(millisUntilNextRingMinute(current) + 1L)
-        }
-    }
+    val screenNow = tonightRingMinute(ui.now)
+    val pastBedtime = !screenNow.isBefore(ui.bedtime)
+    val nearBedtime = !screenNow.isBefore(ui.bedtime.minusMinutes(15))
     val weekStart = remember(ui.now) { UsageLedger.weekStart(ui.now.toLocalDate()) }
     val usedTonight = UsageLedger.usedTonight(ui.settings, ui.nightOf)
     val usedWeek = UsageLedger.usedThisWeek(ui.settings, weekStart)
@@ -132,7 +125,7 @@ fun TonightScreen(
     val enabledKeys = ui.plan.steps.mapTo(mutableSetOf()) { it.spec.key }
     val (visibleSpecs, hiddenCount) = RitualFold.visibleAndHidden(
         plan = ui.plan,
-        now = ui.now,
+        now = screenNow,
         offsetOverrides = ui.settings.stepOffsets,
         availableKeys = enabledKeys,
     )
@@ -158,7 +151,7 @@ fun TonightScreen(
             )
         }
         HeaderRow(ui)
-        TonightRingHero(ui, if (heroHaze) hazeState else null, ringNow)
+        TonightRingHero(ui, if (heroHaze) hazeState else null, screenNow)
         if (ui.morningInsightsAvailable) {
             MorningInsightsLine(onOpenInsights)
         }
@@ -195,7 +188,7 @@ fun TonightScreen(
         stepsToShow.forEach { step ->
             RitualStepRow(
                 step = step,
-                state = ui.plan.stateOf(step, ui.now),
+                state = ui.plan.stateOf(step, screenNow),
                 timeText = MoonbellFormat.time(context, step.at.toLocalTime()),
                 caption = if (step.spec.kind == RitualStepKind.CUTOFF) {
                     stringResource(
@@ -205,7 +198,7 @@ fun TonightScreen(
                 } else {
                     null
                 },
-                cutoffInEffect = ui.plan.cutoffWindowOpen(step, ui.now),
+                cutoffInEffect = ui.plan.cutoffWindowOpen(step, screenNow),
             )
         }
         if (hiddenCount > 0) {
@@ -241,7 +234,7 @@ fun TonightScreen(
         }
         when {
             ui.acked -> GoodNightCard(ui)
-            ui.pastBedtime || ui.nearBedtime -> AckCard(ui, onAck)
+            pastBedtime || nearBedtime -> AckCard(ui, pastBedtime, onAck)
         }
         Spacer(Modifier.height(120.dp))
     }
@@ -347,7 +340,7 @@ private fun TonightRingHero(
             TonightRing(ui, ringNow)
             Spacer(Modifier.height(14.dp))
             nextRingStep(ui.plan, ringNow)?.let { NextUpLine(it, ringNow) }
-            ActiveCutoffsLine(activeCutoffs(ui.plan, ui.now))
+            ActiveCutoffsLine(activeCutoffs(ui.plan, ringNow))
             Text(
                 text = stringResource(
                     R.string.home_sleep_window,
@@ -429,9 +422,9 @@ private data class TonightRingScene(
 @Composable
 private fun TonightRing(ui: MainUiState, ringNow: java.time.ZonedDateTime) {
     val context = LocalContext.current
-    // The parent refreshes every twenty seconds for cutoff states. Quantising
-    // the ring to its minute bucket changes the Canvas input at most once a
-    // minute, and every intermediate recomposition skips the Canvas body.
+    // The root clock refreshes on aligned twenty-second boundaries. Quantising
+    // to its minute bucket changes the Canvas input at most once a minute, and
+    // the :20/:40 recompositions skip the Canvas body.
     val scene = remember(
         ringNow,
         ui.bedtime,
@@ -769,8 +762,8 @@ private fun TonightToolsCard(
 }
 
 @Composable
-private fun AckCard(ui: MainUiState, onAck: () -> Unit) {
-    val prompt = if (ui.pastBedtime) {
+private fun AckCard(ui: MainUiState, pastBedtime: Boolean, onAck: () -> Unit) {
+    val prompt = if (pastBedtime) {
         stringResource(R.string.home_past_lights_out)
     } else {
         stringResource(R.string.home_ack_prompt)
