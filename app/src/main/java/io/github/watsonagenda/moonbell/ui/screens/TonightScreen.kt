@@ -152,6 +152,14 @@ fun TonightScreen(
         }
         HeaderRow(ui)
         TonightRingHero(ui, if (heroHaze) hazeState else null, screenNow)
+        // The bedside actions (confirm / good night) belong to the hero: once
+        // the ring reaches lights-out the primary one-tap action must stay
+        // visible at the top of the screen instead of landing behind the
+        // floating bottom navigation, where the long list pushes it off.
+        when {
+            ui.acked -> GoodNightCard(ui)
+            pastBedtime || nearBedtime -> AckCard(ui, pastBedtime, onAck)
+        }
         if (ui.morningInsightsAvailable) {
             MorningInsightsLine(onOpenInsights)
         }
@@ -232,11 +240,7 @@ fun TonightScreen(
                 )
             }
         }
-        when {
-            ui.acked -> GoodNightCard(ui)
-            pastBedtime || nearBedtime -> AckCard(ui, pastBedtime, onAck)
-        }
-        Spacer(Modifier.height(120.dp))
+        Spacer(Modifier.height(132.dp))
     }
 }
 
