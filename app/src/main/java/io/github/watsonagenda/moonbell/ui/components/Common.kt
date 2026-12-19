@@ -229,6 +229,13 @@ fun RitualStepRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (cutoffInEffect) {
+                    Text(
+                        text = stringResource(R.string.step_cutoff_in_effect),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = io.github.watsonagenda.moonbell.ui.theme.MoonCream,
+                    )
+                }
                 if (caption != null) {
                     Text(
                         text = caption,
@@ -247,11 +254,7 @@ fun RitualStepRow(
                 }
             }
             when {
-                cutoffInEffect -> Text(
-                    text = stringResource(R.string.step_cutoff_in_effect),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = io.github.watsonagenda.moonbell.ui.theme.MoonCream,
-                )
+                cutoffInEffect -> Unit
                 state == StepState.PAST -> Icon(
                     Icons.Outlined.Check,
                     contentDescription = stringResource(R.string.home_done),

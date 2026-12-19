@@ -21,6 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,16 +43,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.watsonagenda.moonbell.R
-import io.github.watsonagenda.moonbell.ui.Permissions
+import io.github.watsonagenda.moonbell.domain.ReminderReadiness
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
-import io.github.watsonagenda.moonbell.ui.components.CrescentMoon
 import io.github.watsonagenda.moonbell.ui.components.DividerLine
+import io.github.watsonagenda.moonbell.ui.components.CrescentMoon
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.components.GradientButton
 import io.github.watsonagenda.moonbell.ui.components.SettingRow
-import io.github.watsonagenda.moonbell.ui.components.StatusDot
 import io.github.watsonagenda.moonbell.ui.components.TimePickerDialog
 import io.github.watsonagenda.moonbell.ui.theme.AuroraViolet
+import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
@@ -62,17 +66,12 @@ fun OnboardingScreen(
     initialWake: LocalTime,
     notificationsGranted: Boolean,
     exactAlarmsOk: Boolean,
-    batteryOk: Boolean,
-    fullScreenOk: Boolean,
-    usageOk: Boolean,
     onRequestNotifications: () -> Unit,
-    onRequestBatteryExemption: () -> Unit,
-    onOpenFullScreenSettings: () -> Unit,
-    onOpenUsageSettings: () -> Unit,
-    onDone: (LocalTime, LocalTime) -> Unit,
-    onOpenReliability: (LocalTime, LocalTime) -> Unit,
+    onOpenExactAlarmSettings: () -> Unit,
+    onSkip: (LocalTime, LocalTime) -> Unit,
+    onStart: (LocalTime, LocalTime) -> Unit,
 ) {
-    val context = LocalContext.current
+    val screenContext = LocalContext.current
     var page by remember { mutableIntStateOf(0) }
     var bedtime by remember { mutableStateOf(initialBedtime) }
     var wake by remember { mutableStateOf(initialWake) }
@@ -85,7 +84,7 @@ fun OnboardingScreen(
             .padding(horizontal = 28.dp),
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = { onDone(bedtime, wake) }) {
+            TextButton(onClick = { onSkip(bedtime, wake) }) {
                 Text(stringResource(R.string.onboarding_skip), color = TextTertiary)
             }
         }
@@ -101,21 +100,13 @@ fun OnboardingScreen(
                     1 -> OnboardingBedtimePage(
                         bedtime = bedtime,
                         wake = wake,
+                        bedtimeText = MoonbellFormat.time(screenContext, bedtime),
+                        wakeText = MoonbellFormat.time(screenContext, wake),
                         onEditBedtime = { picker = "bedtime" },
                         onEditWake = { picker = "wake" },
-                    )
-                    else -> OnboardingPermissionPage(
-                        notificationsGranted = notificationsGranted,
-                        exactAlarmsOk = exactAlarmsOk,
-                        batteryOk = batteryOk,
-                        fullScreenOk = fullScreenOk,
-                        usageOk = usageOk,
+                        readiness = ReminderReadiness(notificationsGranted, exactAlarmsOk),
                         onRequestNotifications = onRequestNotifications,
-                        onOpenExactAlarms = { Permissions.openExactAlarmSettings(context) },
-                        onRequestBatteryExemption = onRequestBatteryExemption,
-                        onOpenFullScreenSettings = onOpenFullScreenSettings,
-                        onOpenUsageSettings = onOpenUsageSettings,
-                        onOpenReliability = { onOpenReliability(bedtime, wake) },
+                        onOpenExactAlarmSettings = onOpenExactAlarmSettings,
                     )
                 }
             }
@@ -125,7 +116,7 @@ fun OnboardingScreen(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
         ) {
-            repeat(3) { index ->
+            repeat(2) { index ->
                 Box(
                     Modifier
                         .padding(horizontal = 4.dp)
@@ -137,9 +128,9 @@ fun OnboardingScreen(
         }
         Spacer(Modifier.height(18.dp))
         GradientButton(
-            text = stringResource(if (page < 2) R.string.onboarding_next else R.string.onboarding_start),
+            text = stringResource(if (page < 1) R.string.onboarding_next else R.string.onboarding_start),
             onClick = {
-                if (page < 2) page++ else onDone(bedtime, wake)
+                if (page < 1) page++ else onStart(bedtime, wake)
             },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -199,10 +190,14 @@ private fun OnboardingConceptPage() {
 private fun OnboardingBedtimePage(
     bedtime: LocalTime,
     wake: LocalTime,
+    bedtimeText: String,
+    wakeText: String,
     onEditBedtime: () -> Unit,
     onEditWake: () -> Unit,
+    readiness: ReminderReadiness,
+    onRequestNotifications: () -> Unit,
+    onOpenExactAlarmSettings: () -> Unit,
 ) {
-    val context = LocalContext.current
     Column(
         Modifier
             .fillMaxSize()
@@ -228,12 +223,12 @@ private fun OnboardingBedtimePage(
             Column {
                 SettingRow(
                     title = stringResource(R.string.onboarding_bedtime_label),
-                    valueText = MoonbellFormat.time(context, bedtime),
+                    valueText = bedtimeText,
                     onClick = onEditBedtime,
                 )
                 SettingRow(
                     title = stringResource(R.string.onboarding_wake_label),
-                    valueText = MoonbellFormat.time(context, wake),
+                    valueText = wakeText,
                     onClick = onEditWake,
                 )
             }
@@ -252,102 +247,45 @@ private fun OnboardingBedtimePage(
                 textAlign = TextAlign.Center,
             )
         }
-    }
-}
-
-@Composable
-private fun OnboardingPermissionPage(
-    notificationsGranted: Boolean,
-    exactAlarmsOk: Boolean,
-    batteryOk: Boolean,
-    fullScreenOk: Boolean,
-    usageOk: Boolean,
-    onRequestNotifications: () -> Unit,
-    onOpenExactAlarms: () -> Unit,
-    onRequestBatteryExemption: () -> Unit,
-    onOpenFullScreenSettings: () -> Unit,
-    onOpenUsageSettings: () -> Unit,
-    onOpenReliability: () -> Unit,
-) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.height(24.dp))
-        Text(
-            text = stringResource(R.string.onboarding_title_3),
-            style = MaterialTheme.typography.headlineLarge,
-            color = TextPrimary,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = stringResource(R.string.onboarding_body_3),
-            style = MaterialTheme.typography.bodyLarge,
-            color = TextSecondary,
-            textAlign = TextAlign.Center,
-        )
         Spacer(Modifier.height(26.dp))
+        Text(
+            text = stringResource(R.string.onboarding_reassurance),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextTertiary,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(18.dp))
         GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
             Column {
                 OnboardingPermissionRow(
-                    title = stringResource(R.string.settings_notifications),
-                    subtitle = stringResource(R.string.settings_notifications_desc),
-                    granted = notificationsGranted,
+                    icon = Icons.Outlined.NotificationsActive,
+                    title = stringResource(R.string.onboarding_notifications),
+                    subtitle = stringResource(R.string.onboarding_notifications_desc),
+                    granted = readiness.notificationsGranted,
                     onClick = onRequestNotifications,
                 )
-                DividerLine()
-                OnboardingPermissionRow(
-                    title = stringResource(R.string.settings_exact_alarm),
-                    subtitle = stringResource(R.string.settings_exact_alarm_desc),
-                    granted = exactAlarmsOk,
-                    onClick = onOpenExactAlarms,
-                )
-                DividerLine()
-                OnboardingPermissionRow(
-                    title = stringResource(R.string.settings_battery),
-                    subtitle = stringResource(R.string.settings_battery_desc),
-                    granted = batteryOk,
-                    onClick = onRequestBatteryExemption,
-                )
-                DividerLine()
-                OnboardingPermissionRow(
-                    title = stringResource(R.string.settings_fullscreen),
-                    subtitle = stringResource(R.string.settings_fullscreen_desc),
-                    granted = fullScreenOk,
-                    onClick = onOpenFullScreenSettings,
-                )
-                DividerLine()
-                OnboardingPermissionRow(
-                    title = stringResource(R.string.settings_usage_title),
-                    subtitle = stringResource(R.string.reliability_usage_desc),
-                    granted = usageOk,
-                    optional = true,
-                    onClick = onOpenUsageSettings,
-                )
+                if (!readiness.exactRemindersGranted) {
+                    DividerLine()
+                    OnboardingPermissionRow(
+                        icon = Icons.Outlined.Alarm,
+                        title = stringResource(R.string.settings_exact_alarm),
+                        subtitle = stringResource(R.string.onboarding_exact_reminders_desc),
+                        granted = false,
+                        onClick = onOpenExactAlarmSettings,
+                    )
+                }
             }
-        }
-        Spacer(Modifier.height(14.dp))
-        GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
-            SettingRow(
-                title = stringResource(R.string.onboarding_reliability_title),
-                subtitle = stringResource(R.string.onboarding_reliability_desc),
-                valueText = stringResource(R.string.action_open),
-                onClick = onOpenReliability,
-            )
         }
     }
 }
 
 @Composable
 private fun OnboardingPermissionRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     subtitle: String,
     granted: Boolean,
     onClick: () -> Unit,
-    optional: Boolean = false,
 ) {
     SettingRow(
         title = title,
@@ -358,17 +296,16 @@ private fun OnboardingPermissionRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                StatusDot(granted)
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (granted) AuroraTeal else AuroraViolet,
+                    modifier = Modifier.size(18.dp),
+                )
                 Text(
-                    text = stringResource(
-                        when {
-                            optional -> R.string.reliability_optional
-                            granted -> R.string.settings_granted
-                            else -> R.string.settings_enable
-                        },
-                    ),
+                    text = stringResource(if (granted) R.string.settings_granted else R.string.settings_enable),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (!granted && !optional) AuroraViolet else TextSecondary,
+                    color = if (granted) TextSecondary else AuroraViolet,
                 )
             }
         },

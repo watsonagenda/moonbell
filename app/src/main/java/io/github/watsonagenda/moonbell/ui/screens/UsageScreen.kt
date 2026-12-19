@@ -60,6 +60,7 @@ import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.data.InstalledApp
 import io.github.watsonagenda.moonbell.data.ScreenComfort
 import io.github.watsonagenda.moonbell.data.UsageMonitor
+import io.github.watsonagenda.moonbell.domain.effectiveUsageEnabled
 import io.github.watsonagenda.moonbell.domain.UsageLedger
 import io.github.watsonagenda.moonbell.domain.WarmScreenGate
 import io.github.watsonagenda.moonbell.ui.MainUiState
@@ -125,6 +126,7 @@ fun UsageScreen(
     val recap = remember(settings.usageEvents, ui.now, weekStart) {
         UsageLedger.recap(settings.usageEvents, ui.now, weekStart)
     }
+    val usageActive = effectiveUsageEnabled(settings.usageNudgesEnabled, usageGranted)
     val filteredApps = remember(apps, search) {
         if (search.isBlank()) {
             apps
@@ -195,9 +197,8 @@ fun UsageScreen(
                         subtitle = stringResource(R.string.usage_enable_desc),
                         trailing = {
                             Switch(
-                                checked = settings.usageNudgesEnabled,
+                                checked = usageActive,
                                 onCheckedChange = onEnabledChange,
-                                enabled = usageGranted,
                                 colors = SwitchDefaults.colors(
                                     checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
                                     checkedThumbColor = MoonCream,
@@ -205,7 +206,7 @@ fun UsageScreen(
                             )
                         },
                     )
-                    if (!settings.usageNudgesEnabled && !moreSettingsOpen) {
+                    if (!usageActive && !moreSettingsOpen) {
                     DividerLine()
                     Row(
                         Modifier
