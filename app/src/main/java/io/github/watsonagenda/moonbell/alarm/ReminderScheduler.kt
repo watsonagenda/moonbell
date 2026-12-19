@@ -16,7 +16,7 @@ import io.github.watsonagenda.moonbell.domain.DayEyeCareRule
 import io.github.watsonagenda.moonbell.domain.LateNightPullBack
 import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
-import io.github.watsonagenda.moonbell.domain.TonightRing
+import io.github.watsonagenda.moonbell.domain.TONIGHT_RING_WINDOW_MINUTES
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.domain.WhiteSpace
@@ -544,7 +544,7 @@ class ReminderScheduler(
         if (settings.tomorrowNote.isNullOrBlank()) return
         val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
         val triggerAt = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
-            .minusMinutes(TonightRing.TONIGHT_RING_WINDOW_MINUTES)
+            .minusMinutes(TONIGHT_RING_WINDOW_MINUTES)
         if (!triggerAt.isAfter(now)) return
         scheduleTomorrowNote(nightOf, triggerAt)
     }
