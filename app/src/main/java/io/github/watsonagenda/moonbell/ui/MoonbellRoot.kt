@@ -466,6 +466,10 @@ fun MoonbellRoot(
                 InsightsScreen(
                     ui = ui,
                     onBack = { showInsights = false },
+                    onOpenUsage = {
+                        showInsights = false
+                        showUsage = true
+                    },
                     onStartExperiment = { key, delta ->
                         scope.launch {
                             val started = repo.startExperiment(

@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.watsonagenda.moonbell.R
+import io.github.watsonagenda.moonbell.data.AuditLog
 import io.github.watsonagenda.moonbell.data.InsightsCsv
 import io.github.watsonagenda.moonbell.domain.ExperimentComparison
 import io.github.watsonagenda.moonbell.domain.InsightsEngine
@@ -92,6 +93,7 @@ private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("M/d")
 fun InsightsScreen(
     ui: MainUiState,
     onBack: () -> Unit,
+    onOpenUsage: () -> Unit,
     onStartExperiment: (String, Int) -> Unit,
     onStopExperiment: () -> Unit,
     onKeepExperiment: () -> Unit,
@@ -104,7 +106,12 @@ fun InsightsScreen(
     var experimentDelta by rememberSaveable { mutableIntStateOf(30) }
     var experimentLater by rememberSaveable { mutableStateOf(false) }
     val report = remember(ui.settings, ui.now, periodDays) {
-        InsightsEngine.report(ui.settings, ui.now, periodDays)
+        InsightsEngine.report(
+            settings = ui.settings,
+            now = ui.now,
+            periodDays = periodDays,
+            auditEvents = AuditLog.events(context),
+        )
     }
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv"),
@@ -160,7 +167,15 @@ fun InsightsScreen(
             )
         }
         item {
-            SummaryCard(report, ui.settings.morningAnchorEnabled, onStartExperiment)
+            SummaryCard(
+                report = report,
+                morningAnchorEnabled = ui.settings.morningAnchorEnabled,
+                lateNightEnabled = ui.settings.lateNightPullBackEnabled &&
+                    ui.settings.usageNudgesEnabled &&
+                    ui.settings.watchedPackages.isNotEmpty(),
+                onTryExperiment = onStartExperiment,
+                onOpenUsage = onOpenUsage,
+            )
         }
         item {
             SectionLabel(stringResource(R.string.insights_chart_title), Modifier.padding(start = 4.dp))
@@ -379,7 +394,9 @@ private fun PeriodSelector(periodDays: Int, onSelect: (Int) -> Unit) {
 private fun SummaryCard(
     report: InsightsReport,
     morningAnchorEnabled: Boolean,
+    lateNightEnabled: Boolean,
     onTryExperiment: (String, Int) -> Unit,
+    onOpenUsage: () -> Unit,
 ) {
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
         Column(Modifier.padding(18.dp)) {
@@ -479,6 +496,21 @@ private fun SummaryCard(
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextTertiary,
+                )
+            }
+            if (lateNightEnabled) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = stringResource(
+                        R.string.insights_late_night_count,
+                        report.lateNightReminderCount,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextTertiary,
+                )
+                TryOneThingButton(
+                    suggestion = stringResource(R.string.insights_try_late_night),
+                    onClick = onOpenUsage,
                 )
             }
             if (report.confirmedNights == 0) {
