@@ -351,11 +351,15 @@ object MoonbellNotifications {
         }
     }
 
-    fun showStep(context: Context, spec: RitualStepSpec) {
+    fun showStep(context: Context, spec: RitualStepSpec, cutoffTime: String? = null) {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)
         val title = strings.getString(spec.titleRes)
-        val body = strings.getString(spec.bodyRes)
+        val body = if (cutoffTime != null) {
+            strings.getString(R.string.notif_cutoff_reminder_text, cutoffTime)
+        } else {
+            strings.getString(spec.bodyRes)
+        }
         val builder = base(context, CHANNEL_WIND_DOWN)
             .setContentTitle(title)
             .setContentText(body)

@@ -27,6 +27,9 @@ enum class EvidenceStrength { STRONG, MODERATE, WEAK, RITUAL }
  */
 enum class RitualStepKind { MOMENT, CUTOFF }
 
+/** How many minutes before a cutoff its "still can choose" reminder fires. */
+const val CUTOFF_REMINDER_LEAD_MINUTES: Long = 30L
+
 /**
  * One step of the wind-down protocol. Offsets are minutes relative to lights-out
  * (negative = before bedtime, 0 = bedtime itself).
@@ -44,6 +47,28 @@ data class RitualStepSpec(
 )
 
 data class PlannedStep(val spec: RitualStepSpec, val at: ZonedDateTime)
+
+/**
+ * The one clock instant a reminder for [step] should fire. A [RitualStepKind.CUTOFF]
+ * step warns while the choice still exists, [CUTOFF_REMINDER_LEAD_MINUTES] before its
+ * deadline; a moment step fires at its own time. Returns null for reminders whose
+ * moment has already passed, so a reschedule never backfills a missed alarm.
+ */
+fun reminderMomentFor(step: PlannedStep, now: ZonedDateTime): ZonedDateTime? {
+    val reminderAt = when (step.spec.kind) {
+        RitualStepKind.CUTOFF -> step.at.minusMinutes(CUTOFF_REMINDER_LEAD_MINUTES)
+        RitualStepKind.MOMENT -> step.at
+    }
+    return if (reminderAt.isAfter(now)) reminderAt else null
+}
+
+/**
+ * The receiver's gate for a cutoff reminder. The alarm may land up to one grace
+ * window late, but never once the cutoff itself has arrived: by then the choice
+ * is gone and a second nudge would only be an obituary.
+ */
+fun cutoffReminderStillDeliverable(step: PlannedStep, now: ZonedDateTime): Boolean =
+    step.spec.kind != RitualStepKind.CUTOFF || now.isBefore(step.at)
 
 enum class StepState { PAST, NEXT, UPCOMING, BEDTIME }
 
