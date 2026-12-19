@@ -89,7 +89,7 @@ class StillWindingTest {
         )
         val workShutdown = plan.steps.first { it.spec.key == "work_shutdown" }
 
-        val next = nextRingStepForTest(
+        val next = plan.nextRingStepForTest(
             plan,
             workShutdown.at,
             setOf("work_shutdown"),
@@ -109,7 +109,7 @@ class StillWindingTest {
         )
         val paperBook = plan.steps.first { it.spec.key == "paper_book" }
 
-        val next = nextRingStepForTest(
+        val next = plan.nextRingStepForTest(
             plan,
             paperBook.at,
             setOf("work_shutdown", "phone_away", "paper_book"),
