@@ -45,8 +45,6 @@
     <string name="home_im_in_bed">Confirm bedtime</string>
     <string name="home_past_lights_out">Past lights-out — confirm bedtime?</string>
     <string name="home_sleep_window">Sleep window %1$s</string>
-    <string name="home_ritual_progress">Ritual progress</string>
-    <string name="home_ritual_progress_count">%1$d/%2$d</string>
     <string name="home_goodnight_title">Good night 🌙</string>
     <string name="home_goodnight_clean_title">Got here on your own 🌙</string>
     <string name="home_goodnight_body">Bedtime confirmed. Wake anchor %1$s.</string>

@@ -5,6 +5,7 @@ import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.TONIGHT_RING_WINDOW_MINUTES
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.domain.activeCutoffs
+import io.github.watsonagenda.moonbell.domain.millisUntilNextRingMinute
 import io.github.watsonagenda.moonbell.domain.nextRingStep
 import io.github.watsonagenda.moonbell.domain.ringMarkerAngles
 import io.github.watsonagenda.moonbell.domain.tonightRingMarkers
@@ -195,5 +196,14 @@ class TonightRingTest {
         assertEquals(tonightRingMinute(withinMinuteA), tonightRingMinute(withinMinuteB))
         assertEquals(0.5f, tonightRingProgress(plan, tonightRingMinute(withinMinuteA)), 0.001f)
         assertNotEquals(tonightRingMinute(plan.bedtime.minusMinutes(45)), tonightRingMinute(nextMinute))
+    }
+
+    @Test
+    fun `ring ticker waits for the next whole minute boundary`() {
+        val base = planFor().bedtime.minusHours(2)
+
+        assertEquals(60_000L, millisUntilNextRingMinute(base))
+        assertEquals(750L, millisUntilNextRingMinute(base.plusSeconds(59).plusNanos(250_000_000)))
+        assertEquals(1L, millisUntilNextRingMinute(base.plusSeconds(59).plusNanos(999_000_000)))
     }
 }

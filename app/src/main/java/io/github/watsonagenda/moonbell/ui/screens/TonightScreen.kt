@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +66,7 @@ import io.github.watsonagenda.moonbell.domain.RitualStepKind
 import io.github.watsonagenda.moonbell.domain.RingMarker
 import io.github.watsonagenda.moonbell.domain.RitualFold
 import io.github.watsonagenda.moonbell.domain.activeCutoffs
+import io.github.watsonagenda.moonbell.domain.millisUntilNextRingMinute
 import io.github.watsonagenda.moonbell.domain.nextRingStep
 import io.github.watsonagenda.moonbell.domain.ringMarkerAngles
 import io.github.watsonagenda.moonbell.domain.tonightRingMinute
@@ -87,10 +89,12 @@ import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 import io.github.watsonagenda.moonbell.ui.theme.Warning
+import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 @Composable
 fun TonightScreen(
@@ -111,6 +115,14 @@ fun TonightScreen(
     val context = LocalContext.current
     var toolsOpen by rememberSaveable { mutableStateOf(toolsInitiallyOpen) }
     var showAllSteps by rememberSaveable { mutableStateOf(false) }
+    var ringNow by remember { mutableStateOf(tonightRingMinute(ui.now)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val current = ZonedDateTime.now()
+            ringNow = tonightRingMinute(current)
+            delay(millisUntilNextRingMinute(current) + 1L)
+        }
+    }
     val weekStart = remember(ui.now) { UsageLedger.weekStart(ui.now.toLocalDate()) }
     val usedTonight = UsageLedger.usedTonight(ui.settings, ui.nightOf)
     val usedWeek = UsageLedger.usedThisWeek(ui.settings, weekStart)
@@ -146,7 +158,7 @@ fun TonightScreen(
             )
         }
         HeaderRow(ui)
-        TonightRingHero(ui, if (heroHaze) hazeState else null)
+        TonightRingHero(ui, if (heroHaze) hazeState else null, ringNow)
         if (ui.morningInsightsAvailable) {
             MorningInsightsLine(onOpenInsights)
         }
@@ -315,9 +327,12 @@ private fun MorningInsightsLine(onOpenInsights: () -> Unit) {
 }
 
 @Composable
-private fun TonightRingHero(ui: MainUiState, hazeState: HazeState?) {
+private fun TonightRingHero(
+    ui: MainUiState,
+    hazeState: HazeState?,
+    ringNow: ZonedDateTime,
+) {
     val context = LocalContext.current
-    val ringNow = tonightRingMinute(ui.now)
     GlassPanel(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(32.dp),
@@ -331,7 +346,7 @@ private fun TonightRingHero(ui: MainUiState, hazeState: HazeState?) {
         ) {
             TonightRing(ui, ringNow)
             Spacer(Modifier.height(14.dp))
-            (ui.nextStep ?: nextRingStep(ui.plan, ringNow))?.let { NextUpLine(it, ringNow) }
+            nextRingStep(ui.plan, ringNow)?.let { NextUpLine(it, ringNow) }
             ActiveCutoffsLine(activeCutoffs(ui.plan, ui.now))
             Text(
                 text = stringResource(
