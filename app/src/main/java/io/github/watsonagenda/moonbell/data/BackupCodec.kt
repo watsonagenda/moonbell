@@ -62,6 +62,11 @@ object BackupCodec {
             .put("borrowedThisWeekMinutes", settings.borrowedThisWeekMinutes)
             .put("hardFrictionEnabled", settings.hardFrictionEnabled)
             .put("usageEvents", encodeEvents(settings.usageEvents))
+            .put("doneStepKeysTonight", JSONArray(settings.doneStepKeysTonight.sorted()))
+            .put("stepDoneNightEpochDay", settings.stepDoneNightEpochDay)
+            .put("borrowFifteenUsedNightEpochDay", settings.borrowFifteenUsedNightEpochDay)
+            .put("tomorrowNote", settings.tomorrowNote ?: JSONObject.NULL)
+            .put("tomorrowNoteNightEpochDay", settings.tomorrowNoteNightEpochDay)
             .put("nightLog", encodeNightLog(settings.nightLog))
             .put("experiment", settings.experiment?.let { encodeExperiment(it) } ?: JSONObject.NULL)
             .put("experimentHistory", encodeExperimentHistory(settings.experimentHistory))
@@ -149,6 +154,11 @@ object BackupCodec {
                 borrowedThisWeekMinutes = data.getInt("borrowedThisWeekMinutes"),
                 hardFrictionEnabled = data.getBoolean("hardFrictionEnabled"),
                 usageEvents = decodeEvents(data.getJSONArray("usageEvents")),
+                doneStepKeysTonight = stringSet(data, "doneStepKeysTonight"),
+                stepDoneNightEpochDay = data.getLong("stepDoneNightEpochDay"),
+                borrowFifteenUsedNightEpochDay = data.getLong("borrowFifteenUsedNightEpochDay"),
+                tomorrowNote = optNullableString(data, "tomorrowNote"),
+                tomorrowNoteNightEpochDay = data.getLong("tomorrowNoteNightEpochDay"),
                 nightLog = decodeNightLog(data.getJSONArray("nightLog")),
                 experiment = decodeExperiment(data.opt("experiment")),
                 experimentHistory = decodeExperimentHistory(data.getJSONArray("experimentHistory")),

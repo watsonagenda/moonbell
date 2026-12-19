@@ -52,6 +52,8 @@ object MoonbellNotifications {
     const val CHANNEL_WHITE_SPACE = "white_space"
     const val CHANNEL_WIND_DOWN_LIVE = "wind_down_live"
     const val ID_STEP = 400
+    const val ID_FIFTEEN_MORE = 570
+    const val ID_TOMORROW_NOTE = 575
     const val ID_USAGE = 450
     const val ID_EYE_CARE = 470
     const val ID_WHITE_SPACE = 580
@@ -362,6 +364,30 @@ object MoonbellNotifications {
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
         notifyCompat(context, ID_STEP, builder.build())
+    }
+
+    fun showFifteenMore(context: Context) {
+        if (!canPost(context)) return
+        val strings = AppLanguage.wrap(context)
+        val text = strings.getString(R.string.home_fifteen_more_check)
+        val builder = base(context, CHANNEL_WIND_DOWN)
+            .setContentTitle(strings.getString(R.string.home_still_winding_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+        notifyCompat(context, ID_FIFTEEN_MORE, builder.build())
+    }
+
+    fun showTomorrowNote(context: Context, note: String) {
+        if (!canPost(context)) return
+        val strings = AppLanguage.wrap(context)
+        val text = strings.getString(R.string.home_tomorrow_note_reminder, note)
+        val builder = base(context, CHANNEL_WIND_DOWN)
+            .setContentTitle(strings.getString(R.string.home_tomorrow_note_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+        notifyCompat(context, ID_TOMORROW_NOTE, builder.build())
     }
 
     fun showBedtime(context: Context, settings: MoonbellSettings, nightOf: LocalDate) {

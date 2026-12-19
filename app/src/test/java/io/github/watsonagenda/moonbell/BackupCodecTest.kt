@@ -54,6 +54,11 @@ class BackupCodecTest {
             borrowedThisWeekMinutes = 40,
             hardFrictionEnabled = true,
             usageEvents = listOf(UsageEvent(1764, "Example", "borrow")),
+            doneStepKeysTonight = setOf("phone_away"),
+            stepDoneNightEpochDay = 20004L,
+            borrowFifteenUsedNightEpochDay = 20004L,
+            tomorrowNote = "Finish the note",
+            tomorrowNoteNightEpochDay = 20004L,
             nightLog = listOf(NightLogEntry(20000L, 1764, 1765, 3)),
             experiment = RitualExperiment(
                 stepKey = "phone_away",
