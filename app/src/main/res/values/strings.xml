@@ -108,9 +108,9 @@
     <string name="onboarding_next">Continue</string>
     <string name="onboarding_start">Start tonight</string>
     <string name="onboarding_title_1">Close the day on time</string>
-    <string name="onboarding_body_1">Moonbell starts winding you down two hours before lights-out — with gentle, science-backed steps.</string>
+    <string name="onboarding_body_1">Moonbell starts winding you down 90 minutes before lights-out — with gentle, science-backed steps.</string>
     <string name="onboarding_title_2">Pick your bedtime</string>
-    <string name="onboarding_body_2">Tell me when you want to be asleep. The whole evening gets computed backwards from there.</string>
+    <string name="onboarding_body_2">Tell me when you want to be asleep. From %1$s, gentle reminders help you close the day.</string>
     <string name="onboarding_bedtime_label">Asleep by</string>
     <string name="onboarding_wake_label">Wake up at</string>
     <string name="onboarding_duration_hint">That is %1$d hours in bed. Most adults need 7–9 hours of actual sleep — consider a shorter window.</string>
@@ -164,8 +164,8 @@
     <string name="step_cutoff_in_effect">Cutoff passed · in effect</string>
     <string name="step_dim_lights_title">Dim the lights, warm the screens</string>
     <string name="step_dim_lights_body">Lamps instead of overhead lights, screens on the warmest night mode. The light drop tells your clock that night is coming.</string>
-    <string name="step_work_shutdown_title">Work offline</string>
-    <string name="step_work_shutdown_body">Close the laptop and work chat about 90 minutes before lights-out — give the brain a clear boundary between work and wind-down.</string>
+    <string name="step_work_shutdown_title">Wrap up work</string>
+    <string name="step_work_shutdown_body">Leave work chat and close the laptop about 90 minutes before lights-out — give the brain a clear boundary between work and wind-down.</string>
     <string name="step_warm_shower_title">Warm shower or bath</string>
     <string name="step_warm_shower_body">40–42.5 °C for at least 10 minutes, finishing 1–1.5 h before lights-out. The later core-temperature drop brings sleep.</string>
     <string name="step_phone_away_title">Phone to the hallway</string>
