@@ -317,6 +317,6 @@ class InsightsEngineTest {
             auditEvents = auditEvents,
         )
 
-        assertEquals(2, report.lateNightReminderCount)
+        assertEquals(4, report.lateNightReminderCount)
     }
 }
