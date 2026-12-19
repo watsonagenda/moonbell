@@ -52,15 +52,28 @@ fun tonightRingMarkers(plan: NightPlan): List<PlannedStep> {
  * once the last ordinary step has started. It returns null at or after
  * lights-out, or when no enabled step remains inside the window.
  */
-fun nextRingStep(plan: NightPlan, now: ZonedDateTime): PlannedStep? {
+fun nextRingStep(
+    plan: NightPlan,
+    now: ZonedDateTime,
+    doneKeys: Set<String> = emptySet(),
+): PlannedStep? {
     if (!now.isBefore(plan.bedtime)) return null
     val start = plan.bedtime.minusMinutes(TONIGHT_RING_WINDOW_MINUTES)
-    return plan.steps.firstOrNull { step ->
-        step.at.isAfter(now) &&
+    val undone = plan.steps.firstOrNull { step ->
+        step.spec.key !in doneKeys &&
+            step.spec.key != "lights_out" &&
+            step.at.isAfter(now) &&
             !step.at.isBefore(start) &&
             !step.at.isAfter(plan.bedtime)
     }
+    return undone ?: plan.steps.lastOrNull { it.spec.key == "lights_out" }
 }
+
+internal fun NightPlan.nextRingStepForTest(
+    plan: NightPlan,
+    now: ZonedDateTime,
+    doneKeys: Set<String>,
+): PlannedStep? = nextRingStep(plan, now, doneKeys)
 
 /** Enabled cutoffs whose neutral "passed · in effect" window is still open. */
 fun activeCutoffs(plan: NightPlan, now: ZonedDateTime): List<PlannedStep> =
@@ -73,7 +86,7 @@ fun activeCutoffs(plan: NightPlan, now: ZonedDateTime): List<PlannedStep> =
 fun ringMarkerAngles(plan: NightPlan, now: ZonedDateTime): List<RingMarker> {
     val steps = tonightRingMarkers(plan)
     if (steps.isEmpty()) return emptyList()
-    val nextKey = nextRingStep(plan, now)?.spec?.key
+    val nextKey = nextRingStep(plan, now, emptySet())?.spec?.key
     val start = plan.bedtime.minusMinutes(TONIGHT_RING_WINDOW_MINUTES)
     val span = Duration.between(start, plan.bedtime).toMillis()
     if (span <= 0L) return emptyList()

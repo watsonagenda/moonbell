@@ -12,6 +12,7 @@ import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.NightPlan
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.shouldRemindStep
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import java.time.LocalDate
@@ -32,6 +33,8 @@ class ReminderReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ACTION_STEP -> handleStep(context, app, settings, intent, now)
                     ACTION_ESCALATION -> handleEscalation(context, app, settings, intent, now)
+                    ACTION_FIFTEEN_MORE_CHECK -> handleFifteenMoreCheck(context, app, settings, intent, now)
+                    ACTION_TOMORROW_NOTE -> handleTomorrowNote(context, app, settings, intent, now)
                     ACTION_MORNING -> handleMorning(context, app, settings, intent, now)
                     ACTION_CAPSULE_START -> handleCapsuleStart(context, settings, intent, now)
                     ACTION_WHITE_SPACE -> handleWhiteSpace(context, settings, intent, now)
@@ -56,6 +59,7 @@ class ReminderReceiver : BroadcastReceiver() {
         if (settings.isAckedFor(nightOf)) return
         val spec = WindDownProtocol.spec(intent.getStringExtra(EXTRA_STEP_KEY) ?: return) ?: return
         if (spec.key in settings.disabledStepKeys) return
+        if (!shouldRemindStep(settings, nightOf, spec.key)) return
 
         val bedtime = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
         // A reboot can deliver long-stale alarms; never nag about a moment that's gone.
@@ -184,6 +188,60 @@ class ReminderReceiver : BroadcastReceiver() {
         Diagnostics.log(context, "Reminder", "capsule start night=$nightOf minutes=$minutes")
     }
 
+    private fun handleFifteenMoreCheck(
+        context: Context,
+        app: MoonbellApp,
+        settings: MoonbellSettings,
+        intent: Intent,
+        now: ZonedDateTime,
+    ) {
+        val nightOf = intent.nightOf() ?: return
+        app.container.reminderScheduler.cancelFifteenMoreCheck(nightOf)
+        if (settings.isAckedFor(nightOf)) return
+        val hasRemainingStep = SleepPlanEngine.planFor(
+            nightOf = nightOf,
+            bedtime = settings.bedtime,
+            zone = now.zone,
+            specs = WindDownProtocol.steps,
+            enabledKeys = WindDownProtocol.enabledKeys(settings.disabledStepKeys),
+            offsetOverrides = settings.stepOffsets,
+        ).steps.any { step ->
+            step.spec.key != "lights_out" && shouldRemindStep(settings, nightOf, step.spec.key)
+        }
+        if (!hasRemainingStep) return
+        val scheduledAtMs = intent.getLongExtra(EXTRA_SCHEDULED_AT_MS, 0L)
+        if (scheduledAtMs <= 0L ||
+            now.toInstant().toEpochMilli() > scheduledAtMs + STALE_MINUTES * 60_000L
+        ) {
+            return
+        }
+        MoonbellNotifications.showFifteenMore(context)
+        Diagnostics.log(context, "Reminder", "fifteen more night=$nightOf")
+    }
+
+    private fun handleTomorrowNote(
+        context: Context,
+        app: MoonbellApp,
+        settings: MoonbellSettings,
+        intent: Intent,
+        now: ZonedDateTime,
+    ) {
+        val nightOf = intent.nightOf() ?: return
+        app.container.reminderScheduler.cancelTomorrowNote(nightOf)
+        val scheduledAtMs = intent.getLongExtra(EXTRA_SCHEDULED_AT_MS, 0L)
+        if (scheduledAtMs <= 0L ||
+            now.toInstant().toEpochMilli() > scheduledAtMs + STALE_MINUTES * 60_000L
+        ) {
+            return
+        }
+        val note = settings.tomorrowNote
+            ?.takeIf { settings.tomorrowNoteNightEpochDay == nightOf.toEpochDay() }
+            ?.takeIf { it.isNotBlank() }
+            ?: return
+        MoonbellNotifications.showTomorrowNote(context, note)
+        Diagnostics.log(context, "Reminder", "tomorrow note night=$nightOf")
+    }
+
     private suspend fun handleMorning(
         context: Context,
         app: MoonbellApp,
@@ -264,6 +322,8 @@ class ReminderReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_STEP = "io.github.watsonagenda.moonbell.action.STEP"
         const val ACTION_ESCALATION = "io.github.watsonagenda.moonbell.action.ESCALATION"
+        const val ACTION_FIFTEEN_MORE_CHECK = "io.github.watsonagenda.moonbell.action.FIFTEEN_MORE_CHECK"
+        const val ACTION_TOMORROW_NOTE = "io.github.watsonagenda.moonbell.action.TOMORROW_NOTE"
         const val ACTION_MORNING = "io.github.watsonagenda.moonbell.action.MORNING"
         const val ACTION_CAPSULE_START = "io.github.watsonagenda.moonbell.action.CAPSULE_START"
         const val ACTION_WHITE_SPACE = "io.github.watsonagenda.moonbell.action.WHITE_SPACE"
@@ -271,6 +331,7 @@ class ReminderReceiver : BroadcastReceiver() {
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
         const val EXTRA_ESCALATION_INDEX = "escalation_index"
         const val EXTRA_TRIGGER_AT_MS = "trigger_at_ms"
+        const val EXTRA_SCHEDULED_AT_MS = "scheduled_at_ms"
 
         private const val STALE_MINUTES = 60L
     }
