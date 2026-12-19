@@ -16,14 +16,27 @@
 
     <!-- Home -->
     <string name="home_lights_out">熄灯</string>
+    <string name="home_tonight_countdown">距熄灯 %1$s</string>
+    <string name="home_ring_lights_out_reached">已到熄灯</string>
+    <string name="home_lights_out_at">%1$s 熄灯</string>
+    <string name="home_ring_description">今晚睡前圆环：距 %2$s 熄灯还有 %1$s。</string>
+    <string name="home_ring_description_full">今晚睡前圆环已走满；%1$s 熄灯。</string>
     <string name="home_wind_down_in">距睡前仪式开始还有 %1$s</string>
     <string name="home_wind_down_now">睡前仪式进行中</string>
-    <string name="home_next_up">下一项</string>
+    <string name="home_next_up_line">下一步 · %1$s %2$s · 还有 %3$s</string>
     <string name="home_in">%1$s 后</string>
+    <string name="home_cutoffs_in_effect">%1$s · %2$d 项</string>
+    <string name="home_cutoff_in_effect_detail">%1$s · %2$s · %3$s</string>
+    <string name="home_cutoff_detail">%1$s · %2$s</string>
+    <string name="home_cutoffs_expand">展开已截止步骤</string>
+    <string name="home_cutoffs_collapse">收起已截止步骤</string>
     <string name="home_now">现在</string>
     <string name="home_done">已完成</string>
-    <string name="home_tonight_ritual">今晚的仪式</string>
+    <string name="home_tonight_ritual">全程</string>
     <string name="home_ritual_window">睡前流程 %1$s → %2$s</string>
+    <plurals name="home_steps_fold_summary">
+        <item quantity="other">另有 %1$d 步</item>
+    </plurals>
     <string name="home_streak">已确认累计 %1$d 晚</string>
     <string name="home_streak_none">从今晚开始</string>
     <string name="home_experiment_running">实验中 · %1$s %2$s · 第 %3$d/7 晚</string>
@@ -149,7 +162,7 @@
     <string name="step_exercise_cutoff_title">高强度运动收工</string>
     <string name="step_exercise_cutoff_body">剧烈训练在睡前约 2.5 小时结束。这是舒适规则而非禁令——对大多数人，傍晚运动并不伤害睡眠。</string>
     <string name="step_cutoff_until">直到 %1$s 熄灯</string>
-    <string name="step_cutoff_in_effect">生效中</string>
+    <string name="step_cutoff_in_effect">已截止 · 生效中</string>
     <string name="step_dim_lights_title">灯光调暗，屏幕转暖</string>
     <string name="step_dim_lights_body">用台灯代替顶灯，手机电脑切到最暖的夜间模式。这场“光线的日落”会告诉生物钟：夜晚来了。</string>
     <string name="step_work_shutdown_title">工作下线，明早再说</string>
