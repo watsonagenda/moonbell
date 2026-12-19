@@ -75,6 +75,39 @@ class RitualFoldTest {
     }
 
     @Test
+    fun `tonight fold only counts and shows available enabled steps`() {
+        val enabled = setOf("caffeine_cutoff", "phone_away", "paper_book", "lights_out")
+        val plan = plan(enabled)
+        val phone = plan.steps.first { it.spec.key == "phone_away" }
+        val (visible, hidden) = RitualFold.visibleAndHidden(
+            plan = plan,
+            now = phone.at.minusMinutes(1),
+            availableKeys = enabled,
+        )
+
+        assertEquals(
+            listOf("phone_away", "paper_book", "lights_out"),
+            visible.map { it.key },
+        )
+        assertEquals(1, hidden)
+    }
+
+    @Test
+    fun `a plan with no remaining enabled anchor folds safely`() {
+        val enabled = setOf("caffeine_cutoff")
+        val plan = plan(enabled)
+        val afterCutoff = plan.steps.single().at.plusMinutes(1)
+        val (visible, hidden) = RitualFold.visibleAndHidden(
+            plan = plan,
+            now = afterCutoff,
+            availableKeys = enabled,
+        )
+
+        assertTrue(visible.isEmpty())
+        assertEquals(1, hidden)
+    }
+
+    @Test
     fun `near the end the visible window clamps but still covers the full protocol`() {
         val plan = plan()
         val anchor = plan.steps.first { it.spec.key == "paper_book" }

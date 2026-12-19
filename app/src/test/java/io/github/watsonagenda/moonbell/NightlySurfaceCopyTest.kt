@@ -73,6 +73,20 @@ class NightlySurfaceCopyTest {
     }
 
     @Test
+    fun `user visible reminders never call themselves alarms`() {
+        val english = readStrings(Path.of("src/main/res/values/strings.xml"))
+        val chinese = readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml"))
+
+        assertEquals(english.keys, chinese.keys)
+        listOf(english, chinese).forEach { strings ->
+            strings.values.forEach { value ->
+                assertFalse("Forbidden alarm copy: $value", Regex("\\balarms?\\b").containsMatchIn(value))
+                assertFalse("Forbidden 闹钟 copy: $value", value.contains("闹钟"))
+            }
+        }
+    }
+
+    @Test
     fun `nightly copy does not name or aggregate the foreground app`() {
         val english = readStrings(Path.of("src/main/res/values/strings.xml"))
         val chinese = readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml"))
