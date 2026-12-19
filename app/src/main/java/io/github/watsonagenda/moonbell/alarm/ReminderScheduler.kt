@@ -16,6 +16,7 @@ import io.github.watsonagenda.moonbell.domain.DayEyeCareRule
 import io.github.watsonagenda.moonbell.domain.LateNightPullBack
 import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.TonightRing
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.domain.WhiteSpace
@@ -170,6 +171,91 @@ class ReminderScheduler(
         } else {
             setExact(triggerAt, pi)
         }
+    }
+
+    /**
+     * Cancels the exact pending intent for one step. The step has to be found
+     * in the plan because request codes are indexed by plan position, not key.
+     */
+    fun cancelStep(nightOf: LocalDate, stepKey: String, settings: MoonbellSettings) {
+        val plan = SleepPlanEngine.planFor(
+            nightOf = nightOf,
+            bedtime = settings.bedtime,
+            zone = ZonedDateTime.now().zone,
+            specs = WindDownProtocol.steps,
+            enabledKeys = WindDownProtocol.enabledKeys(settings.disabledStepKeys),
+            offsetOverrides = settings.stepOffsets,
+        )
+        val index = plan.steps.indexOfFirst { it.spec.key == stepKey }
+        if (index < 0) return
+        val pi = PendingIntent.getBroadcast(
+            appContext,
+            stepRequestCode(nightOf, index),
+            Intent(appContext, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_STEP),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        alarmManager.cancel(pi)
+        pi.cancel()
+    }
+
+    fun scheduleFifteenMoreCheck(nightOf: LocalDate, triggerAt: ZonedDateTime) {
+        val intent = Intent(appContext, ReminderReceiver::class.java).apply {
+            action = ReminderReceiver.ACTION_FIFTEEN_MORE_CHECK
+            putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+            putExtra(
+                ReminderReceiver.EXTRA_SCHEDULED_AT_MS,
+                triggerAt.toInstant().toEpochMilli(),
+            )
+        }
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            fifteenMoreRequestCode(nightOf),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        setExact(triggerAt.toInstant().toEpochMilli(), pending)
+    }
+
+    fun cancelFifteenMoreCheck(nightOf: LocalDate) {
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            fifteenMoreRequestCode(nightOf),
+            Intent(appContext, ReminderReceiver::class.java)
+                .setAction(ReminderReceiver.ACTION_FIFTEEN_MORE_CHECK),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        alarmManager.cancel(pending)
+        pending.cancel()
+    }
+
+    fun scheduleTomorrowNote(nightOf: LocalDate, triggerAt: ZonedDateTime) {
+        val intent = Intent(appContext, ReminderReceiver::class.java).apply {
+            action = ReminderReceiver.ACTION_TOMORROW_NOTE
+            putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+            putExtra(
+                ReminderReceiver.EXTRA_SCHEDULED_AT_MS,
+                triggerAt.toInstant().toEpochMilli(),
+            )
+        }
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            tomorrowNoteRequestCode(nightOf),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        setExact(triggerAt.toInstant().toEpochMilli(), pending)
+    }
+
+    fun cancelTomorrowNote(nightOf: LocalDate) {
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            tomorrowNoteRequestCode(nightOf),
+            Intent(appContext, ReminderReceiver::class.java)
+                .setAction(ReminderReceiver.ACTION_TOMORROW_NOTE),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        alarmManager.cancel(pending)
+        pending.cancel()
     }
 
     /**
@@ -448,6 +534,21 @@ class ReminderScheduler(
         }
     }
 
+    fun rescheduleTomorrowNoteCheck(
+        settings: MoonbellSettings,
+        now: ZonedDateTime = ZonedDateTime.now(),
+    ) {
+        cancelTomorrowNote(
+            LocalDate.ofEpochDay(settings.tomorrowNoteNightEpochDay),
+        )
+        if (settings.tomorrowNote.isNullOrBlank()) return
+        val nightOf = SleepPlanEngine.currentNight(now, settings.bedtime)
+        val triggerAt = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
+            .minusMinutes(TonightRing.TONIGHT_RING_WINDOW_MINUTES)
+        if (!triggerAt.isAfter(now)) return
+        scheduleTomorrowNote(nightOf, triggerAt)
+    }
+
     private fun setAlarmClock(triggerAtMillis: Long, pi: PendingIntent) {
         try {
             alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAtMillis, showIntent()), pi)
@@ -529,8 +630,17 @@ class ReminderScheduler(
     private fun morningRequestCode(nightOf: LocalDate): Int =
         3_000_000 + (nightOf.toEpochDay() % 10_000).toInt()
 
+    private fun fifteenMoreRequestCode(nightOf: LocalDate): Int =
+        3_600_000 + (nightOf.toEpochDay() % 10_000).toInt()
+
+    private fun tomorrowNoteRequestCode(nightOf: LocalDate): Int =
+        3_700_000 + (nightOf.toEpochDay() % 10_000).toInt()
+
     private fun stepRequestCode(nightOf: LocalDate, stepIndex: Int): Int =
         (nightOf.toEpochDay() % 10_000).toInt() * 100 + stepIndex
+
+    internal fun stepRequestCodeForTest(nightOf: LocalDate, stepIndex: Int): Int =
+        stepRequestCode(nightOf, stepIndex)
 
     private fun escalationRequestCode(nightOf: LocalDate, index: Int): Int =
         1_000_000 + (nightOf.toEpochDay() % 10_000).toInt() * 10 + index

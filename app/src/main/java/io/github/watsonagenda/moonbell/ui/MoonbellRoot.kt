@@ -73,6 +73,7 @@ import io.github.watsonagenda.moonbell.domain.UsageAccessToggleDecision
 import io.github.watsonagenda.moonbell.domain.decideUsageAccessToggle
 import io.github.watsonagenda.moonbell.domain.shouldResolvePendingUsageAccess
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.domain.nextDeferredPermissionPrompt
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.ui.components.AuroraBackground
@@ -514,6 +515,59 @@ fun MoonbellRoot(
                             ui = ui,
                             toolsInitiallyOpen = openTools,
                             onAck = onAck,
+                            onStepDone = { key ->
+                                scope.launch {
+                                    if (key != "lights_out") repo.markStepDone(key, ui.nightOf)
+                                    app.container.reminderScheduler.cancelStep(
+                                        ui.nightOf,
+                                        key,
+                                        repo.settingsSnapshot(),
+                                    )
+                                }
+                            },
+                            onCallItForTonight = {
+                                scope.launch {
+                                    val settings = repo.settingsSnapshot()
+                                    val plan = SleepPlanEngine.planFor(
+                                        nightOf = ui.nightOf,
+                                        bedtime = settings.bedtime,
+                                        zone = ui.now.zone,
+                                        specs = WindDownProtocol.steps,
+                                        enabledKeys = WindDownProtocol.enabledKeys(settings.disabledStepKeys),
+                                        offsetOverrides = settings.stepOffsets,
+                                    )
+                                    plan.steps
+                                        .filterNot { it.spec.key == "lights_out" }
+                                        .forEach { repo.markStepDone(it.spec.key, ui.nightOf) }
+                                    app.container.reminderScheduler.cancelFifteenMoreCheck(ui.nightOf)
+                                    plan.steps
+                                        .filterNot { it.spec.key == "lights_out" }
+                                        .forEach { step ->
+                                            app.container.reminderScheduler.cancelStep(
+                                                ui.nightOf,
+                                                step.spec.key,
+                                                settings,
+                                            )
+                                        }
+                                }
+                            },
+                            onBorrowFifteen = {
+                                scope.launch {
+                                    if (repo.borrowFifteenMore(ui.nightOf)) {
+                                        app.container.reminderScheduler.scheduleFifteenMoreCheck(
+                                            ui.nightOf,
+                                            ui.now.plusMinutes(15),
+                                        )
+                                    }
+                                }
+                            },
+                            onTomorrowNote = { note ->
+                                scope.launch {
+                                    repo.setTomorrowNote(note, ui.nightOf)
+                                    app.container.reminderScheduler
+                                        .rescheduleTomorrowNoteCheck(repo.settingsSnapshot())
+                                }
+                            },
                             onOpenAmbient = { showAmbient = true },
                             onOpenInsights = { showInsights = true },
                             onOpenUsage = { showUsage = true },

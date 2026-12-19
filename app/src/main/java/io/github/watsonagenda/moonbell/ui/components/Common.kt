@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.outlined.WineBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -192,6 +194,8 @@ fun RitualStepRow(
     showBody: Boolean = false,
     caption: String? = null,
     cutoffInEffect: Boolean = false,
+    isDone: Boolean = false,
+    onDone: (() -> Unit)? = null,
 ) {
     // A passed cutoff is not "done" while its ban window is still open; once
     // lights-out passes the row becomes a finished step like any other.
@@ -206,6 +210,7 @@ fun RitualStepRow(
         Row(
             Modifier
                 .fillMaxWidth()
+                .heightIn(min = 48.dp)
                 .padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -225,7 +230,7 @@ fun RitualStepRow(
                 Text(
                     text = stringResource(step.spec.titleRes),
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary,
+                    color = if (isDone) TextSecondary else TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -254,6 +259,29 @@ fun RitualStepRow(
                 }
             }
             when {
+                onDone != null -> Row(
+                    modifier = Modifier
+                        .heightIn(min = 40.dp)
+                        .clip(CircleShape)
+                        .clickable { onDone() }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.Check,
+                        contentDescription = stringResource(R.string.home_step_done),
+                        tint = if (isDone) Success else TextSecondary,
+                        modifier = Modifier.size(17.dp),
+                    )
+                    Text(
+                        text = stringResource(
+                            if (isDone) R.string.home_step_done_label else R.string.home_step_done,
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (isDone) Success else TextSecondary,
+                    )
+                }
                 cutoffInEffect -> Unit
                 state == StepState.PAST -> Icon(
                     Icons.Outlined.Check,

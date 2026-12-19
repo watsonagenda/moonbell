@@ -27,8 +27,10 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -64,9 +66,11 @@ import io.github.watsonagenda.moonbell.domain.ReminderReadiness
 import io.github.watsonagenda.moonbell.domain.RitualStepKind
 import io.github.watsonagenda.moonbell.domain.RingMarker
 import io.github.watsonagenda.moonbell.domain.RitualFold
+import io.github.watsonagenda.moonbell.domain.StepState
 import io.github.watsonagenda.moonbell.domain.activeCutoffs
 import io.github.watsonagenda.moonbell.domain.nextRingStep
 import io.github.watsonagenda.moonbell.domain.ringMarkerAngles
+import io.github.watsonagenda.moonbell.domain.shouldAllowFifteenMore
 import io.github.watsonagenda.moonbell.domain.tonightRingMinute
 import io.github.watsonagenda.moonbell.domain.tonightRingProgress
 import io.github.watsonagenda.moonbell.domain.UsageLedger
@@ -98,6 +102,10 @@ import kotlin.math.sin
 fun TonightScreen(
     ui: MainUiState,
     onAck: () -> Unit,
+    onStepDone: (String) -> Unit = {},
+    onCallItForTonight: () -> Unit = {},
+    onBorrowFifteen: () -> Unit = {},
+    onTomorrowNote: (String?) -> Unit = {},
     onOpenAmbient: () -> Unit,
     onOpenInsights: () -> Unit,
     onOpenUsage: () -> Unit,
@@ -123,6 +131,13 @@ fun TonightScreen(
         UsageLedger.recap(ui.settings.usageEvents, ui.now, weekStart)
     }
     val enabledKeys = ui.plan.steps.mapTo(mutableSetOf()) { it.spec.key }
+    val doneKeys = ui.settings.doneStepKeysTonight
+        .takeIf { ui.settings.stepDoneNightEpochDay == ui.nightOf.toEpochDay() }
+        ?: emptySet()
+    val currentTomorrowNote = ui.settings.tomorrowNote
+        ?.takeIf { ui.settings.tomorrowNoteNightEpochDay == ui.nightOf.toEpochDay() }
+    val undonePlanSteps = ui.plan.steps.filterNot { it.spec.key in doneKeys }
+    val undoneStepCount = undonePlanSteps.count { it.spec.key != "lights_out" }
     val (visibleSpecs, hiddenCount) = RitualFold.visibleAndHidden(
         plan = ui.plan,
         now = screenNow,
@@ -152,6 +167,16 @@ fun TonightScreen(
         }
         HeaderRow(ui)
         TonightRingHero(ui, if (heroHaze) hazeState else null, screenNow)
+        if (!ui.acked && undoneStepCount > 0) {
+            StillWindingCard(
+                undoneStepCount = undoneStepCount,
+                canBorrow = shouldAllowFifteenMore(ui.settings, ui.nightOf),
+                tomorrowNote = currentTomorrowNote,
+                onCallItForTonight = onCallItForTonight,
+                onBorrowFifteen = onBorrowFifteen,
+                onTomorrowNote = onTomorrowNote,
+            )
+        }
         // The bedside actions (confirm / good night) belong to the hero: once
         // the ring reaches lights-out the primary one-tap action must stay
         // visible at the top of the screen instead of landing behind the
@@ -194,9 +219,10 @@ fun TonightScreen(
             }
         }
         stepsToShow.forEach { step ->
+            val isDone = step.spec.key in doneKeys
             RitualStepRow(
                 step = step,
-                state = ui.plan.stateOf(step, screenNow),
+                state = if (isDone) StepState.PAST else ui.plan.stateOf(step, screenNow),
                 timeText = MoonbellFormat.time(context, step.at.toLocalTime()),
                 caption = if (step.spec.kind == RitualStepKind.CUTOFF) {
                     stringResource(
@@ -207,6 +233,8 @@ fun TonightScreen(
                     null
                 },
                 cutoffInEffect = ui.plan.cutoffWindowOpen(step, screenNow),
+                isDone = isDone,
+                onDone = if (step.spec.key == "lights_out") null else ({ onStepDone(step.spec.key) }),
             )
         }
         if (hiddenCount > 0) {
@@ -343,7 +371,18 @@ private fun TonightRingHero(
         ) {
             TonightRing(ui, ringNow)
             Spacer(Modifier.height(14.dp))
-            nextRingStep(ui.plan, ringNow)?.let { NextUpLine(it, ringNow) }
+            val ordinaryTotal = ui.plan.steps.count { it.spec.key != "lights_out" }
+            val ordinaryDone = ui.plan.steps.count {
+                it.spec.key != "lights_out" && it.spec.key in ui.settings.doneStepKeysTonight
+            }
+            nextRingStep(ui.plan, ringNow, ui.settings.doneStepKeysTonight)?.let { step ->
+                NextUpLine(
+                    step = step,
+                    ringNow = ringNow,
+                    doneCount = ordinaryDone,
+                    totalCount = ordinaryTotal,
+                )
+            }
             ActiveCutoffsLine(activeCutoffs(ui.plan, ringNow))
             Text(
                 text = stringResource(
@@ -357,6 +396,124 @@ private fun TonightRingHero(
             )
         }
     }
+}
+
+@Composable
+private fun StillWindingCard(
+    undoneStepCount: Int,
+    canBorrow: Boolean,
+    tomorrowNote: String?,
+    onCallItForTonight: () -> Unit,
+    onBorrowFifteen: () -> Unit,
+    onTomorrowNote: (String?) -> Unit,
+) {
+    var editingTomorrowNote by rememberSaveable { mutableStateOf(false) }
+    GlassPanel(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+    ) {
+        Column(Modifier.padding(18.dp)) {
+            Text(
+                text = stringResource(R.string.home_still_winding_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+            )
+            Text(
+                text = stringResource(R.string.home_still_winding_body, undoneStepCount),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary,
+            )
+            Spacer(Modifier.height(14.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                TextButton(
+                    enabled = canBorrow,
+                    onClick = onBorrowFifteen,
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (canBorrow) R.string.home_borrow_fifteen else R.string.home_borrow_fifteen_used,
+                        ),
+                        color = if (canBorrow) MoonCream else TextTertiary,
+                    )
+                }
+                TextButton(onClick = { editingTomorrowNote = true }) {
+                    Text(
+                        text = stringResource(
+                            if (tomorrowNote == null) {
+                                R.string.home_tomorrow_note_add
+                            } else {
+                                R.string.home_tomorrow_note_edit
+                            },
+                        ),
+                        color = MoonCream,
+                    )
+                }
+            }
+            if (tomorrowNote != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.home_tomorrow_note_saved, tomorrowNote),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            TextButton(
+                onClick = onCallItForTonight,
+            ) {
+                Text(
+                    text = stringResource(R.string.home_tonight_close),
+                    color = MoonCream,
+                )
+            }
+        }
+    }
+
+    if (editingTomorrowNote) {
+        TomorrowNoteDialog(
+            initialNote = tomorrowNote,
+            onDismiss = { editingTomorrowNote = false },
+            onSave = { note ->
+                editingTomorrowNote = false
+                onTomorrowNote(note)
+            },
+        )
+    }
+}
+
+@Composable
+private fun TomorrowNoteDialog(
+    initialNote: String?,
+    onDismiss: () -> Unit,
+    onSave: (String?) -> Unit,
+) {
+    var note by rememberSaveable { mutableStateOf(initialNote.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.home_tomorrow_note_title)) },
+        text = {
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = it.take(500) },
+                minLines = 2,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(note.trim().takeIf { it.isNotEmpty() }) }) {
+                Text(stringResource(R.string.home_tomorrow_note_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
 }
 
 /**
@@ -532,12 +689,24 @@ private fun TonightRingCanvas(
 }
 
 @Composable
-private fun NextUpLine(step: PlannedStep, ringNow: java.time.ZonedDateTime) {
+private fun NextUpLine(
+    step: PlannedStep,
+    ringNow: java.time.ZonedDateTime,
+    doneCount: Int,
+    totalCount: Int,
+) {
     val context = LocalContext.current
     val minutes = ChronoUnit.MINUTES.between(ringNow, step.at).coerceAtLeast(0)
+    val text = if (doneCount > 0) {
+        R.string.home_next_up_progress_line
+    } else {
+        R.string.home_next_up_line
+    }
     Text(
         text = stringResource(
-            R.string.home_next_up_line,
+            text,
+            doneCount,
+            totalCount,
             MoonbellFormat.time(context, step.at.toLocalTime()),
             stringResource(step.spec.titleRes),
             MoonbellFormat.minutesText(context, minutes),
