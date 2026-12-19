@@ -44,8 +44,6 @@
     <string name="home_im_in_bed">确认就寝</string>
     <string name="home_past_lights_out">已过熄灯时间 — 确认就寝？</string>
     <string name="home_sleep_window">睡眠窗口 %1$s</string>
-    <string name="home_ritual_progress">仪式进度</string>
-    <string name="home_ritual_progress_count">%1$d/%2$d</string>
     <string name="home_goodnight_title">晚安 🌙</string>
     <string name="home_goodnight_clean_title">自己走到的 🌙</string>
     <string name="home_goodnight_body">已确认就寝。明早 %1$s 见。</string>
