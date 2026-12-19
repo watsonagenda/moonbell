@@ -6,8 +6,10 @@ import java.time.ZonedDateTime
  * How the ritual list decides which steps stay open. The protocol is twelve
  * cards; on a phone screen that is a wall to scroll, so the page shows the
  * next step and the two steps that follow it in time, then folds the rest into
- * one row. The fold works over the full protocol, including disabled steps, so
- * the collapsed and expanded lists always describe the same set of cards.
+ * one row. Ritual settings use the default full protocol, including switched
+ * off steps, so those cards stay reachable. Tonight can pass the enabled keys
+ * as [visibleAndHidden]'s `availableKeys`, and both the visible slice and the
+ * hidden count then describe only the cards that page lists.
  */
 object RitualFold {
 
@@ -26,8 +28,10 @@ object RitualFold {
         plan: NightPlan,
         now: ZonedDateTime,
         offsetOverrides: Map<String, Int> = emptyMap(),
+        availableKeys: Set<String> = WindDownProtocol.steps.mapTo(mutableSetOf()) { it.key },
     ): Pair<List<RitualStepSpec>, Int> {
         val steps = WindDownProtocol.steps
+            .filter { it.key in availableKeys }
             .sortedBy { offsetOverrides[it.key] ?: it.offsetMinutes }
         if (!now.isBefore(plan.bedtime)) {
             return emptyList<RitualStepSpec>() to steps.size
@@ -37,7 +41,9 @@ object RitualFold {
         val start = steps.indexOfFirst { it.key == nextKey }
             .takeIf { it >= 0 }
             ?: steps.indexOfFirst { it.key == LIGHTS_OUT_KEY }
-        require(start >= 0) { "WindDownProtocol must contain $LIGHTS_OUT_KEY" }
+        if (start < 0) {
+            return emptyList<RitualStepSpec>() to steps.size
+        }
 
         val visibleEnd = (start + VISIBLE_AFTER_NEXT + 1).coerceAtMost(steps.size)
         val visible = steps.subList(start, visibleEnd).toList()
