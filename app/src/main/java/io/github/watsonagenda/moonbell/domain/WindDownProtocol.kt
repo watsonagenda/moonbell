@@ -1,6 +1,8 @@
 package io.github.watsonagenda.moonbell.domain
 
 import io.github.watsonagenda.moonbell.R
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 /**
  * The default wind-down protocol: 12 steps timed backwards from lights-out,
@@ -9,13 +11,19 @@ import io.github.watsonagenda.moonbell.R
  */
 object WindDownProtocol {
 
-    /** A 4-step first-run protocol: the two strongest levers plus two easy wins. */
+    /** The caffeine cutoff plus the T-90 to T ladder. */
     val liteKeys: Set<String> = setOf(
         "caffeine_cutoff",
+        "work_shutdown",
         "phone_away",
         "paper_book",
         "lights_out",
     )
+
+    const val LADDER_START_MINUTES: Long = 90L
+
+    fun ladderCopy(bedtime: LocalTime): String =
+        DateTimeFormatter.ofPattern("HH:mm").format(bedtime.minusMinutes(LADDER_START_MINUTES))
 
     val steps: List<RitualStepSpec> = listOf(
         RitualStepSpec(

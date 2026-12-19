@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.domain.ReminderReadiness
+import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.components.DividerLine
 import io.github.watsonagenda.moonbell.ui.components.CrescentMoon
@@ -213,7 +214,10 @@ private fun OnboardingBedtimePage(
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            text = stringResource(R.string.onboarding_body_2),
+            text = stringResource(
+                R.string.onboarding_body_2,
+                WindDownProtocol.ladderCopy(bedtime),
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = TextSecondary,
             textAlign = TextAlign.Center,

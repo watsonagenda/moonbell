@@ -107,9 +107,9 @@
     <string name="onboarding_next">继续</string>
     <string name="onboarding_start">今晚开始</string>
     <string name="onboarding_title_1">按时为今天收尾</string>
-    <string name="onboarding_body_1">睡前两小时，晚钟会用一系列有科学依据的小步骤，带你慢慢降速。</string>
+    <string name="onboarding_body_1">熄灯前 90 分钟，晚钟会用一系列有科学依据的小步骤，带你慢慢降速。</string>
     <string name="onboarding_title_2">选好就寝时间</string>
-    <string name="onboarding_body_2">告诉我你希望在几点入睡，整个夜晚会从这里倒推出来。</string>
+    <string name="onboarding_body_2">告诉我你希望在几点入睡。从 %1$s 起，温柔的提醒帮你为今天收尾。</string>
     <string name="onboarding_bedtime_label">希望几点入睡</string>
     <string name="onboarding_wake_label">几点起床</string>
     <string name="onboarding_duration_hint">这样在床上是 %1$d 小时。大多数成年人实际需要 7–9 小时睡眠——要不要把窗口缩短一点？</string>
@@ -164,8 +164,8 @@
     <string name="notif_cutoff_reminder_text">最后机会：%1$s 前结束，之后留给明天。</string>
     <string name="step_dim_lights_title">灯光调暗，屏幕转暖</string>
     <string name="step_dim_lights_body">用台灯代替顶灯，手机电脑切到最暖的夜间模式。这场“光线的日落”会告诉生物钟：夜晚来了。</string>
-    <string name="step_work_shutdown_title">工作下线，明早再说</string>
-    <string name="step_work_shutdown_body">睡前约 90 分钟合上电脑、退出工作消息，给大脑一条清晰的分界线。</string>
+    <string name="step_work_shutdown_title">今天的工作收个尾</string>
+    <string name="step_work_shutdown_body">睡前约 90 分钟退出工作消息、合上电脑，给大脑一条清晰的分界线。</string>
     <string name="step_warm_shower_title">泡个热水澡</string>
     <string name="step_warm_shower_body">40–42.5 °C、至少 10 分钟，在熄灯前 1–1.5 小时结束；随后核心体温的下降会带来睡意。</string>
     <string name="step_phone_away_title">手机去客厅充电</string>

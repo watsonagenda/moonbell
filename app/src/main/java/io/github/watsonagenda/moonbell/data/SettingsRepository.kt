@@ -234,7 +234,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     /**
-     * First run starts quiet: four high-leverage steps, not the full 12-step
+     * First run starts quiet: five high-leverage steps, not the full 12-step
      * wall. An absent key means the user has not chosen anything yet.
      */
     suspend fun setLiteProtocolDefaults() {
