@@ -119,8 +119,9 @@ fun MoonbellRoot(
 
     LaunchedEffect(Unit) {
         while (true) {
-            delay(20_000)
-            now = ZonedDateTime.now()
+            val current = ZonedDateTime.now()
+            now = current
+            delay(millisUntilNextClockTick(current, 20_000L))
         }
     }
 
@@ -576,6 +577,12 @@ fun MoonbellRoot(
             }
         }
     }
+}
+
+internal fun millisUntilNextClockTick(now: ZonedDateTime, intervalMillis: Long): Long {
+    require(intervalMillis > 0L) { "intervalMillis must be positive" }
+    return intervalMillis -
+        Math.floorMod(now.toInstant().toEpochMilli(), intervalMillis)
 }
 
 private fun ensureOnboardingCompletedAt(context: android.content.Context) {

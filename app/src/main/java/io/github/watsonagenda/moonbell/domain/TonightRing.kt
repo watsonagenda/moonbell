@@ -30,17 +30,12 @@ fun tonightRingProgress(plan: NightPlan, now: ZonedDateTime): Float {
 }
 
 /**
- * Ring inputs are bucketed to whole minutes so the parent's twenty-second
- * cutoff ticker cannot invalidate the Canvas three times per minute.
+ * Ring inputs are bucketed to whole minutes. The root clock ticks on aligned
+ * twenty-second boundaries, so the Canvas is stable at :20 and :40 and
+ * changes at most once when the next minute starts.
  */
 fun tonightRingMinute(now: ZonedDateTime): ZonedDateTime =
     now.truncatedTo(ChronoUnit.MINUTES)
-
-/** Milliseconds from [now] to the next whole-minute boundary. */
-fun millisUntilNextRingMinute(now: ZonedDateTime): Long {
-    val minuteMillis = 60_000L
-    return minuteMillis - Math.floorMod(now.toInstant().toEpochMilli(), minuteMillis)
-}
 
 /**
  * Enabled steps that land inside the inclusive ring window, in time order.
