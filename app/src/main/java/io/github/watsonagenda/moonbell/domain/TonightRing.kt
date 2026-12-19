@@ -36,6 +36,12 @@ fun tonightRingProgress(plan: NightPlan, now: ZonedDateTime): Float {
 fun tonightRingMinute(now: ZonedDateTime): ZonedDateTime =
     now.truncatedTo(ChronoUnit.MINUTES)
 
+/** Milliseconds from [now] to the next whole-minute boundary. */
+fun millisUntilNextRingMinute(now: ZonedDateTime): Long {
+    val minuteMillis = 60_000L
+    return minuteMillis - Math.floorMod(now.toInstant().toEpochMilli(), minuteMillis)
+}
+
 /**
  * Enabled steps that land inside the inclusive ring window, in time order.
  */
@@ -48,8 +54,8 @@ fun tonightRingMarkers(plan: NightPlan): List<PlannedStep> {
 
 /**
  * The next enabled ring step still ahead of [now], falling back to lights-out
- * once the last ordinary step has started. It returns null outside tonight's
- * pre-bedtime window.
+ * once the last ordinary step has started. It returns null at or after
+ * lights-out, or when no enabled step remains inside the window.
  */
 fun nextRingStep(plan: NightPlan, now: ZonedDateTime): PlannedStep? {
     if (!now.isBefore(plan.bedtime)) return null
