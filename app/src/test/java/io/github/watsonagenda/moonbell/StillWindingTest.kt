@@ -44,7 +44,7 @@ class StillWindingTest {
     fun `stale bookmarks are filtered to their own night`() {
         val settings = withDone("phone_away")
 
-        assertFalse(shouldRemindStep(settings, tomorrow, "phone_away"))
+        assertTrue(shouldRemindStep(settings, tomorrow, "phone_away"))
     }
 
     @Test
