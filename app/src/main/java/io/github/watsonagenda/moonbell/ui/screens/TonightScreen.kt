@@ -820,7 +820,7 @@ private fun TomorrowNoteDialog(
                 Text(stringResource(R.string.action_cancel))
             }
         }
-    }
+        },
     )
 }
 
