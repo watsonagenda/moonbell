@@ -80,6 +80,7 @@
     <string name="settings_title">设置</string>
     <string name="settings_schedule">作息</string>
     <string name="settings_bedtime">就寝时间</string>
+    <string name="settings_bedtime_ladder_hint">从 %1$s 起会开始提醒你收尾。</string>
     <string name="settings_wake_time">起床时间</string>
     <string name="settings_strict">严格模式</string>
     <string name="settings_strict_desc">到点弹出全屏提醒；不能稍后提醒，只有“确认就寝”能让它停下。</string>
@@ -137,6 +138,8 @@
     <!-- Notifications -->
     <string name="notification_channel_wind_down">睡前提醒</string>
     <string name="notification_channel_wind_down_desc">熄灯前的温柔步骤</string>
+    <string name="notification_channel_wind_down_quiet">安静的收尾开始</string>
+    <string name="notification_channel_wind_down_quiet_desc">静默提示：可以开始为今晚收尾了</string>
     <string name="notification_channel_bedtime">就寝提醒</string>
     <string name="notification_channel_bedtime_desc">到点后持续升级、最多 45 分钟的睡前提醒</string>
     <string name="notif_bedtime_title">熄灯时间到 🌙</string>
@@ -149,6 +152,8 @@
     <string name="notif_escalation_3_text">确认就寝可停止提醒；否则会在熄灯 45 分钟后自动停下。</string>
     <string name="notif_action_im_in_bed">确认就寝</string>
     <string name="notif_action_open">打开</string>
+    <string name="notif_action_phone_put_away">放好了</string>
+    <string name="notif_step_reminder_text">%2$s %1$s — %3$s</string>
 
     <!-- Protocol steps -->
     <string name="step_caffeine_cutoff_title">最后一杯咖啡</string>

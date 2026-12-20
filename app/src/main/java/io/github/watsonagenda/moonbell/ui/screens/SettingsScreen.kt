@@ -49,6 +49,7 @@ import io.github.watsonagenda.moonbell.data.Backup
 import io.github.watsonagenda.moonbell.data.BackupSnapshot
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.effectiveUsageEnabled
+import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.Permissions
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
@@ -201,6 +202,18 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_bedtime),
                         valueText = MoonbellFormat.time(context, ui.settings.bedtime),
                         onClick = { picker = "bedtime" },
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.settings_bedtime_ladder_hint,
+                            MoonbellFormat.time(
+                                context,
+                                WindDownProtocol.ladderStart(ui.settings.bedtime),
+                            ),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextTertiary,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                     )
                     DividerLine()
                     SettingRow(

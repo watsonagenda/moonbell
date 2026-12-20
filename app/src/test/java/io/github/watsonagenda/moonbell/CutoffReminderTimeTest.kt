@@ -11,6 +11,7 @@ import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.domain.cutoffReminderStillDeliverable
 import io.github.watsonagenda.moonbell.domain.reminderMomentFor
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
+import java.nio.file.Path
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
@@ -132,6 +133,17 @@ class CutoffReminderTimeTest {
         )
         val ids = WindDownProtocol.steps.map { MoonbellNotifications.stepNotificationId(it) }
         assertEquals(ids.size, ids.toSet().size)
+    }
+
+    @Test
+    fun `every reminder time is resolved at the notify boundary`() {
+        val source = Path.of(
+            "src/main/java/io/github/watsonagenda/moonbell/alarm/ReminderReceiver.kt",
+        ).toFile().readText()
+
+        assertTrue(source.contains("val reminderTime = MoonbellFormat.time(context, step.at.toLocalTime())"))
+        assertTrue(source.contains("MoonbellNotifications.showStep(context, spec, reminderTime)"))
+        assertFalse(source.contains("MoonbellNotifications.showStep(context, spec)"))
     }
 
     @Test

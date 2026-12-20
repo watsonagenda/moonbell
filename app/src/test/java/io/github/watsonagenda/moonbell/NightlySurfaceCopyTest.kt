@@ -25,6 +25,9 @@ class NightlySurfaceCopyTest {
         "pull_back_promise_body",
         "usage_borrow_denied",
         "borrow_denied",
+        "notification_channel_wind_down_quiet_desc",
+        "notif_action_phone_put_away",
+        "notif_step_reminder_text",
     )
 
     @Test
@@ -139,6 +142,12 @@ class NightlySurfaceCopyTest {
                     "PullBackGate.SNOOZE_MINUTES.toInt(), usageText",
             ),
         )
+        assertTrue(notifications.contains("const val CHANNEL_WIND_DOWN_QUIET = \"wind_down_quiet\""))
+        assertTrue(notifications.contains("NotificationManager.IMPORTANCE_LOW,"))
+        assertTrue(notifications.contains("setSound(null, null)"))
+        assertTrue(notifications.contains("spec.key == \"work_shutdown\""))
+        assertTrue(notifications.contains("spec.key == \"phone_away\""))
+        assertTrue(notifications.contains("R.string.notif_action_phone_put_away"))
     }
 
     @Test
@@ -165,6 +174,21 @@ class NightlySurfaceCopyTest {
             assertTrue(english.getValue(key).contains("tonight or this week"))
             assertTrue(chinese.getValue(key).contains("今晚或本周"))
         }
+    }
+
+    @Test
+    fun `quiet ladder start and phone action copy stay concrete and neutral`() {
+        val english = readStrings(Path.of("src/main/res/values/strings.xml"))
+        val chinese = readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml"))
+
+        assertEquals(
+            placeholders(english.getValue("notif_step_reminder_text")),
+            placeholders(chinese.getValue("notif_step_reminder_text")),
+        )
+        assertEquals("Put it away", english.getValue("notif_action_phone_put_away"))
+        assertEquals("放好了", chinese.getValue("notif_action_phone_put_away"))
+        assertTrue(english.getValue("notification_channel_wind_down_quiet_desc").contains("silent"))
+        assertTrue(chinese.getValue("notification_channel_wind_down_quiet_desc").contains("静默"))
     }
 
     @Test

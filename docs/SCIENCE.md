@@ -40,7 +40,7 @@ when you change your bedtime. Evidence grades are honest: **strong**, **moderate
 | 18:00 | **Finish dinner** | A moderate meal by 18:00; going to bed overly full can worsen reflux and comfort. | weak |
 | 18:30 | **End hard workouts** | A comfort rule, not a prohibition — evening exercise doesn't harm most people's sleep. | weak |
 | 19:00 | **Dim lights, warm screens** | Evening light suppresses melatonin and delays the clock; drop the light level and warmth up the screens. | moderate |
-| 19:30 | **Work offline** | Close the laptop and work chat — a clean boundary between work and wind-down. | weak |
+| 19:30 | **Wrap up work** | Leave work chat and close the laptop — a clean boundary between work and wind-down. | weak |
 | 19:45 | **Warm shower or bath** | 40–42.5 °C for ≥10 min, finishing 1–1.5 h before bed; the later core-temperature drop helps sleep onset. | moderate |
 | 20:00 | **Phone to the hallway** | The charger lives outside the bedroom — the alarm still rings, the temptation cue is gone. | moderate |
 | 20:15 | **Bedroom to sleep mode** | Pajamas, teeth, wash, then cool/dark/quiet. The same short sequence every night is the cue. | weak |

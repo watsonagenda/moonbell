@@ -10,7 +10,6 @@ import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.Escalation
-import io.github.watsonagenda.moonbell.domain.RitualStepKind
 import io.github.watsonagenda.moonbell.domain.NightPlan
 import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
@@ -95,12 +94,8 @@ class ReminderReceiver : BroadcastReceiver() {
                 triggerAtMillis = firstEscalation.toInstant().toEpochMilli(),
             )
         } else {
-            if (spec.kind == RitualStepKind.CUTOFF) {
-                val cutoffTime = MoonbellFormat.time(context, step.at.toLocalTime())
-                MoonbellNotifications.showStep(context, spec, cutoffTime)
-            } else {
-                MoonbellNotifications.showStep(context, spec)
-            }
+            val reminderTime = MoonbellFormat.time(context, step.at.toLocalTime())
+            MoonbellNotifications.showStep(context, spec, reminderTime)
             AuditLog.record(context, AuditLog.EVENT_STEP_FIRED, spec.key, nightOf.toEpochDay())
             if (minutesToBedtime in 0..120) {
                 val plan = SleepPlanEngine.planFor(

@@ -81,6 +81,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_schedule">Schedule</string>
     <string name="settings_bedtime">Bedtime</string>
+    <string name="settings_bedtime_ladder_hint">Wind-down reminders start at %1$s.</string>
     <string name="settings_wake_time">Wake-up time</string>
     <string name="settings_strict">Strict mode</string>
     <string name="settings_strict_desc">Full-screen reminder at bedtime. No snooze — only “Confirm bedtime” stops it.</string>
@@ -138,6 +139,8 @@
     <!-- Notifications -->
     <string name="notification_channel_wind_down">Wind-down reminders</string>
     <string name="notification_channel_wind_down_desc">Gentle steps before bedtime</string>
+    <string name="notification_channel_wind_down_quiet">Quiet wind-down start</string>
+    <string name="notification_channel_wind_down_quiet_desc">A silent cue that it is time to begin winding down</string>
     <string name="notification_channel_bedtime">Bedtime reminder</string>
     <string name="notification_channel_bedtime_desc">Escalating reminders for up to 45 minutes at bedtime</string>
     <string name="notif_bedtime_title">Lights out 🌙</string>
@@ -150,6 +153,8 @@
     <string name="notif_escalation_3_text">Confirm bedtime to stop the reminder; otherwise it stops 45 minutes after lights out.</string>
     <string name="notif_action_im_in_bed">Confirm bedtime</string>
     <string name="notif_action_open">Open</string>
+    <string name="notif_action_phone_put_away">Put it away</string>
+    <string name="notif_step_reminder_text">%1$s at %2$s — %3$s</string>
 
     <!-- Protocol steps -->
     <string name="step_caffeine_cutoff_title">Last caffeine</string>

@@ -216,7 +216,7 @@ private fun OnboardingBedtimePage(
         Text(
             text = stringResource(
                 R.string.onboarding_body_2,
-                WindDownProtocol.ladderCopy(bedtime),
+                MoonbellFormat.time(screenContext, WindDownProtocol.ladderStart(bedtime)),
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = TextSecondary,

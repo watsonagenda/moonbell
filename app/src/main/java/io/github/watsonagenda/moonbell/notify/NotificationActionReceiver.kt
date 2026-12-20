@@ -3,6 +3,7 @@ package io.github.watsonagenda.moonbell.notify
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.core.app.NotificationManagerCompat
 import io.github.watsonagenda.moonbell.BedtimeActivity
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.Diagnostics
@@ -20,6 +21,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         val app = context.applicationContext as? MoonbellApp ?: return
         when (intent.action) {
             ACTION_ACK -> handleAck(context, app, intent)
+            ACTION_PHONE_PUT_AWAY -> handlePhonePutAway(context, intent)
             ACTION_USAGE_REPLY -> handleUsageReply(context, app, intent)
             ACTION_BORROW -> handleBorrow(context, app, intent)
             ACTION_PULL_BACK_SNOOZE -> handlePullBackSnooze(context, app, intent)
@@ -27,6 +29,12 @@ class NotificationActionReceiver : BroadcastReceiver() {
             ACTION_WARM_SCREEN_SKIP -> handleWarmScreenSkip(context, app)
             ACTION_LATE_NIGHT_DISMISS -> handleLateNightDismiss(context)
         }
+    }
+
+    /** The notification itself is the only state: clear it, change nothing else. */
+    private fun handlePhonePutAway(context: Context, intent: Intent) {
+        if (!intent.hasExtra(EXTRA_NOTIFICATION_ID)) return
+        NotificationManagerCompat.from(context).cancel(intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1))
     }
 
     private fun handleAck(context: Context, app: MoonbellApp, intent: Intent) {
@@ -208,6 +216,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_ACK = "io.github.watsonagenda.moonbell.action.ACK_BEDTIME"
+        const val ACTION_PHONE_PUT_AWAY = "io.github.watsonagenda.moonbell.action.PHONE_PUT_AWAY"
         const val ACTION_USAGE_REPLY = "io.github.watsonagenda.moonbell.action.USAGE_REPLY"
         const val ACTION_BORROW = "io.github.watsonagenda.moonbell.action.BORROW"
         const val ACTION_PULL_BACK_SNOOZE = "io.github.watsonagenda.moonbell.action.PULL_BACK_SNOOZE"
@@ -216,6 +225,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         const val ACTION_LATE_NIGHT_DISMISS = "io.github.watsonagenda.moonbell.action.LATE_NIGHT_DISMISS"
         const val EXTRA_PACKAGE = "package_name"
         const val EXTRA_NIGHT_EPOCH_DAY = "night_epoch_day"
+        const val EXTRA_NOTIFICATION_ID = "notification_id"
         const val EXTRA_USAGE_REPLY = "usage_reply"
         const val EXTRA_APP_LABEL = "app_label"
         const val REPLY_STOP = "stop"

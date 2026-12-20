@@ -18,6 +18,7 @@ import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import io.github.watsonagenda.moonbell.domain.TONIGHT_RING_WINDOW_MINUTES
 import io.github.watsonagenda.moonbell.domain.WhiteSpace
 import io.github.watsonagenda.moonbell.domain.reminderMomentFor
 import java.time.Instant
@@ -544,7 +545,7 @@ class ReminderScheduler(
         const val PROMISE_CHECK_REQUEST_CODE = 2_000_002
         const val DAY_EYE_CARE_REQUEST_CODE = 2_000_010
         const val PROMISE_GRACE_MS = 5_000L
-        const val CAPSULE_LEAD_MINUTES = 120L
+        const val CAPSULE_LEAD_MINUTES = TONIGHT_RING_WINDOW_MINUTES
     }
 }
 

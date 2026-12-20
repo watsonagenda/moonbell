@@ -14,14 +14,11 @@ class OnboardingLadderTest {
 
     @Test
     fun `ladder promise uses the actual wind-down start`() {
-        assertEquals("20:00", WindDownProtocol.ladderCopy(LocalTime.of(21, 30)))
+        assertEquals(LocalTime.of(20, 0), WindDownProtocol.ladderStart(LocalTime.of(21, 30)))
     }
 
     @Test
     fun `ladder promise rolls back across midnight`() {
-        assertEquals(
-            "23:00",
-            WindDownProtocol.ladderCopy(LocalTime.of(0, 30)),
-        )
+        assertEquals(LocalTime.of(23, 0), WindDownProtocol.ladderStart(LocalTime.of(0, 30)))
     }
 }

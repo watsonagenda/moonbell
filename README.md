@@ -24,7 +24,7 @@ The research points the same way:
 - A warm shower **1–2 hours** before bed shortens sleep onset ([Haghayegh et al., 2019](https://doi.org/10.1016/j.smrv.2019.04.008)).
 - Alcohol shortens sleep onset but **fragments the second half** of the night ([Ebrahim et al., 2013](https://doi.org/10.1111/acer.12006)).
 
-So Moonbell doesn't just ring once. It stages the whole evening: a quiet, science-backed cue cascade starting two hours before lights-out, then an escalating, full-screen bedtime alarm that runs for up to 45 minutes past lights-out before it stops.
+So Moonbell doesn't just ring once. It stages the whole evening: a quiet, science-backed cue cascade starting 90 minutes before lights-out, then an escalating, full-screen bedtime alarm that runs for up to 45 minutes past lights-out before it stops.
 
 The open-source corner of this space is nearly vacant: the closest prior art, [GotoSleep](https://github.com/CorvetteCole/GotoSleep), was archived in 2020 and delisted. Commercial apps have a single bedtime notification. Nobody combines a staged scientific routine, unmissable escalation, and a genuinely beautiful night-sky UI. That's Moonbell.
 
@@ -39,7 +39,7 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Weekly local recap (v0.3)** — reply counts, borrowed minutes, your most-nudged app and peak hour; clearable at any time.
 - **Editable ritual (v0.3)** — move any wind-down step in 15-minute increments (and reset to the evidence default); alarms follow.
 - **Morning light anchor (v0.4)** — a gentle wake-time reminder to catch morning light, the strongest circadian anchor.
-- **Live Update wind-down capsule (v0.4)** — two hours before lights-out, a silent live card with a per-step progress track and a countdown; ColorOS 16+/MagicOS 10+ (and, by community report, HyperOS 3.1+) can surface it in their island/capsule.
+- **Live Update wind-down capsule (v0.4)** — 90 minutes before lights-out, a silent live card with a per-step progress track and a countdown; ColorOS 16+/MagicOS 10+ (and, by community report, HyperOS 3.1+) can surface it in their island/capsule.
 - **Wearable-friendly notifications (v0.4)** — short, clearable step notifications that bands mirror.
 - **Wear OS companion (v0.5)** — a separate watch APK shows the countdown and next ritual step; one press of “Confirm bedtime” sends a nearby-node Bluetooth message that stops the escalation on the phone. Global Wear OS watches with Google Play services only; the phone app still has no internet permission.
 - **Home & wrist glances (v0.5.1)** — a 2×2 home-screen widget (bedtime, countdown, next step, one-tap “Confirm bedtime”) and a Wear OS tile that opens the watch app; both read the same on-device state.
@@ -89,7 +89,7 @@ Example for a 21:00 lights-out (all offsets configurable via bedtime):
 | 18:00 | Finish dinner | Going to bed overly full can worsen reflux and sleep |
 | 18:30 | End hard workouts | Comfort rule — evening exercise doesn't hurt most sleep |
 | 19:00 | Dim lights, warm screens | Evening light suppresses melatonin |
-| 19:30 | Work offline | A clear boundary between work and wind-down |
+| 19:30 | Wrap up work | A clear boundary between work and wind-down |
 | 19:45 | Warm shower or bath | Passive body heating 1–1.5 h before bed helps |
 | 20:00 | Phone to the hallway | The single biggest anti-scroll move |
 | 20:15 | Bedroom to sleep mode | Cool, dark, quiet — same short sequence every night |

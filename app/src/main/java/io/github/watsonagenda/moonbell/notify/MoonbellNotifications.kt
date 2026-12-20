@@ -25,16 +25,18 @@ import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.PullBackGate
+import io.github.watsonagenda.moonbell.domain.RitualStepKind
 import io.github.watsonagenda.moonbell.domain.RitualStepSpec
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 object MoonbellNotifications {
 
     const val CHANNEL_WIND_DOWN = "wind_down"
+    const val CHANNEL_WIND_DOWN_QUIET = "wind_down_quiet"
     const val CHANNEL_BEDTIME = "bedtime"
     const val CHANNEL_USAGE = "usage_nudge"
 
@@ -80,6 +82,20 @@ object MoonbellNotifications {
                     .build(),
             )
             enableVibration(true)
+        }
+
+        // T-90 is a cue that work is ending, not an alert to answer. It is
+        // deliberately silent so the ladder can begin without pulling the user
+        // back into the phone.
+        val windDownQuiet = NotificationChannel(
+            CHANNEL_WIND_DOWN_QUIET,
+            strings.getString(R.string.notification_channel_wind_down_quiet),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = strings.getString(R.string.notification_channel_wind_down_quiet_desc)
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
         }
 
         val bedtime = NotificationChannel(
@@ -212,7 +228,19 @@ object MoonbellNotifications {
         }
 
         manager.createNotificationChannels(
-            listOf(windDown, bedtime, usage, pullBack, warmScreen, eyeCare, morning, live, lateNight, whiteSpace),
+            listOf(
+                windDown,
+                windDownQuiet,
+                bedtime,
+                usage,
+                pullBack,
+                warmScreen,
+                eyeCare,
+                morning,
+                live,
+                lateNight,
+                whiteSpace,
+            ),
         )
     }
 
@@ -352,20 +380,32 @@ object MoonbellNotifications {
         }
     }
 
-    fun showStep(context: Context, spec: RitualStepSpec, cutoffTime: String? = null) {
+    fun showStep(context: Context, spec: RitualStepSpec, reminderTime: String? = null) {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)
         val title = strings.getString(spec.titleRes)
-        val body = if (cutoffTime != null) {
-            strings.getString(R.string.notif_cutoff_reminder_text, cutoffTime)
-        } else {
-            strings.getString(spec.bodyRes)
+        val body = when {
+            reminderTime == null -> strings.getString(spec.bodyRes)
+            spec.kind == RitualStepKind.CUTOFF ->
+                strings.getString(R.string.notif_cutoff_reminder_text, reminderTime)
+            else ->
+                strings.getString(R.string.notif_step_reminder_text, title, reminderTime, strings.getString(spec.bodyRes))
         }
-        val builder = base(context, CHANNEL_WIND_DOWN)
+        val channel = if (spec.key == "work_shutdown") CHANNEL_WIND_DOWN_QUIET else CHANNEL_WIND_DOWN
+        val builder = base(context, channel)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
+        if (spec.key == "phone_away") {
+            builder.addAction(
+                NotificationCompat.Action(
+                    0,
+                    strings.getString(R.string.notif_action_phone_put_away),
+                    phonePutAwayIntent(context, stepNotificationId(spec)),
+                ),
+            )
+        }
         notifyCompat(context, stepNotificationId(spec), builder.build())
     }
 
@@ -373,7 +413,7 @@ object MoonbellNotifications {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)
         val bedtime = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, ZoneId.systemDefault())
-        val timeText = DateTimeFormatter.ofPattern("HH:mm").format(bedtime)
+        val timeText = MoonbellFormat.time(context, bedtime.toLocalTime())
         val builder = base(context, CHANNEL_BEDTIME)
             .setContentTitle(strings.getString(R.string.notif_bedtime_title))
             .setContentText(strings.getString(R.string.notif_bedtime_text, timeText))
@@ -817,6 +857,19 @@ object MoonbellNotifications {
         return PendingIntent.getBroadcast(
             context,
             700_000 + (nightOf.toEpochDay() % 10_000).toInt(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun phonePutAwayIntent(context: Context, notificationId: Int): PendingIntent {
+        val intent = Intent(context, NotificationActionReceiver::class.java).apply {
+            action = NotificationActionReceiver.ACTION_PHONE_PUT_AWAY
+            putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            705_000,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
