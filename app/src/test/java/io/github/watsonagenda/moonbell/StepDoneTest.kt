@@ -95,7 +95,7 @@ class StepDoneTest {
         val paperBook = plan.steps.first { it.spec.key == "paper_book" }
         val afterWorkShutdown = plan.bedtime
             .minusMinutes(TONIGHT_RING_WINDOW_MINUTES)
-            .plusMinutes(10)
+            .plusMinutes(20)
 
         assertEquals("phone_away", nextRingStep(plan, afterWorkShutdown)?.spec?.key)
         assertEquals(
@@ -148,7 +148,7 @@ class StepDoneTest {
         )
         val afterWorkShutdown = plan.bedtime
             .minusMinutes(TONIGHT_RING_WINDOW_MINUTES)
-            .plusMinutes(20)
+            .plusMinutes(10)
 
         assertEquals(5, futureUndoneCount(plan, afterWorkShutdown, emptySet()))
         assertEquals(4, futureUndoneCount(plan, afterWorkShutdown, setOf("warm_shower")))
