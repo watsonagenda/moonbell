@@ -286,7 +286,7 @@ private fun OnboardingPermissionRow(
     title: String,
     subtitle: String,
     granted: Boolean,
-    enabled: Boolean,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     SettingRow(
