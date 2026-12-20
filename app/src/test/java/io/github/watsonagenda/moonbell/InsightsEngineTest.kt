@@ -1,6 +1,8 @@
 package io.github.watsonagenda.moonbell
 
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.data.AuditEntry
+import io.github.watsonagenda.moonbell.data.AuditLog
 import io.github.watsonagenda.moonbell.data.UsageEvent
 import io.github.watsonagenda.moonbell.domain.InsightsEngine
 import io.github.watsonagenda.moonbell.domain.NightLogEntry
