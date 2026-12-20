@@ -281,7 +281,6 @@
     <string name="ritual_title">你的睡前仪式</string>
     <string name="ritual_subtitle">每一步都从熄灯时间倒推而来。</string>
     <string name="ritual_starts_before">提前 %1$s 开始</string>
-    <string name="ritual_minutes_before">熄灯前 %1$s</string>
     <string name="ritual_fold_title">其余步骤</string>
     <string name="ritual_fold_title_settled">各步骤均已开始</string>
     <string name="ritual_fold_summary">另有 %1$d 步，仍可调整</string>

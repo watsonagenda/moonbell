@@ -281,7 +281,6 @@
     <string name="ritual_title">Your wind-down ritual</string>
     <string name="ritual_subtitle">Every step is timed backwards from lights-out.</string>
     <string name="ritual_starts_before">Starts %1$s before lights-out</string>
-    <string name="ritual_minutes_before">%1$s before lights-out</string>
     <string name="ritual_fold_title">Other steps</string>
     <string name="ritual_fold_title_settled">All steps have started</string>
     <string name="ritual_fold_summary">%1$d other steps, still open to adjust</string>
