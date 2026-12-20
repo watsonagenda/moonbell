@@ -477,6 +477,9 @@ private data class TonightRingScene(
 @Composable
 private fun TonightRing(ui: MainUiState, ringNow: java.time.ZonedDateTime) {
     val context = LocalContext.current
+    val doneKeys = ui.settings.doneStepKeysTonight
+        .takeIf { ui.settings.stepDoneNightEpochDay == ui.nightOf.toEpochDay() }
+        ?: emptySet()
     // The root clock refreshes on aligned twenty-second boundaries. Quantising
     // to its minute bucket changes the Canvas input at most once a minute, and
     // the :20/:40 recompositions skip the Canvas body.
@@ -818,6 +821,7 @@ private fun TomorrowNoteDialog(
             }
         }
     }
+    )
 }
 
 @Composable

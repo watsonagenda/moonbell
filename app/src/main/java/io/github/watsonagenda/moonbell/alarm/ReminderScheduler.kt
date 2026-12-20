@@ -176,6 +176,33 @@ class ReminderScheduler(
         }
     }
 
+    /** Cancels the pending reminder for one step, leaving later steps armed. */
+    fun cancelStep(nightOf: LocalDate, stepKey: String, settings: MoonbellSettings) {
+        val plan = SleepPlanEngine.planFor(
+            nightOf = nightOf,
+            bedtime = settings.bedtime,
+            zone = ZoneId.systemDefault(),
+            specs = WindDownProtocol.steps,
+            enabledKeys = WindDownProtocol.enabledKeys(settings.disabledStepKeys),
+            offsetOverrides = settings.stepOffsets,
+        )
+        val stepIndex = plan.steps.indexOfFirst { it.spec.key == stepKey }
+        if (stepIndex < 0) return
+
+        val intent = Intent(appContext, ReminderReceiver::class.java)
+            .setAction(ReminderReceiver.ACTION_STEP)
+            .putExtra(ReminderReceiver.EXTRA_STEP_KEY, stepKey)
+            .putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+        val pendingIntent = PendingIntent.getBroadcast(
+            appContext,
+            stepRequestCode(nightOf, stepIndex),
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        alarmManager.cancel(pendingIntent)
+        pendingIntent.cancel()
+    }
+
     /**
      * The behavioral loop: one alarm at a time, chained by [UsageCheckReceiver]
      * every N minutes inside the evening window. No foreground service needed.
