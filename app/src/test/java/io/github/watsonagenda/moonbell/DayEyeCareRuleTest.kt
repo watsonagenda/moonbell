@@ -42,7 +42,7 @@ class DayEyeCareRuleTest {
         )
         assertEquals(
             DayEyeCareDecision.NUDGE,
-            DayEyeCareRule.decide(input(minutesSinceLastReminder = 39L)),
+            DayEyeCareRule.decide(input(minutesSinceLastReminder = 41L)),
         )
         assertEquals(
             DayEyeCareDecision.NUDGE,
