@@ -153,7 +153,7 @@
     <string name="notif_action_im_in_bed">确认就寝</string>
     <string name="notif_action_open">打开</string>
     <string name="notif_action_phone_put_away">放好了</string>
-    <string name="notif_step_reminder_text">%2$s %1$s — %3$s</string>
+    <string name="notif_step_reminder_text">%1$s %2$s — %3$s</string>
 
     <!-- Protocol steps -->
     <string name="step_caffeine_cutoff_title">最后一杯咖啡</string>
