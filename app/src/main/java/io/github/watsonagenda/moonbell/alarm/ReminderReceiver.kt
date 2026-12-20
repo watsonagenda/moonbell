@@ -70,6 +70,8 @@ class ReminderReceiver : BroadcastReceiver() {
         }
         // A cutoff reminder cannot be re-allowed by the late-delivery window: once
         // the deadline has arrived the choice it is about is already gone.
+        val effectiveOffset = settings.stepOffsets[spec.key] ?: spec.offsetMinutes
+        val step = PlannedStep(spec, bedtime.plusMinutes(effectiveOffset.toLong()))
         val cutoffPassed = !cutoffReminderStillDeliverable(step, now)
         Diagnostics.log(
             context,

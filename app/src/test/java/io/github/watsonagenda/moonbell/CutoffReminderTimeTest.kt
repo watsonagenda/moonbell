@@ -10,7 +10,9 @@ import io.github.watsonagenda.moonbell.domain.EvidenceStrength
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.domain.cutoffReminderStillDeliverable
 import io.github.watsonagenda.moonbell.domain.reminderMomentFor
+import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -115,5 +117,35 @@ class CutoffReminderTimeTest {
             val step = plan.steps.first { it.spec.key == key }
             assertEquals(reminderAt, reminderMomentFor(step, now))
         }
+    }
+
+    @Test
+    fun `simultaneous reminders use distinct step notification ids`() {
+        val dinner = WindDownProtocol.steps.first { it.key == "dinner" }
+        val exercise = WindDownProtocol.steps.first { it.key == "exercise_cutoff" }
+
+        assertNotEquals(
+            MoonbellNotifications.stepNotificationId(dinner),
+            MoonbellNotifications.stepNotificationId(exercise),
+        )
+        val ids = WindDownProtocol.steps.map { MoonbellNotifications.stepNotificationId(it) }
+        assertEquals(ids.size, ids.toSet().size)
+    }
+
+    @Test
+    fun `cutoff gate follows the user's shifted offset`() {
+        val plan = SleepPlanEngine.planFor(
+            nightOf = night,
+            bedtime = LocalTime.of(21, 30),
+            zone = zone,
+            specs = WindDownProtocol.steps,
+            enabledKeys = WindDownProtocol.steps.map { it.key }.toSet(),
+            offsetOverrides = mapOf("caffeine_cutoff" to -300),
+        )
+        val caffeine = plan.steps.first { it.spec.key == "caffeine_cutoff" }
+        val defaultDeadline = plan.bedtime.minusHours(8)
+
+        assertTrue(cutoffReminderStillDeliverable(caffeine, defaultDeadline.plusMinutes(1)))
+        assertFalse(cutoffReminderStillDeliverable(caffeine, caffeine.at))
     }
 }
