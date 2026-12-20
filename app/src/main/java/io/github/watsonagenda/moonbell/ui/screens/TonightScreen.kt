@@ -20,9 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,7 +44,6 @@ import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.RitualStepKind
 import io.github.watsonagenda.moonbell.domain.UsageLedger
-import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.components.CrescentMoon
@@ -58,7 +55,6 @@ import io.github.watsonagenda.moonbell.ui.components.MoonOrbit
 import io.github.watsonagenda.moonbell.ui.components.RitualStepRow
 import io.github.watsonagenda.moonbell.ui.components.SectionLabel
 import io.github.watsonagenda.moonbell.ui.components.SettingRow
-import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
 import io.github.watsonagenda.moonbell.ui.theme.Danger
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
 import io.github.watsonagenda.moonbell.ui.theme.Success
@@ -66,14 +62,12 @@ import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 import java.time.temporal.ChronoUnit
-import kotlin.math.abs
 
 @Composable
 fun TonightScreen(
     ui: MainUiState,
     onAck: () -> Unit,
     onOpenAmbient: () -> Unit,
-    onOpenInsights: () -> Unit,
     onOpenUsage: () -> Unit,
     audioPlaying: Boolean = false,
     onToggleAudio: () -> Unit = {},
@@ -101,12 +95,6 @@ fun TonightScreen(
         HeaderRow(ui)
         ui.nextStep?.let { NextUpCard(ui, it) }
         HeroCard(ui, if (heroHaze) hazeState else null)
-        if (ui.morningInsightsAvailable) {
-            MorningInsightsLine(onOpenInsights)
-        }
-        if (ui.experimentLineVisible) {
-            ExperimentLine(ui, onOpenInsights)
-        }
         if (ui.settings.windDownAudioEnabled && !ui.acked) {
             RainCard(audioPlaying, onToggleAudio)
         }
@@ -205,39 +193,6 @@ private fun HeaderRow(ui: MainUiState) {
 }
 
 @Composable
-private fun MorningInsightsLine(onOpenInsights: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.05f))
-            .clickable(onClick = onOpenInsights)
-            .padding(horizontal = 14.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(
-            Icons.Outlined.BarChart,
-            contentDescription = null,
-            tint = AuroraTeal,
-            modifier = Modifier.size(15.dp),
-        )
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.insights_morning_title),
-                style = MaterialTheme.typography.labelMedium,
-                color = AuroraTeal,
-            )
-            Text(
-                text = stringResource(R.string.insights_morning_desc),
-                style = MaterialTheme.typography.labelSmall,
-                color = TextTertiary,
-            )
-        }
-    }
-}
-
-@Composable
 private fun HeroCard(ui: MainUiState, hazeState: HazeState?) {
     val context = LocalContext.current
     GlassPanel(
@@ -282,64 +237,6 @@ private fun HeroCard(ui: MainUiState, hazeState: HazeState?) {
                 color = TextTertiary,
             )
         }
-    }
-}
-
-/**
- * A compact line under the hero card: the running 7-day experiment (which
- * night the user is on) or, once it is over, a prompt to review the result.
- * Tapping opens the insights page.
- */
-@Composable
-private fun ExperimentLine(ui: MainUiState, onOpenInsights: () -> Unit) {
-    val experiment = ui.settings.experiment ?: return
-    val spec = WindDownProtocol.steps.firstOrNull { it.key == experiment.stepKey } ?: return
-    // The page's bed-night, not the wall-clock date: after midnight the night in
-    // progress still belongs to the previous evening.
-    val night = ui.nightOf
-    val finished = night.isAfter(experiment.end)
-    if (!finished && !experiment.isActive(night)) return
-    val text = if (finished) {
-        stringResource(R.string.home_experiment_done)
-    } else {
-        val phrase = stringResource(
-            if (experiment.deltaMinutes > 0) {
-                R.string.insights_experiment_phrase_later
-            } else {
-                R.string.insights_experiment_phrase_earlier
-            },
-            abs(experiment.deltaMinutes),
-        )
-        stringResource(
-            R.string.home_experiment_running,
-            stringResource(spec.titleRes),
-            phrase,
-            ChronoUnit.DAYS.between(experiment.start, night).toInt() + 1,
-        )
-    }
-    val tint = if (finished) Success else AuroraTeal
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.05f))
-            .clickable(onClick = onOpenInsights)
-            .padding(horizontal = 14.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(
-            Icons.Outlined.Science,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(15.dp),
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = tint,
-            modifier = Modifier.weight(1f),
-        )
     }
 }
 

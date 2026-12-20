@@ -89,7 +89,6 @@ fun SettingsScreen(
     onStrictChange: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
     onOpenUsage: () -> Unit,
-    onOpenInsights: () -> Unit,
     onOpenReliability: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -327,15 +326,6 @@ fun SettingsScreen(
         item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 SettingRow(
-                    title = stringResource(R.string.settings_insights_title),
-                    subtitle = stringResource(R.string.settings_insights_desc),
-                    onClick = onOpenInsights,
-                )
-            }
-        }
-        item {
-            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                SettingRow(
                     title = stringResource(R.string.settings_reliability_title),
                     subtitle = stringResource(R.string.settings_reliability_desc),
                     onClick = onOpenReliability,
@@ -403,6 +393,15 @@ fun SettingsScreen(
         }
 
         if (advancedOpen) {
+            item {
+                GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                    SettingRow(
+                        title = stringResource(R.string.settings_insights_title),
+                        subtitle = stringResource(R.string.settings_insights_desc),
+                        onClick = onOpenInsights,
+                    )
+                }
+            }
             item {
                 SectionLabel(stringResource(R.string.settings_diagnostics), Modifier.padding(start = 4.dp, top = 4.dp))
             }

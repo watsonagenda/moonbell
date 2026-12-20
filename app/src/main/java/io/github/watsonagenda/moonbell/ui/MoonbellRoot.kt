@@ -330,7 +330,6 @@ fun MoonbellRoot(
                             toolsInitiallyOpen = openTools,
                             onAck = onAck,
                             onOpenAmbient = { showAmbient = true },
-                            onOpenInsights = { showInsights = true },
                             onOpenUsage = { showUsage = true },
                             audioPlaying = audioPlaying,
                             onToggleAudio = {
