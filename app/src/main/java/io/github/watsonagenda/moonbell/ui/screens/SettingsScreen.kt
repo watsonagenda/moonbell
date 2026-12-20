@@ -89,6 +89,7 @@ fun SettingsScreen(
     onStrictChange: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
     onOpenUsage: () -> Unit,
+    onOpenInsights: () -> Unit,
     onOpenReliability: () -> Unit,
 ) {
     val context = LocalContext.current
