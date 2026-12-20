@@ -819,7 +819,6 @@ private fun TomorrowNoteDialog(
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.action_cancel))
             }
-        }
         },
     )
 }
