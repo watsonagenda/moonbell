@@ -65,7 +65,7 @@ import io.github.watsonagenda.moonbell.domain.RitualStepKind
 import io.github.watsonagenda.moonbell.domain.RingMarker
 import io.github.watsonagenda.moonbell.domain.RitualFold
 import io.github.watsonagenda.moonbell.domain.activeCutoffs
-import io.github.watsonagenda.moonbell.domain.nextRingStep
+import io.github.watsonagenda.moonbell.domain.nextTonightStep
 import io.github.watsonagenda.moonbell.domain.ringMarkerAngles
 import io.github.watsonagenda.moonbell.domain.tonightRingMinute
 import io.github.watsonagenda.moonbell.domain.tonightRingProgress
@@ -343,7 +343,7 @@ private fun TonightRingHero(
         ) {
             TonightRing(ui, ringNow)
             Spacer(Modifier.height(14.dp))
-            nextRingStep(ui.plan, ringNow)?.let { NextUpLine(it, ringNow) }
+            nextTonightStep(ui.plan, ringNow)?.let { NextUpLine(it, ringNow) }
             ActiveCutoffsLine(activeCutoffs(ui.plan, ringNow))
             Text(
                 text = stringResource(

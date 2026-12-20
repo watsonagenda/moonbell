@@ -67,6 +67,16 @@ fun nextRingStep(plan: NightPlan, now: ZonedDateTime): PlannedStep? {
     }
 }
 
+/**
+ * The hero's "Next" must mean the same thing as the folded list below it.
+ * Early cutoffs remain next even though they are outside the ring window;
+ * once no ordinary step is left, lights-out is still the next bedtime cue.
+ */
+fun nextTonightStep(plan: NightPlan, now: ZonedDateTime): PlannedStep? {
+    if (!now.isBefore(plan.bedtime)) return null
+    return plan.nextStep(now) ?: plan.steps.firstOrNull { it.spec.key == "lights_out" }
+}
+
 /** Enabled cutoffs whose neutral "passed · in effect" window is still open. */
 fun activeCutoffs(plan: NightPlan, now: ZonedDateTime): List<PlannedStep> =
     plan.steps.filter { plan.cutoffWindowOpen(it, now) }
