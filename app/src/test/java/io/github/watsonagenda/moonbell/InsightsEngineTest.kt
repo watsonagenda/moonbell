@@ -267,4 +267,56 @@ class InsightsEngineTest {
         assertEquals(2, report.morningAnchorNoteCount)
         assertEquals(true, report.morningAnchorEnabled)
     }
+
+    @Test
+    fun reportCountsLateNightRemindersOnlyInsideThePeriod() {
+        val start = LocalDate.of(2026, 12, 1)
+        val settings = MoonbellSettings(
+            bedtime = bedtime,
+            lateNightPullBackEnabled = true,
+            usageNudgesEnabled = true,
+            watchedPackages = setOf("com.reader.app"),
+        )
+        val auditEvents = listOf(
+            AuditEntry(
+                timestampMs = at(start.minusDays(1), LocalTime.of(23, 10)),
+                event = AuditLog.EVENT_LATE_NIGHT_FIRED,
+                detail = "90",
+                nightEpochDay = start.minusDays(1).toEpochDay(),
+            ),
+            AuditEntry(
+                timestampMs = at(start.plusDays(2), LocalTime.of(23, 20)),
+                event = AuditLog.EVENT_LATE_NIGHT_FIRED,
+                detail = "90",
+                nightEpochDay = start.plusDays(2).toEpochDay(),
+            ),
+            AuditEntry(
+                timestampMs = at(start.plusDays(2), LocalTime.of(23, 30)),
+                event = AuditLog.EVENT_LATE_NIGHT_FIRED,
+                detail = "180",
+                nightEpochDay = start.plusDays(2).toEpochDay(),
+            ),
+            AuditEntry(
+                timestampMs = at(start.plusDays(2), LocalTime.of(23, 40)),
+                event = AuditLog.EVENT_LATE_NIGHT_CHECK,
+                detail = "90",
+                nightEpochDay = start.plusDays(2).toEpochDay(),
+            ),
+            AuditEntry(
+                timestampMs = at(start.plusDays(8), LocalTime.of(23, 50)),
+                event = AuditLog.EVENT_LATE_NIGHT_FIRED,
+                detail = "90",
+                nightEpochDay = start.plusDays(8).toEpochDay(),
+            ),
+        )
+
+        val report = InsightsEngine.report(
+            settings = settings,
+            now = ZonedDateTime.of(start.plusDays(6), LocalTime.NOON, zone),
+            periodDays = 7,
+            auditEvents = auditEvents,
+        )
+
+        assertEquals(2, report.lateNightReminderCount)
+    }
 }
