@@ -135,7 +135,12 @@ fun DayCareRestScreen(onDone: () -> Unit) {
             )
         }
         Spacer(Modifier.height(24.dp))
-        Button(onClick = if (breathing) onDone else { breathing = true }) {
+        val buttonAction: () -> Unit = if (breathing) {
+            onDone
+        } else {
+            { breathing = true }
+        }
+        Button(onClick = buttonAction) {
             Text(
                 text = stringResource(
                     if (breathing) R.string.day_rest_done else R.string.day_rest_breathe,
