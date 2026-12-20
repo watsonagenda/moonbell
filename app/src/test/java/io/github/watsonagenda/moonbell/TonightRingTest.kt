@@ -6,6 +6,7 @@ import io.github.watsonagenda.moonbell.domain.TONIGHT_RING_WINDOW_MINUTES
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.domain.activeCutoffs
 import io.github.watsonagenda.moonbell.domain.nextRingStep
+import io.github.watsonagenda.moonbell.domain.nextTonightStep
 import io.github.watsonagenda.moonbell.domain.ringMarkerAngles
 import io.github.watsonagenda.moonbell.domain.tonightRingMarkers
 import io.github.watsonagenda.moonbell.domain.tonightRingMinute
@@ -159,6 +160,17 @@ class TonightRingTest {
         val afternoon = plan.bedtime.minusHours(4)
 
         assertEquals("work_shutdown", nextRingStep(plan, afternoon)?.spec?.key)
+    }
+
+    @Test
+    fun `next up matches the full plan outside the ring window`() {
+        val plan = planFor(enabledKeys = allKeys)
+        val noon = plan.bedtime.minusHours(9)
+        val paperBook = plan.steps.first { it.spec.key == "paper_book" }
+
+        assertEquals("caffeine_cutoff", nextTonightStep(plan, noon)?.spec?.key)
+        assertEquals("lights_out", nextTonightStep(plan, paperBook.at)?.spec?.key)
+        assertNull(nextTonightStep(plan, plan.bedtime))
     }
 
     @Test
