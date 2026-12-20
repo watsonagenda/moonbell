@@ -196,14 +196,18 @@ fun MoonbellRoot(
         ActivityResultContracts.RequestPermission(),
     ) { permissionTick++ }
     val requestNotifications: () -> Unit = {
-        // Android grants only one system dialog per install. A repeated call can
-        // silently no-op, so later requests must deep-link to the settings page.
-        val wasRequested = RuntimePrefs.notificationPromptRequested(context)
-        RuntimePrefs.setNotificationPromptRequested(context, true)
-        if (Build.VERSION.SDK_INT >= 33 && !wasRequested) {
-            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            Permissions.openNotificationSettings(context)
+        // The grant state, not the request bookmark, decides where to go: a user
+        // who already approved notifications must stay in the app.
+        if (!Permissions.notificationsGranted(context)) {
+            // Android grants only one system dialog per install. A repeated call can
+            // silently no-op, so later requests must deep-link to the settings page.
+            val wasRequested = RuntimePrefs.notificationPromptRequested(context)
+            RuntimePrefs.setNotificationPromptRequested(context, true)
+            if (Build.VERSION.SDK_INT >= 33 && !wasRequested) {
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                Permissions.openNotificationSettings(context)
+            }
         }
     }
 
@@ -287,9 +291,21 @@ fun MoonbellRoot(
         now,
         exactAlarmsOk,
     ) {
-        val events = AuditLog.events(context)
+        val onboardingCompletedAtMs = RuntimePrefs.onboardingCompletedAt(context)
+        val batteryPromptShown = RuntimePrefs.batteryPromptShown(context)
+        val events = if (
+            onboardingCompletedAtMs > 0L &&
+            !batteryPromptShown &&
+            notificationsOk &&
+            exactAlarmsOk &&
+            "lights_out" !in settings.disabledStepKeys
+        ) {
+            AuditLog.events(context)
+        } else {
+            emptyList()
+        }
         DeferredPermissionPromptContext(
-            onboardingCompletedAtMs = RuntimePrefs.onboardingCompletedAt(context),
+            onboardingCompletedAtMs = onboardingCompletedAtMs,
             now = now,
             bedtime = settings.bedtime,
             apiLevel = Build.VERSION.SDK_INT,
@@ -299,7 +315,7 @@ fun MoonbellRoot(
             fullScreenGranted = Permissions.canUseFullScreenIntent(context),
             batteryOptimizationIgnored = Permissions.batteryOptimizationIgnored(context),
             fullScreenPromptShown = RuntimePrefs.fullScreenPromptShown(context),
-            batteryPromptShown = RuntimePrefs.batteryPromptShown(context),
+            batteryPromptShown = batteryPromptShown,
             lightsOutDisabled = "lights_out" in settings.disabledStepKeys,
             lightsOutFiredAtMs = events
                 .filter { it.event == AuditLog.EVENT_STEP_FIRED && it.detail == "lights_out" }
@@ -348,6 +364,14 @@ fun MoonbellRoot(
                             R.string.permission_battery_prompt_body
                         } else {
                             R.string.permission_fullscreen_prompt_body
+                        },
+                        if (prompt == DeferredPermissionPrompt.BATTERY_OPTIMIZATION) {
+                            MoonbellFormat.time(
+                                context,
+                                promptContext.bedtime,
+                            )
+                        } else {
+                            ""
                         },
                     ),
                     color = io.github.watsonagenda.moonbell.ui.theme.TextSecondary,

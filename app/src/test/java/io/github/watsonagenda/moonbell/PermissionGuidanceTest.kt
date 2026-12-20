@@ -157,6 +157,26 @@ class PermissionGuidanceTest {
     }
 
     @Test
+    fun `battery prompt does not wait until the next day`() {
+        val completed = ZonedDateTime.of(2026, 12, 18, 18, 0, 0, 0, zone)
+        val firstBedtime = ZonedDateTime.of(2026, 12, 18, 21, 30, 0, 0, zone)
+        val base = context(
+            completed = completed,
+            now = firstBedtime.plusMinutes(61),
+        )
+
+        assertEquals(
+            DeferredPermissionPrompt.BATTERY_OPTIMIZATION,
+            nextDeferredPermissionPrompt(base),
+        )
+        assertNull(
+            nextDeferredPermissionPrompt(
+                base.copy(now = firstBedtime.plusHours(6)),
+            ),
+        )
+    }
+
+    @Test
     fun `battery prompt requires both reminder permissions and no handled night`() {
         val completed = ZonedDateTime.of(2026, 12, 18, 18, 0, 0, 0, zone)
         val now = ZonedDateTime.of(2026, 12, 18, 23, 0, 0, 0, zone)

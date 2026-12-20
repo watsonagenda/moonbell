@@ -140,7 +140,7 @@
     <string name="action_fix">去修复</string>
     <string name="action_later">以后再说</string>
     <string name="permission_battery_prompt_title">第一条提醒没来吗？</string>
-    <string name="permission_battery_prompt_body">已经过了就寝时间，今晚还没有提醒记录。部分手机为省电会暂停应用。可以给晚钟豁免电池优化，避免今晚的提醒链被打断。</string>
+    <string name="permission_battery_prompt_body">%1$s 的熄灯提醒没有记录。部分手机为省电会暂停应用。可以给晚钟豁免电池优化，避免今晚剩余的提醒链被打断。</string>
     <string name="permission_fullscreen_prompt_title">允许全屏提醒吗？</string>
     <string name="permission_fullscreen_prompt_body">严格模式可以显示高优先级横幅。Android 14+ 解锁状态下，点按横幅才会进入整页就寝界面；它不会强行盖在你的手机上。</string>
 

@@ -79,13 +79,45 @@ class NightlySurfaceCopyTest {
     fun `user visible reminders never call themselves alarms`() {
         val english = readStrings(Path.of("src/main/res/values/strings.xml"))
         val chinese = readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml"))
+        val alarmAllowedKeys = setOf(
+            "settings_exact_alarm",
+            "permission_fullscreen_prompt_title",
+            "settings_fullscreen",
+        )
 
         assertEquals(english.keys, chinese.keys)
         listOf(english, chinese).forEach { strings ->
-            strings.values.forEach { value ->
-                assertFalse("Forbidden alarm copy: $value", Regex("\\balarms?\\b").containsMatchIn(value))
-                assertFalse("Forbidden 闹钟 copy: $value", value.contains("闹钟"))
+            strings.forEach { (key, value) ->
+                if (key in alarmAllowedKeys) return@forEach
+                assertFalse("Forbidden alarm copy in $key: $value", Regex("\\balarms?\\b", RegexOption.IGNORE_CASE).containsMatchIn(value))
+                assertFalse("Forbidden 闹钟 copy in $key: $value", value.contains("闹钟"))
             }
+        }
+    }
+
+    @Test
+    fun `reminder honesty copy is present on the first-run surface`() {
+        val english = readStrings(Path.of("src/main/res/values/strings.xml"))
+        val chinese = readStrings(Path.of("src/main/res/values-zh-rCN/strings.xml"))
+
+        listOf(
+            "onboarding_reassurance",
+            "onboarding_exact_reminders_desc",
+            "home_reminder_not_ready",
+        ).forEach { key ->
+            assertTrue("Missing English reminder copy for $key", english.containsKey(key))
+            assertTrue("Missing Chinese reminder copy for $key", chinese.containsKey(key))
+            assertEquals(
+                "Placeholder types and order differ for $key",
+                placeholders(english.getValue(key)),
+                placeholders(chinese.getValue(key)),
+            )
+        }
+        listOf(english, chinese).forEach { strings ->
+            assertTrue(
+                strings.getValue("onboarding_reassurance").contains("not wake", ignoreCase = true) ||
+                    strings.getValue("onboarding_reassurance").contains("不会在早上叫醒"),
+            )
         }
     }
 

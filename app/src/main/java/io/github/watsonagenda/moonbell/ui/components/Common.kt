@@ -305,6 +305,7 @@ fun SettingRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     valueText: String? = null,
+    enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -319,7 +320,13 @@ fun SettingRow(
         modifier
             .then(rowSemantics)
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .then(
+                if (onClick != null && enabled) {
+                    Modifier.clickable { onClick() }
+                } else {
+                    Modifier
+                },
+            )
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
