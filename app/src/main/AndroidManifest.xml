@@ -86,12 +86,6 @@
             android:theme="@style/Theme.Moonbell"
             android:turnScreenOn="true" />
 
-        <activity
-            android:name=".DayCareRestActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:theme="@style/Theme.Moonbell" />
 
         <activity
             android:name=".DayCareRestActivity"

@@ -278,6 +278,19 @@
     <string name="notification_channel_eye_care_desc">Gentle 20-20-20 reminders during long stretches of screen use</string>
     <string name="eye_care_title">Give your eyes a break</string>
     <string name="eye_care_text">Look at something 6 m away for 20 seconds. Screens have been on for %1$s.</string>
+    <string name="ritual_title">Your wind-down ritual</string>
+    <string name="ritual_subtitle">Every step is timed backwards from lights-out.</string>
+    <string name="ritual_starts_before">Starts %1$s before lights-out</string>
+    <string name="ritual_minutes_before">%1$s before lights-out</string>
+    <string name="ritual_fold_title">Other steps</string>
+    <string name="ritual_fold_title_settled">All steps have started</string>
+    <string name="ritual_fold_summary">%1$d other steps, still open to adjust</string>
+    <string name="ritual_adjust">Adjust</string>
+    <string name="ritual_adjust_title">Adjust time</string>
+    <string name="ritual_earlier_15">15 min earlier</string>
+    <string name="ritual_later_15">15 min later</string>
+    <string name="ritual_reset_default">Reset to default</string>
+    <string name="ritual_current_offset">Now: %1$s before lights-out</string>
     <string name="day_screen_title">Rest your eyes</string>
     <string name="day_screen_toggle_title">Phone screen breaks</string>
     <string name="day_screen_toggle_desc">After 40 minutes of continuous phone use, a quiet reminder to look 6 m away for 20 seconds.</string>
@@ -496,6 +509,9 @@
     <string name="ambient_wake">Wake %1$s · %2$s left</string>
 
     <!-- Local backup -->
+    <string name="ritual_experiment_lock">Experiment in progress: “%1$s” is managed for 7 nights.</string>
+    <string name="ritual_experiment_finished_lock">Experiment finished: “%1$s” is still managed by it. End the experiment in Local insights to restore the original time.</string>
+    <string name="ritual_experiment_badge">Experiment</string>
     <string name="settings_backup">Backup &amp; restore</string>
     <string name="settings_backup_create">Create backup</string>
     <string name="settings_backup_create_desc">Save a local JSON snapshot of your nights, check-ins, experiments and settings.</string>

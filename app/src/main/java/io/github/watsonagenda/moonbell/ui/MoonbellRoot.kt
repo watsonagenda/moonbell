@@ -19,15 +19,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Sun
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -442,7 +444,7 @@ private fun BottomNav(
 ) {
     val items: List<Pair<ImageVector, Int>> = listOf(
         Icons.Outlined.DarkMode to R.string.tab_tonight,
-        Icons.Outlined.Sun to R.string.tab_day,
+        Icons.Outlined.LightMode to R.string.tab_day,
         Icons.Outlined.Settings to R.string.tab_settings,
     )
     GlassPanel(
