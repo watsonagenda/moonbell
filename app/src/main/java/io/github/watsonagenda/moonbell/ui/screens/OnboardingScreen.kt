@@ -199,6 +199,7 @@ private fun OnboardingBedtimePage(
     onRequestNotifications: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
 ) {
+    val context = LocalContext.current
     Column(
         Modifier
             .fillMaxSize()
@@ -216,7 +217,7 @@ private fun OnboardingBedtimePage(
         Text(
             text = stringResource(
                 R.string.onboarding_body_2,
-                MoonbellFormat.time(screenContext, WindDownProtocol.ladderStart(bedtime)),
+                MoonbellFormat.time(context, WindDownProtocol.ladderStart(bedtime)),
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = TextSecondary,
