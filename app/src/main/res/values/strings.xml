@@ -5,7 +5,7 @@
 
     <!-- Tabs -->
     <string name="tab_tonight">Tonight</string>
-    <string name="tab_ritual">Ritual</string>
+    <string name="tab_day">Day</string>
     <string name="tab_settings">Settings</string>
 
     <!-- Greetings -->
@@ -23,7 +23,6 @@
     <string name="home_now">now</string>
     <string name="home_done">done</string>
     <string name="home_tonight_ritual">Tonight’s ritual</string>
-    <string name="home_ritual_window">Wind-down %1$s → %2$s</string>
     <string name="home_streak">%1$d nights confirmed</string>
     <string name="home_streak_none">Start tonight</string>
     <string name="home_experiment_running">Experiment · %1$s %2$s · night %3$d/7</string>
@@ -49,10 +48,6 @@
     <string name="home_duration_hm">%1$d h %2$d m</string>
     <string name="home_duration_m">%1$d m</string>
 
-    <!-- Ritual -->
-    <string name="ritual_title">Your wind-down ritual</string>
-    <string name="ritual_subtitle">Every step is timed backwards from lights-out.</string>
-    <string name="ritual_starts_before">Starts %1$s before lights-out</string>
     <string name="ritual_minutes_before">%1$s before lights-out</string>
     <string name="evidence_strong">Strong evidence</string>
     <string name="evidence_moderate">Good evidence</string>
@@ -60,10 +55,6 @@
     <string name="evidence_ritual">Bedtime ritual</string>
     <string name="citation_prefix">Based on %1$s</string>
     <string name="step_locked">Always on</string>
-    <!-- ritual fold (task 04 w3.1) -->
-    <string name="ritual_fold_title">Other steps</string>
-    <string name="ritual_fold_title_settled">All steps have started</string>
-    <string name="ritual_fold_summary">%1$d other steps, still open to adjust</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -265,12 +256,6 @@
     <string name="usage_recap_pull_back">Pulled back %1$d× · kept the promise %2$d×</string>
     <string name="usage_recap_kept">Kept the promise %1$d×</string>
     <string name="usage_recap_clear">Clear history</string>
-    <string name="ritual_adjust">Adjust</string>
-    <string name="ritual_adjust_title">Adjust time</string>
-    <string name="ritual_earlier_15">15 min earlier</string>
-    <string name="ritual_later_15">15 min later</string>
-    <string name="ritual_reset_default">Reset to default</string>
-    <string name="ritual_current_offset">Now: %1$s before lights-out</string>
     <string name="action_done">Done</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_advanced_show">Show</string>
@@ -293,6 +278,18 @@
     <string name="notification_channel_eye_care_desc">Gentle 20-20-20 reminders during long stretches of screen use</string>
     <string name="eye_care_title">Give your eyes a break</string>
     <string name="eye_care_text">Look at something 6 m away for 20 seconds. Screens have been on for %1$s.</string>
+    <string name="day_screen_title">Rest your eyes</string>
+    <string name="day_screen_toggle_title">Phone screen breaks</string>
+    <string name="day_screen_toggle_desc">After 40 minutes of continuous phone use, a quiet reminder to look 6 m away for 20 seconds.</string>
+    <string name="day_screen_usage_required">Turn on usage access so Moonbell can see continuous phone use. It stays on this device.</string>
+    <string name="day_screen_open_settings">Open settings</string>
+    <string name="day_rest_title">Time to look up</string>
+    <string name="day_rest_instruction">Look at something 6 m away for 20 seconds.</string>
+    <string name="day_rest_optional">Or follow four slow breaths</string>
+    <string name="day_rest_breathe">Breathe with me</string>
+    <string name="day_rest_breath_now">Breathe in, then out</string>
+    <string name="day_rest_breath_count">Breath %1$d of 4</string>
+    <string name="day_rest_done">I\'m rested</string>
     <string name="notification_channel_morning_desc">A gentle wake-time reminder to catch morning light</string>
     <string name="morning_anchor_title">Good morning ☀️</string>
     <string name="morning_anchor_text">Time to get up. Open the curtains — morning light is the strongest anchor for your body clock.</string>
@@ -318,8 +315,6 @@
     <string name="wear_prepare_bed">Get into bed</string>
     <string name="settings_wind_down_audio">Local wind-down rain</string>
     <string name="settings_wind_down_audio_desc">Synthesized on this phone. No network. Play it from Tonight.</string>
-    <string name="settings_day_eye_care">Daytime eye care (20-20-20)</string>
-    <string name="settings_day_eye_care_desc">After a long stretch of continuous screen use, a quiet reminder to look about 6 m away for 20 seconds. Off by default. Needs the same optional usage access as evening nudges.</string>
     <string name="audio_card_title">Local rain</string>
     <string name="audio_card_desc">Pink + brown noise generated on this phone. Up to 60 minutes.</string>
     <string name="audio_play">Play rain</string>
@@ -484,9 +479,6 @@
     <string name="insights_privacy">The CSV contains only nights and counts from this phone. Nothing is uploaded, and the app has no internet permission.</string>
     <string name="insights_no_data">No confirmed nights yet. Tap “Confirm bedtime” tonight, then come back.</string>
     <string name="insights_semantics_note">This chart shows when you confirmed bedtime, not whether you slept.</string>
-    <string name="ritual_experiment_lock">Experiment in progress: “%1$s” is managed for 7 nights.</string>
-    <string name="ritual_experiment_finished_lock">Experiment finished: “%1$s” is still managed by it. End the experiment in Local insights to restore the original time.</string>
-    <string name="ritual_experiment_badge">Experiment</string>
 
     <!-- v2.1: bedside ambient mode -->
     <string name="ambient_card_title">Bedside clock</string>

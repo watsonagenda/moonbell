@@ -17,6 +17,7 @@ import java.time.ZonedDateTime
  */
 data class DayEyeCareInput(
     val enabled: Boolean,
+    val usageAccessGranted: Boolean,
     val inDayWindow: Boolean,
     val continuousMinutes: Long,
     val minutesSinceLastReminder: Long?,
@@ -29,8 +30,8 @@ enum class DayEyeCareDecision { NUDGE, WAIT, SKIP }
 object DayEyeCareRule {
 
     const val CONTINUOUS_USE_MINUTES = 40L
-    const val COOLDOWN_MINUTES = 20L
-    const val DAILY_CAP = 8
+    const val COOLDOWN_MINUTES = 40L
+    const val DAILY_CAP = 4
     const val CHECK_INTERVAL_MINUTES = 20L
 
     private const val DAY_START_HOUR = 8
@@ -38,6 +39,7 @@ object DayEyeCareRule {
 
     fun decide(input: DayEyeCareInput): DayEyeCareDecision = when {
         !input.enabled -> DayEyeCareDecision.SKIP
+        !input.usageAccessGranted -> DayEyeCareDecision.SKIP
         !input.inDayWindow -> DayEyeCareDecision.SKIP
         input.inEveningWindow -> DayEyeCareDecision.SKIP
         input.remindersToday >= DAILY_CAP -> DayEyeCareDecision.SKIP

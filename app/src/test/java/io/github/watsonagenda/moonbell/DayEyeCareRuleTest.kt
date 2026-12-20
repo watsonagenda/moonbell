@@ -8,6 +8,7 @@ class DayEyeCareRuleTest {
 
     private fun input(
         enabled: Boolean = true,
+        usageAccessGranted: Boolean = true,
         inDayWindow: Boolean = true,
         continuousMinutes: Long = 40L,
         minutesSinceLastReminder: Long? = null,
@@ -15,6 +16,7 @@ class DayEyeCareRuleTest {
         inEveningWindow: Boolean = false,
     ) = DayEyeCareInput(
         enabled = enabled,
+        usageAccessGranted = usageAccessGranted,
         inDayWindow = inDayWindow,
         continuousMinutes = continuousMinutes,
         minutesSinceLastReminder = minutesSinceLastReminder,
@@ -35,8 +37,16 @@ class DayEyeCareRuleTest {
             DayEyeCareRule.decide(input(minutesSinceLastReminder = 19L)),
         )
         assertEquals(
-            DayEyeCareDecision.NUDGE,
+            DayEyeCareDecision.WAIT,
             DayEyeCareRule.decide(input(minutesSinceLastReminder = 20L)),
+        )
+        assertEquals(
+            DayEyeCareDecision.NUDGE,
+            DayEyeCareRule.decide(input(minutesSinceLastReminder = 39L)),
+        )
+        assertEquals(
+            DayEyeCareDecision.NUDGE,
+            DayEyeCareRule.decide(input(minutesSinceLastReminder = 40L)),
         )
         assertEquals(
             DayEyeCareDecision.SKIP,
@@ -49,6 +59,10 @@ class DayEyeCareRuleTest {
         assertEquals(
             DayEyeCareDecision.SKIP,
             DayEyeCareRule.decide(input(enabled = false)),
+        )
+        assertEquals(
+            DayEyeCareDecision.SKIP,
+            DayEyeCareRule.decide(input(usageAccessGranted = false)),
         )
         assertEquals(
             DayEyeCareDecision.SKIP,

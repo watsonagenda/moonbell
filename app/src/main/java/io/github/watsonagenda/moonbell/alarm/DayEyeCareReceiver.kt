@@ -37,6 +37,16 @@ class DayEyeCareReceiver : BroadcastReceiver() {
                 val settings = runCatching { repo.settingsSnapshot() }.getOrNull() ?: return@launch
                 val now = ZonedDateTime.now()
                 val nowMs = now.toInstant().toEpochMilli()
+
+                if (settings.dayEyeCareEnabled && !UsageMonitor.hasUsageAccess(context)) {
+                    // A revoked grant must never leave the switch looking armed:
+                    // turn the feature off, stop the chain and clear the note.
+                    repo.setDayEyeCareEnabled(false)
+                    app.container.reminderScheduler.cancelDayEyeCareCheck()
+                    MoonbellNotifications.cancelEyeCare(context)
+                    Diagnostics.log(context, "EyeCare", "disabled: usage access revoked")
+                    return@launch
+                }
                 val foreground = UsageMonitor.foregroundPackage(context)
                     ?.takeIf { !isLauncher(context, it) }
 
@@ -76,6 +86,7 @@ class DayEyeCareReceiver : BroadcastReceiver() {
                 val decision = DayEyeCareRule.decide(
                     DayEyeCareInput(
                         enabled = settings.dayEyeCareEnabled,
+                        usageAccessGranted = UsageMonitor.hasUsageAccess(context),
                         inDayWindow = DayEyeCareRule.inDayWindow(now),
                         continuousMinutes = continuousMinutes,
                         minutesSinceLastReminder = minutesSinceLastReminder,

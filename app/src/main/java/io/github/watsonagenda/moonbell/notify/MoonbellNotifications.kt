@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.IconCompat
 import io.github.watsonagenda.moonbell.BedtimeActivity
 import io.github.watsonagenda.moonbell.BorrowActivity
+import io.github.watsonagenda.moonbell.DayCareRestActivity
 import io.github.watsonagenda.moonbell.MainActivity
 import io.github.watsonagenda.moonbell.PullBackActivity
 import io.github.watsonagenda.moonbell.R
@@ -223,7 +224,14 @@ object MoonbellNotifications {
             .setContentTitle(strings.getString(R.string.test_notification_title))
             .setContentText(strings.getString(R.string.test_notification_text))
             .setAutoCancel(true)
-            .setContentIntent(openAppIntent(context))
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context,
+                    0,
+                    Intent(context, MainActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
         notifyCompat(context, ID_TEST, builder.build())
     }
 
@@ -236,7 +244,14 @@ object MoonbellNotifications {
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
-            .setContentIntent(openAppIntent(context))
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context,
+                    0,
+                    Intent(context, DayCareRestActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
         return notifyCompat(context, ID_EYE_CARE, builder.build())
     }
 

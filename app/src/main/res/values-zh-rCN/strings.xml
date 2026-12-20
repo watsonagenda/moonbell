@@ -5,7 +5,7 @@
 
     <!-- Tabs -->
     <string name="tab_tonight">今晚</string>
-    <string name="tab_ritual">仪式</string>
+    <string name="tab_day">白天</string>
     <string name="tab_settings">设置</string>
 
     <!-- Greetings -->
@@ -23,7 +23,6 @@
     <string name="home_now">现在</string>
     <string name="home_done">已完成</string>
     <string name="home_tonight_ritual">今晚的仪式</string>
-    <string name="home_ritual_window">睡前流程 %1$s → %2$s</string>
     <string name="home_streak">已确认累计 %1$d 晚</string>
     <string name="home_streak_none">从今晚开始</string>
     <string name="home_experiment_running">实验中 · %1$s %2$s · 第 %3$d/7 晚</string>
@@ -49,10 +48,6 @@
     <string name="home_duration_hm">%1$d 小时 %2$d 分</string>
     <string name="home_duration_m">%1$d 分钟</string>
 
-    <!-- Ritual -->
-    <string name="ritual_title">你的睡前仪式</string>
-    <string name="ritual_subtitle">每一步都从熄灯时间倒推而来。</string>
-    <string name="ritual_starts_before">提前 %1$s 开始</string>
     <string name="ritual_minutes_before">熄灯前 %1$s</string>
     <string name="evidence_strong">强证据</string>
     <string name="evidence_moderate">良好证据</string>
@@ -60,10 +55,6 @@
     <string name="evidence_ritual">睡前仪式</string>
     <string name="citation_prefix">依据：%1$s</string>
     <string name="step_locked">始终开启</string>
-    <!-- ritual fold (task 04 w3.1) -->
-    <string name="ritual_fold_title">其余步骤</string>
-    <string name="ritual_fold_title_settled">各步骤均已开始</string>
-    <string name="ritual_fold_summary">另有 %1$d 步，仍可调整</string>
 
     <!-- Settings -->
     <string name="settings_title">设置</string>
@@ -265,12 +256,6 @@
     <string name="usage_recap_pull_back">被拉回 %1$d 次 · 守约放下 %2$d 次</string>
     <string name="usage_recap_kept">守约放下 %1$d 次</string>
     <string name="usage_recap_clear">清空记录</string>
-    <string name="ritual_adjust">调整</string>
-    <string name="ritual_adjust_title">调整时间</string>
-    <string name="ritual_earlier_15">提前 15 分钟</string>
-    <string name="ritual_later_15">推迟 15 分钟</string>
-    <string name="ritual_reset_default">恢复默认</string>
-    <string name="ritual_current_offset">当前：熄灯前 %1$s</string>
     <string name="action_done">完成</string>
     <string name="settings_advanced">高级</string>
     <string name="settings_advanced_show">展开</string>
@@ -293,6 +278,18 @@
     <string name="notification_channel_eye_care_desc">长时间连续用机后的温和 20-20-20 提醒</string>
     <string name="eye_care_title">让眼睛休息一下</string>
     <string name="eye_care_text">看一眼 6 米外，20 秒。已连续用机 %1$s。</string>
+    <string name="day_screen_title">让眼睛休息</string>
+    <string name="day_screen_toggle_title">手机用屏休息提醒</string>
+    <string name="day_screen_toggle_desc">连续用手机 40 分钟后，温和提醒你看向 6 米外 20 秒。</string>
+    <string name="day_screen_usage_required">需要开启使用访问，Moonbell 才能看到连续用屏时长。数据只留在这台设备上。</string>
+    <string name="day_screen_open_settings">打开设置</string>
+    <string name="day_rest_title">抬头看一看</string>
+    <string name="day_rest_instruction">看向 6 米外，保持 20 秒。</string>
+    <string name="day_rest_optional">也可以跟我做四次慢呼吸</string>
+    <string name="day_rest_breathe">跟我呼吸</string>
+    <string name="day_rest_breath_now">吸气，再呼气</string>
+    <string name="day_rest_breath_count">第 %1$d 次呼吸，共 4 次</string>
+    <string name="day_rest_done">我休息好了</string>
     <string name="notification_channel_morning_desc">起床时提醒你接触晨光</string>
     <string name="morning_anchor_title">早上好 ☀️</string>
     <string name="morning_anchor_text">起床时间到。拉开窗帘，让晨光进来——这是校准生物钟最有效的一步。</string>
@@ -318,8 +315,6 @@
     <string name="wear_prepare_bed">准备上床</string>
     <string name="settings_wind_down_audio">本地睡前雨声</string>
     <string name="settings_wind_down_audio_desc">手机实时合成，不联网；可在“今晚”页播放。</string>
-    <string name="settings_day_eye_care">白天护眼（20-20-20）</string>
-    <string name="settings_day_eye_care_desc">长时间连续用机后，温和提醒看一眼 6 米外约 20 秒。默认关闭，复用晚间监督所需的使用权限。</string>
     <string name="audio_card_title">本地雨声</string>
     <string name="audio_card_desc">手机实时合成的粉红/布朗噪声，最多播放 60 分钟。</string>
     <string name="audio_play">播放雨声</string>
@@ -483,9 +478,6 @@
     <string name="insights_privacy">CSV 只包含本机的夜晚与计数，不会上传；App 也没有网络权限。</string>
     <string name="insights_no_data">还没有确认记录。今晚点“确认就寝”，明天再来看。</string>
     <string name="insights_semantics_note">这张图显示的是确认就寝的时间，不是入睡判定。</string>
-    <string name="ritual_experiment_lock">实验进行中：“%1$s”的这 7 晚由实验管理。</string>
-    <string name="ritual_experiment_finished_lock">实验已结束：“%1$s”仍由实验管理，去本地洞察结束实验即可恢复原时间。</string>
-    <string name="ritual_experiment_badge">实验中</string>
 
     <!-- v2.1：床头模式 -->
     <string name="ambient_card_title">床头模式</string>

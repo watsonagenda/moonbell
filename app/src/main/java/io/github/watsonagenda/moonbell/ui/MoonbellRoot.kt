@@ -5,7 +5,6 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,7 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.Sun
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,9 +66,10 @@ import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.ui.components.AuroraBackground
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.screens.OnboardingScreen
+import io.github.watsonagenda.moonbell.ui.screens.DayScreen
 import io.github.watsonagenda.moonbell.ui.screens.ReliabilityScreen
-import io.github.watsonagenda.moonbell.ui.screens.InsightsScreen
 import io.github.watsonagenda.moonbell.ui.screens.RitualScreen
+import io.github.watsonagenda.moonbell.ui.screens.InsightsScreen
 import io.github.watsonagenda.moonbell.ui.screens.SettingsScreen
 import io.github.watsonagenda.moonbell.ui.screens.TonightScreen
 import io.github.watsonagenda.moonbell.ui.screens.UsageScreen
@@ -96,6 +96,7 @@ fun MoonbellRoot(
     showBackupRestore: Boolean = false,
     seedAudit: Boolean = false,
     openTools: Boolean = false,
+    forceUsageGranted: Boolean = false,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MoonbellApp
@@ -165,10 +166,19 @@ fun MoonbellRoot(
     var showReliability by rememberSaveable { mutableStateOf(initialReliability) }
     var showInsights by rememberSaveable { mutableStateOf(initialInsights) }
     var showAmbient by rememberSaveable { mutableStateOf(initialAmbient) }
-    BackHandler(enabled = showUsage || showReliability || showInsights) {
+    var showRitual by rememberSaveable { mutableStateOf(false) }
+    val openUsageAccess: () -> Unit = {
+        if (forceUsageGranted) {
+            permissionTick++
+        } else {
+            Permissions.openUsageAccessSettings(context)
+        }
+    }
+    BackHandler(enabled = showUsage || showReliability || showInsights || showRitual) {
         when {
             showInsights -> showInsights = false
             showReliability -> showReliability = false
+            showRitual -> showRitual = false
             else -> showUsage = false
         }
     }
@@ -301,6 +311,30 @@ fun MoonbellRoot(
                 )
             }
 
+            showRitual -> {
+                Box(Modifier.fillMaxSize()) {
+                    RitualScreen(
+                        ui = ui,
+                        onToggleStep = { key, enabled ->
+                            scope.launch { repo.setStepEnabled(key, enabled) }
+                        },
+                        onEditBedtime = { scope.launch { repo.setBedtime(it) } },
+                        onEditWake = { scope.launch { repo.setWakeTime(it) } },
+                        onOffsetChange = { key, minutes ->
+                            scope.launch { repo.setStepOffset(key, minutes) }
+                        },
+                    )
+                    TextButton(
+                        onClick = { showRitual = false },
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .statusBarsPadding(),
+                    ) {
+                        Text(stringResource(R.string.action_back))
+                    }
+                }
+            }
+
             showUsage -> {
                 UsageScreen(
                     ui = ui,
@@ -332,6 +366,7 @@ fun MoonbellRoot(
                             onOpenAmbient = { showAmbient = true },
                             onOpenInsights = { showInsights = true },
                             onOpenUsage = { showUsage = true },
+                            onOpenRitual = { showRitual = true },
                             audioPlaying = audioPlaying,
                             onToggleAudio = {
                                 if (audioPlaying) {
@@ -343,16 +378,28 @@ fun MoonbellRoot(
                             hazeState = hazeState,
                             heroHaze = heroHaze,
                         )
-                        1 -> RitualScreen(
-                            ui = ui,
-                            onToggleStep = { key, enabled ->
-                                scope.launch { repo.setStepEnabled(key, enabled) }
+                        1 -> DayScreen(
+                            enabled = ui.settings.dayEyeCareEnabled,
+                            usageGranted = forceUsageGranted || remember(resumeTick, permissionTick) {
+                                Permissions.usageAccessGranted(context)
                             },
-                            onEditBedtime = { scope.launch { repo.setBedtime(it) } },
-                            onEditWake = { scope.launch { repo.setWakeTime(it) } },
-                            onOffsetChange = { key, minutes ->
-                                scope.launch { repo.setStepOffset(key, minutes) }
+                            onEnabledChange = {
+                                scope.launch {
+                                    if (it && !Permissions.usageAccessGranted(context)) {
+                                        openUsageAccess()
+                                    } else {
+                                        repo.setDayEyeCareEnabled(it)
+                                        if (it) {
+                                            app.container.reminderScheduler
+                                                .scheduleDayEyeCareCheck(repo.settingsSnapshot())
+                                        } else {
+                                            app.container.reminderScheduler.cancelDayEyeCareCheck()
+                                            MoonbellNotifications.cancelEyeCare(context)
+                                        }
+                                    }
+                                }
                             },
+                            onOpenUsageSettings = openUsageAccess,
                         )
                         else -> SettingsScreen(
                             ui = ui,
@@ -366,18 +413,6 @@ fun MoonbellRoot(
                             onWindDownAudioChange = {
                                 scope.launch { repo.setWindDownAudioEnabled(it) }
                                 if (!it) WindDownAudioService.stop(context)
-                            },
-                            onDayEyeCareChange = {
-                                scope.launch {
-                                    repo.setDayEyeCareEnabled(it)
-                                    if (it) {
-                                        app.container.reminderScheduler
-                                            .scheduleDayEyeCareCheck(repo.settingsSnapshot())
-                                    } else {
-                                        app.container.reminderScheduler.cancelDayEyeCareCheck()
-                                        MoonbellNotifications.cancelEyeCare(context)
-                                    }
-                                }
                             },
                             onStrictChange = { scope.launch { repo.setStrictMode(it) } },
                             onRequestNotifications = requestNotifications,
@@ -407,7 +442,7 @@ private fun BottomNav(
 ) {
     val items: List<Pair<ImageVector, Int>> = listOf(
         Icons.Outlined.DarkMode to R.string.tab_tonight,
-        Icons.Outlined.Spa to R.string.tab_ritual,
+        Icons.Outlined.Sun to R.string.tab_day,
         Icons.Outlined.Settings to R.string.tab_settings,
     )
     GlassPanel(

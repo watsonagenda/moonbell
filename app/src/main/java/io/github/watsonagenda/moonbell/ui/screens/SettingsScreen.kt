@@ -85,7 +85,6 @@ fun SettingsScreen(
     onWhiteSpaceChange: (Boolean) -> Unit,
     onWhiteSpaceTimeChange: (LocalTime) -> Unit,
     onWindDownAudioChange: (Boolean) -> Unit,
-    onDayEyeCareChange: (Boolean) -> Unit,
     onStrictChange: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
     onOpenUsage: () -> Unit,
@@ -289,21 +288,6 @@ fun SettingsScreen(
                                 Switch(
                                     checked = ui.settings.windDownAudioEnabled,
                                     onCheckedChange = onWindDownAudioChange,
-                                    colors = SwitchDefaults.colors(
-                                        checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
-                                        checkedThumbColor = MoonCream,
-                                    ),
-                                )
-                            },
-                        )
-                        DividerLine()
-                        SettingRow(
-                            title = stringResource(R.string.settings_day_eye_care),
-                            subtitle = stringResource(R.string.settings_day_eye_care_desc),
-                            trailing = {
-                                Switch(
-                                    checked = ui.settings.dayEyeCareEnabled,
-                                    onCheckedChange = onDayEyeCareChange,
                                     colors = SwitchDefaults.colors(
                                         checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
                                         checkedThumbColor = MoonCream,

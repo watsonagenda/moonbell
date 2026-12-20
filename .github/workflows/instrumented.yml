@@ -59,11 +59,11 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
             adb exec-out screencap -p > screenshots/01-tonight-zh.png
-            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen ritual
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen day
             sleep 10
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
-            adb exec-out screencap -p > screenshots/02-ritual-zh.png
+            adb exec-out screencap -p > screenshots/02-day-zh.png
             adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen settings
             sleep 10
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
@@ -143,11 +143,11 @@ jobs:
             adb shell input swipe 540 1900 540 700 400
             sleep 2
             adb exec-out screencap -p > screenshots/04c-usage-comfort-zh.png
-            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen ritual
+            adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen day --ez force_usage_granted true
             sleep 8
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q responding && adb shell input tap 312 1354 || true
             sleep 1
-            adb exec-out screencap -p > screenshots/04d-ritual-zh.png
+            adb exec-out screencap -p > screenshots/04d-day-granted-zh.png
             # Tonight tools fold: closed (default) and opened by the debug extra,
             # so no coordinate tap decides the state.
             adb shell am start -S -W -n io.github.watsonagenda.moonbell/.MainActivity --ez skip_onboarding true --es screen tonight

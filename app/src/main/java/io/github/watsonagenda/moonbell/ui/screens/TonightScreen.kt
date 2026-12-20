@@ -75,6 +75,7 @@ fun TonightScreen(
     onOpenAmbient: () -> Unit,
     onOpenInsights: () -> Unit,
     onOpenUsage: () -> Unit,
+    onOpenRitual: () -> Unit,
     audioPlaying: Boolean = false,
     onToggleAudio: () -> Unit = {},
     hazeState: HazeState? = null,
@@ -119,21 +120,12 @@ fun TonightScreen(
             onToggleExpanded = { toolsOpen = !toolsOpen },
             onOpenAmbient = onOpenAmbient,
             onOpenUsage = onOpenUsage,
+            onOpenRitual = onOpenRitual,
         )
-        Column(Modifier.padding(top = 8.dp, start = 4.dp)) {
-            SectionLabel(text = stringResource(R.string.home_tonight_ritual))
-            ui.plan.steps.firstOrNull { it.spec.key != "lights_out" }?.let { first ->
-                Text(
-                    text = stringResource(
-                        R.string.home_ritual_window,
-                        MoonbellFormat.time(context, first.at.toLocalTime()),
-                        MoonbellFormat.time(context, ui.settings.bedtime),
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextTertiary,
-                )
-            }
-        }
+        SectionLabel(
+            text = stringResource(R.string.home_tonight_ritual),
+            modifier = Modifier.padding(top = 8.dp, start = 4.dp),
+        )
         ui.plan.steps.forEach { step ->
             RitualStepRow(
                 step = step,
@@ -509,6 +501,7 @@ private fun TonightToolsCard(
     onToggleExpanded: () -> Unit,
     onOpenAmbient: () -> Unit,
     onOpenUsage: () -> Unit,
+    onOpenRitual: () -> Unit,
 ) {
     GlassPanel(
         modifier = Modifier.fillMaxWidth(),
@@ -589,6 +582,13 @@ private fun TonightToolsCard(
                     subtitle = stringResource(R.string.settings_usage_desc),
                     valueText = stringResource(R.string.action_open),
                     onClick = onOpenUsage,
+                )
+                DividerLine()
+                SettingRow(
+                    title = stringResource(R.string.ritual_title),
+                    subtitle = stringResource(R.string.ritual_subtitle),
+                    valueText = stringResource(R.string.action_open),
+                    onClick = onOpenRitual,
                 )
             }
         }

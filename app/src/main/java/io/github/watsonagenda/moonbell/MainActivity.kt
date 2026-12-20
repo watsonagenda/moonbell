@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
         }
         val debugScreen = if (debuggable) intent.getStringExtra("screen") else null
         val initialTab = when (debugScreen) {
-            "ritual" -> 1
+            "day" -> 1
             "settings" -> 2
             else -> 0
         }
@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
         val openAdvanced = debuggable && intent.getBooleanExtra("open_advanced", false)
         val showBackupRestore = debuggable && intent.getBooleanExtra("show_backup_restore", false)
         val openTools = debuggable && intent.getBooleanExtra("open_tools", false)
+        val forceUsageGranted = debuggable && intent.getBooleanExtra("force_usage_granted", false)
         val seedAudit = debuggable && intent.getBooleanExtra("seed_audit", false)
 
         setContent {
@@ -83,6 +84,7 @@ class MainActivity : ComponentActivity() {
                         seedActiveExperiment = seedActiveExperiment,
                         seedLaterExperiment = seedLaterExperiment,
                         openTools = openTools,
+                        forceUsageGranted = forceUsageGranted,
                         openAdvanced = openAdvanced,
                         showBackupRestore = showBackupRestore,
                         seedAudit = seedAudit,
