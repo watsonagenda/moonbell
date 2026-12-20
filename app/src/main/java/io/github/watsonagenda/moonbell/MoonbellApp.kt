@@ -128,6 +128,12 @@ class MoonbellApp : Application() {
             morningAnchorNoteDays = emptySet(),
             lateNight90DoneNight = 0L,
             lateNight180DoneNight = 0L,
+            doneStepKeysTonight = emptySet(),
+            stepDoneNightEpochDay = 0L,
+            borrowFifteenUsedNightEpochDay = 0L,
+            borrowFifteenTriggerAtEpochMs = 0L,
+            tomorrowNote = null,
+            tomorrowNoteDeliveryNightEpochDay = 0L,
         ).toString()
         if (RuntimePrefs.settingsSignature(this) != signature) {
             container.reminderScheduler.rescheduleAll(settings)

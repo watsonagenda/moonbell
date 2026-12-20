@@ -192,6 +192,8 @@ fun RitualStepRow(
     showBody: Boolean = false,
     caption: String? = null,
     cutoffInEffect: Boolean = false,
+    isDone: Boolean = false,
+    onDone: (() -> Unit)? = null,
 ) {
     // A passed cutoff is not "done" while its ban window is still open; once
     // lights-out passes the row becomes a finished step like any other.
@@ -253,21 +255,45 @@ fun RitualStepRow(
                     )
                 }
             }
-            when {
-                cutoffInEffect -> Unit
-                state == StepState.PAST -> Icon(
-                    Icons.Outlined.Check,
-                    contentDescription = stringResource(R.string.home_done),
-                    tint = Success,
-                    modifier = Modifier.size(17.dp),
-                )
-                state == StepState.NEXT -> Box(
+            if (onDone != null) {
+                val doneColor = if (isDone) Success else TextTertiary
+                val interaction = remember { MutableInteractionSource() }
+                Box(
                     Modifier
-                        .size(8.dp)
+                        .size(34.dp)
                         .clip(CircleShape)
-                        .background(io.github.watsonagenda.moonbell.ui.theme.MoonCream),
-                )
-                else -> Unit
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            role = Role.Checkbox,
+                        ) { onDone() }
+                        .background(doneColor.copy(alpha = if (isDone) 0.18f else 0.08f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Check,
+                        contentDescription = stringResource(R.string.home_step_done),
+                        tint = doneColor,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
+            } else {
+                when {
+                    cutoffInEffect -> Unit
+                    state == StepState.PAST -> Icon(
+                        Icons.Outlined.Check,
+                        contentDescription = stringResource(R.string.home_done),
+                        tint = Success,
+                        modifier = Modifier.size(17.dp),
+                    )
+                    state == StepState.NEXT -> Box(
+                        Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(io.github.watsonagenda.moonbell.ui.theme.MoonCream),
+                    )
+                    else -> Unit
+                }
             }
         }
     }

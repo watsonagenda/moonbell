@@ -47,6 +47,7 @@ class ReminderScheduler(
         scheduleCapsuleStarts(settings, now)
         scheduleWhiteSpace(settings, now)
         scheduleLateNightChecks(settings, now)
+        scheduleBoundedExits(settings, now)
         val enabled = WindDownProtocol.enabledKeys(settings.disabledStepKeys)
         val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
         for (nightOffset in 0 until NIGHTS_AHEAD) {
@@ -438,6 +439,42 @@ class ReminderScheduler(
         setAlarmClock(triggerAtMillis, pi)
     }
 
+    /**
+     * One bounded 15-minute follow-up and one delivery night for the saved
+     * note. Bookmarks live outside the settings signature, so this is their
+     * one recovery path after reboot, force-stop or a settings change.
+     */
+    private fun scheduleBoundedExits(settings: MoonbellSettings, now: ZonedDateTime) {
+        val firstNight = SleepPlanEngine.currentNight(now, settings.bedtime)
+        for (nightOffset in 0 until NIGHTS_AHEAD) {
+            val nightOf = firstNight.plusDays(nightOffset.toLong())
+            val lightsOut = SleepPlanEngine.bedtimeInstant(nightOf, settings.bedtime, now.zone)
+            val fifteenAt = lightsOut
+                .minusMinutes(TONIGHT_RING_WINDOW_MINUTES)
+                .plusMinutes(15)
+            val usedTonight = settings.borrowFifteenUsedNightEpochDay == nightOf.toEpochDay()
+            val armedTrigger = settings.borrowFifteenTriggerAtEpochMs.takeIf { it > 0L }
+                ?.let { Instant.ofEpochMilli(it).atZone(now.zone) }
+            if (usedTonight && armedTrigger != null && armedTrigger.isAfter(now)) {
+                scheduleFifteenMoreCheck(nightOf, armedTrigger)
+            } else if (!fifteenAt.isAfter(now)) {
+                cancelFifteenMoreCheck(nightOf)
+            } else if (settings.borrowFifteenUsedNightEpochDay == nightOf.toEpochDay()) {
+                scheduleFifteenMoreCheck(nightOf, fifteenAt)
+            }
+            if (settings.tomorrowNote.isNullOrBlank() ||
+                settings.tomorrowNoteDeliveryNightEpochDay != nightOf.toEpochDay()
+            ) {
+                cancelTomorrowNote(nightOf)
+            } else {
+                scheduleTomorrowNote(
+                    nightOf,
+                    lightsOut.minusMinutes(TONIGHT_RING_WINDOW_MINUTES),
+                )
+            }
+        }
+    }
+
     fun cancelEscalations(nightOf: LocalDate) {
         for (index in Escalation.offsetsMinutes.indices) {
             val pi = PendingIntent.getBroadcast(
@@ -449,6 +486,80 @@ class ReminderScheduler(
             alarmManager.cancel(pi)
             pi.cancel()
         }
+    }
+
+    fun scheduleFifteenMoreCheck(nightOf: LocalDate, triggerAt: ZonedDateTime) {
+        val intent = Intent(appContext, ReminderReceiver::class.java).apply {
+            action = ReminderReceiver.ACTION_FIFTEEN_MORE_CHECK
+            putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+            putExtra(
+                ReminderReceiver.EXTRA_SCHEDULED_AT_MS,
+                triggerAt.toInstant().toEpochMilli(),
+            )
+        }
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            fifteenMoreRequestCode(nightOf),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        setExact(triggerAt.toInstant().toEpochMilli(), pending)
+    }
+
+    fun cancelFifteenMoreCheck(nightOf: LocalDate) {
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            fifteenMoreRequestCode(nightOf),
+            Intent(appContext, ReminderReceiver::class.java)
+                .setAction(ReminderReceiver.ACTION_FIFTEEN_MORE_CHECK),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        alarmManager.cancel(pending)
+        pending.cancel()
+    }
+
+    fun scheduleTomorrowNote(nightOf: LocalDate, triggerAt: ZonedDateTime) {
+        val intent = Intent(appContext, ReminderReceiver::class.java).apply {
+            action = ReminderReceiver.ACTION_TOMORROW_NOTE
+            putExtra(ReminderReceiver.EXTRA_NIGHT_EPOCH_DAY, nightOf.toEpochDay())
+            putExtra(
+                ReminderReceiver.EXTRA_SCHEDULED_AT_MS,
+                triggerAt.toInstant().toEpochMilli(),
+            )
+        }
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            tomorrowNoteRequestCode(nightOf),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        setExact(triggerAt.toInstant().toEpochMilli(), pending)
+    }
+
+    fun cancelTomorrowNote(nightOf: LocalDate) {
+        val pending = PendingIntent.getBroadcast(
+            appContext,
+            tomorrowNoteRequestCode(nightOf),
+            Intent(appContext, ReminderReceiver::class.java)
+                .setAction(ReminderReceiver.ACTION_TOMORROW_NOTE),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) ?: return
+        alarmManager.cancel(pending)
+        pending.cancel()
+    }
+
+    fun rescheduleTomorrowNoteCheck(
+        settings: MoonbellSettings,
+        now: ZonedDateTime = ZonedDateTime.now(),
+    ) {
+        cancelTomorrowNote(LocalDate.ofEpochDay(settings.tomorrowNoteDeliveryNightEpochDay))
+        if (settings.tomorrowNote.isNullOrBlank()) return
+        val deliveryNight = LocalDate.ofEpochDay(settings.tomorrowNoteDeliveryNightEpochDay)
+        val triggerAt = SleepPlanEngine
+            .bedtimeInstant(deliveryNight, settings.bedtime, now.zone)
+            .minusMinutes(TONIGHT_RING_WINDOW_MINUTES)
+        if (!triggerAt.isAfter(now)) return
+        scheduleTomorrowNote(deliveryNight, triggerAt)
     }
 
     private fun setAlarmClock(triggerAtMillis: Long, pi: PendingIntent) {
@@ -517,6 +628,8 @@ class ReminderScheduler(
             ) ?: continue
             alarmManager.cancel(capsule)
             capsule.cancel()
+            cancelFifteenMoreCheck(nightOf)
+            cancelTomorrowNote(nightOf)
         }
     }
 
@@ -531,6 +644,12 @@ class ReminderScheduler(
 
     private fun morningRequestCode(nightOf: LocalDate): Int =
         3_000_000 + (nightOf.toEpochDay() % 10_000).toInt()
+
+    private fun fifteenMoreRequestCode(nightOf: LocalDate): Int =
+        3_600_000 + (nightOf.toEpochDay() % 10_000).toInt()
+
+    private fun tomorrowNoteRequestCode(nightOf: LocalDate): Int =
+        3_700_000 + (nightOf.toEpochDay() % 10_000).toInt()
 
     private fun stepRequestCode(nightOf: LocalDate, stepIndex: Int): Int =
         (nightOf.toEpochDay() % 10_000).toInt() * 100 + stepIndex

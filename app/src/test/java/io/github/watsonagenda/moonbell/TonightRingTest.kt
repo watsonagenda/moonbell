@@ -163,6 +163,29 @@ class TonightRingTest {
     }
 
     @Test
+    fun `ring markers respect done steps without dropping them`() {
+        val plan = planFor()
+        val afterWorkShutdown = plan.bedtime
+            .minusMinutes(TONIGHT_RING_WINDOW_MINUTES)
+            .plusMinutes(20)
+
+        assertTrue(
+            ringMarkerAngles(plan, afterWorkShutdown, setOf("phone_away"))
+                .first { it.step.spec.key == "phone_away" }
+                .isNext.not(),
+        )
+        assertTrue(
+            ringMarkerAngles(plan, afterWorkShutdown, setOf("phone_away"))
+                .first { it.step.spec.key == "paper_book" }
+                .isNext,
+        )
+        assertTrue(
+            ringMarkerAngles(plan, afterWorkShutdown, setOf("phone_away"))
+                .any { it.step.spec.key == "phone_away" },
+        )
+    }
+
+    @Test
     fun `next up matches the full plan outside the ring window`() {
         val plan = planFor(enabledKeys = allKeys)
         val noon = plan.bedtime.minusHours(9)

@@ -88,6 +88,16 @@ data class MoonbellSettings(
     val borrowedThisWeekMinutes: Int = 0,
     val hardFrictionEnabled: Boolean = false,
     val usageEvents: List<UsageEvent> = emptyList(),
+    /** v2.15: steps the user marked done for tonight, kept only with their night guard. */
+    val doneStepKeysTonight: Set<String> = emptySet(),
+    val stepDoneNightEpochDay: Long = 0L,
+    /** One bounded "a little more time" exit per night. */
+    val borrowFifteenUsedNightEpochDay: Long = 0L,
+    /** When the bounded follow-up should fire; zero means no armed follow-up. */
+    val borrowFifteenTriggerAtEpochMs: Long = 0L,
+    /** One local line, scoped to the night that should deliver it. */
+    val tomorrowNote: String? = null,
+    val tomorrowNoteDeliveryNightEpochDay: Long = 0L,
     // Local insights (v2.0)
     val nightLog: List<NightLogEntry> = emptyList(),
     val experiment: RitualExperiment? = null,
@@ -176,6 +186,12 @@ class SettingsRepository(private val context: Context) {
             borrowedThisWeekMinutes = prefs[KEY_BORROWED_WEEK] ?: 0,
             hardFrictionEnabled = prefs[KEY_HARD_FRICTION] ?: false,
             usageEvents = parseEvents(prefs[KEY_USAGE_EVENTS]),
+            doneStepKeysTonight = prefs[KEY_DONE_STEPS_TONIGHT] ?: emptySet(),
+            stepDoneNightEpochDay = prefs[KEY_STEP_DONE_NIGHT] ?: 0L,
+            borrowFifteenUsedNightEpochDay = prefs[KEY_BORROW_FIFTEEN_NIGHT] ?: 0L,
+            borrowFifteenTriggerAtEpochMs = prefs[KEY_BORROW_FIFTEEN_TRIGGER] ?: 0L,
+            tomorrowNote = prefs[KEY_TOMORROW_NOTE],
+            tomorrowNoteDeliveryNightEpochDay = prefs[KEY_TOMORROW_NOTE_NIGHT] ?: 0L,
             nightLog = parseNightLog(prefs[KEY_NIGHT_LOG]),
             experiment = parseExperiment(prefs[KEY_EXPERIMENT]),
             experimentHistory = parseExperimentHistory(prefs[KEY_EXPERIMENT_HISTORY]),
@@ -465,6 +481,43 @@ class SettingsRepository(private val context: Context) {
             result = decision
         }
         return result
+    }
+
+    suspend fun markStepDone(stepKey: String, nightOf: LocalDate) {
+        if (stepKey == "lights_out") return
+        context.moonbellDataStore.edit { prefs ->
+            val currentNight = prefs[KEY_STEP_DONE_NIGHT] ?: 0L
+            if (currentNight != nightOf.toEpochDay()) {
+                prefs[KEY_DONE_STEPS_TONIGHT] = setOf(stepKey)
+            } else {
+                prefs[KEY_DONE_STEPS_TONIGHT] = (prefs[KEY_DONE_STEPS_TONIGHT] ?: emptySet()) + stepKey
+            }
+            prefs[KEY_STEP_DONE_NIGHT] = nightOf.toEpochDay()
+        }
+    }
+
+    suspend fun borrowFifteenMore(nightOf: LocalDate, triggerAtMs: Long): Boolean {
+        if (settingsSnapshot().borrowFifteenUsedNightEpochDay == nightOf.toEpochDay()) return false
+        var claimed = false
+        context.moonbellDataStore.edit { prefs ->
+            if (prefs[KEY_BORROW_FIFTEEN_NIGHT] == nightOf.toEpochDay()) return@edit
+            prefs[KEY_BORROW_FIFTEEN_NIGHT] = nightOf.toEpochDay()
+            prefs[KEY_BORROW_FIFTEEN_TRIGGER] = triggerAtMs
+            claimed = true
+        }
+        return claimed
+    }
+
+    /** One local line, scoped to the delivery night so it cannot become permanent debt. */
+    suspend fun setTomorrowNote(note: String?, deliveryNight: LocalDate) {
+        context.moonbellDataStore.edit { prefs ->
+            if (note.isNullOrBlank()) {
+                prefs.remove(KEY_TOMORROW_NOTE)
+            } else {
+                prefs[KEY_TOMORROW_NOTE] = note.take(TOMORROW_NOTE_MAX_CHARS)
+            }
+            prefs[KEY_TOMORROW_NOTE_NIGHT] = deliveryNight.toEpochDay()
+        }
     }
 
     /** Synchronous-ish snapshot for broadcast receivers and schedulers. */
@@ -991,6 +1044,13 @@ class SettingsRepository(private val context: Context) {
         prefs[KEY_BORROWED_WEEK] = settings.borrowedThisWeekMinutes
         prefs[KEY_HARD_FRICTION] = settings.hardFrictionEnabled
         prefs[KEY_USAGE_EVENTS] = encodeEvents(settings.usageEvents)
+        prefs[KEY_DONE_STEPS_TONIGHT] = settings.doneStepKeysTonight
+        prefs[KEY_STEP_DONE_NIGHT] = settings.stepDoneNightEpochDay
+        prefs[KEY_BORROW_FIFTEEN_NIGHT] = settings.borrowFifteenUsedNightEpochDay
+        prefs[KEY_BORROW_FIFTEEN_TRIGGER] = settings.borrowFifteenTriggerAtEpochMs
+        if (settings.tomorrowNote != null) prefs[KEY_TOMORROW_NOTE] = settings.tomorrowNote
+        else prefs.remove(KEY_TOMORROW_NOTE)
+        prefs[KEY_TOMORROW_NOTE_NIGHT] = settings.tomorrowNoteDeliveryNightEpochDay
         prefs[KEY_NIGHT_LOG] = encodeNightLog(settings.nightLog)
         if (settings.experiment != null) prefs[KEY_EXPERIMENT] = encodeExperiment(settings.experiment)
         else prefs.remove(KEY_EXPERIMENT)
@@ -1071,6 +1131,12 @@ class SettingsRepository(private val context: Context) {
         val KEY_BORROWED_WEEK = intPreferencesKey("borrowed_week_minutes")
         val KEY_HARD_FRICTION = booleanPreferencesKey("hard_friction")
         val KEY_USAGE_EVENTS = stringPreferencesKey("usage_events")
+        val KEY_DONE_STEPS_TONIGHT = stringSetPreferencesKey("done_steps_tonight")
+        val KEY_STEP_DONE_NIGHT = longPreferencesKey("step_done_night")
+        val KEY_BORROW_FIFTEEN_NIGHT = longPreferencesKey("borrow_fifteen_night")
+        val KEY_BORROW_FIFTEEN_TRIGGER = longPreferencesKey("borrow_fifteen_trigger_at")
+        val KEY_TOMORROW_NOTE = stringPreferencesKey("tomorrow_note")
+        val KEY_TOMORROW_NOTE_NIGHT = longPreferencesKey("tomorrow_note_night")
         val KEY_NIGHT_LOG = stringPreferencesKey("night_log")
         val KEY_EXPERIMENT = stringPreferencesKey("experiment")
         val KEY_EXPERIMENT_HISTORY = stringPreferencesKey("experiment_history")
@@ -1083,6 +1149,7 @@ class SettingsRepository(private val context: Context) {
         const val DEFAULT_NIGHTLY_BORROW = 15
         const val DEFAULT_WEEKLY_BORROW = 60
         const val REPLY_BORROW = "borrow"
+        const val TOMORROW_NOTE_MAX_CHARS = 500
         const val NIGHT_LOG_CAP = 400
         const val EXPERIMENT_HISTORY_CAP = 8
     }
