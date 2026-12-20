@@ -262,6 +262,7 @@ private fun OnboardingBedtimePage(
                     title = stringResource(R.string.onboarding_notifications),
                     subtitle = stringResource(R.string.onboarding_notifications_desc),
                     granted = readiness.notificationsGranted,
+                    enabled = !readiness.notificationsGranted,
                     onClick = onRequestNotifications,
                 )
                 if (!readiness.exactRemindersGranted) {
@@ -285,11 +286,13 @@ private fun OnboardingPermissionRow(
     title: String,
     subtitle: String,
     granted: Boolean,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
     SettingRow(
         title = title,
         subtitle = subtitle,
+        enabled = enabled,
         onClick = onClick,
         trailing = {
             Row(

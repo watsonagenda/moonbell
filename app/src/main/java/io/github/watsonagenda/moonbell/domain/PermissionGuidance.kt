@@ -80,6 +80,13 @@ fun firstExpectedReminderNight(
 
 const val REMINDER_DELIVERY_GRACE_MINUTES: Long = 60L
 
+/**
+ * The battery prompt is only for the night that just failed. Tomorrow morning
+ * is too late to say "tonight" honestly, and an afternoon check must not
+ * interrupt the next day.
+ */
+const val BATTERY_PROMPT_MAX_HOURS_AFTER_BEDTIME: Long = 6L
+
 enum class DeferredPermissionPrompt {
     FULL_SCREEN,
     BATTERY_OPTIMIZATION,
@@ -124,6 +131,9 @@ fun nextDeferredPermissionPrompt(
         !context.lightsOutDisabled &&
         context.now.isAfter(
             firstNight.bedtime.plusMinutes(REMINDER_DELIVERY_GRACE_MINUTES),
+        ) &&
+        context.now.isBefore(
+            firstNight.bedtime.plusHours(BATTERY_PROMPT_MAX_HOURS_AFTER_BEDTIME),
         ) &&
         firstNight.nightOf.toEpochDay() !in context.handledNightEpochDays
     if (batteryDue) return DeferredPermissionPrompt.BATTERY_OPTIMIZATION

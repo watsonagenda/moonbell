@@ -112,7 +112,7 @@
     <string name="action_fix">Fix</string>
     <string name="action_later">Not now</string>
     <string name="permission_battery_prompt_title">Did the first reminder come through?</string>
-    <string name="permission_battery_prompt_body">It is late and no reminder was recorded tonight. Some phones pause apps to save battery. You can exempt Moonbell so tonight’s chain is not interrupted.</string>
+    <string name="permission_battery_prompt_body">No lights-out reminder was recorded for %1$s. Some phones pause apps to save battery. You can exempt Moonbell so the rest of tonight’s chain is not interrupted.</string>
     <string name="permission_fullscreen_prompt_title">Allow full-screen reminders?</string>
     <string name="permission_fullscreen_prompt_body">Strict bedtime reminders can show a high-priority banner. On Android 14+, tap the banner to open the full bedtime screen; it cannot force itself over your unlocked phone.</string>
 
