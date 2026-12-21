@@ -634,9 +634,14 @@ struct Index {
         continue;
       }
       const current = stepOffset(s, step);
-      const next = Math.max(
-        step.offsetMinutes - 60,
-        Math.min(step.offsetMinutes + 60, current + delta)
+      // Same absolute bound as the phone editor (RitualScreen.kt coerces to
+      // -720..-5): a step near lights-out must never land at or past it.
+      const next = Math.min(
+        -5,
+        Math.max(
+          step.offsetMinutes - 60,
+          Math.min(step.offsetMinutes + 60, current + delta)
+        )
       );
       s.stepOffsets = withStepOffset(s.stepOffsets, key, next);
       break;
@@ -722,9 +727,11 @@ struct Index {
     const endNight = dateKey(bedtimeForDisplay(new Date(), s));
     if (!applied) {
       const previous = active.previousOffsetMinutes;
+      // A pre-fix stored offset can sit past lights-out; restoring must not
+      // resurrect it, so the same absolute bound applies here too.
       s.stepOffsets = previous === undefined
         ? withoutStepOffset(s.stepOffsets, active.stepKey)
-        : withStepOffset(s.stepOffsets, active.stepKey, previous);
+        : withStepOffset(s.stepOffsets, active.stepKey, Math.min(-5, previous));
     }
     s.experimentHistoryJson = encodeHistory(
       withArchive(this.decodedHistory(s.experimentHistoryJson), archiveFrom(active, endNight, applied))
