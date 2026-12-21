@@ -66,6 +66,7 @@ import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.ui.components.AuroraBackground
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
+import io.github.watsonagenda.moonbell.ui.components.rememberLifecycleStarted
 import io.github.watsonagenda.moonbell.ui.screens.OnboardingScreen
 import io.github.watsonagenda.moonbell.ui.screens.ReliabilityScreen
 import io.github.watsonagenda.moonbell.ui.screens.InsightsScreen
@@ -107,8 +108,11 @@ fun MoonbellRoot(
     var resumeTick by remember { mutableIntStateOf(0) }
     var permissionTick by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(Unit) {
-        while (true) {
+    // Clock refresh only while the app is at least STARTED; ON_RESUME below
+    // already re-syncs `now` when coming back, so no stale time is shown.
+    val lifecycleStarted = rememberLifecycleStarted()
+    LaunchedEffect(lifecycleStarted) {
+        while (lifecycleStarted) {
             delay(20_000)
             now = ZonedDateTime.now()
         }
