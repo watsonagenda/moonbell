@@ -22,6 +22,10 @@ object Backup {
         }
         context.contentResolver.openOutputStream(uri)?.use { stream ->
             stream.write(bytes)
+            // The SAF destination may sit on removable storage; a killed
+            // process mid-write must not leave a truncated backup behind.
+            // Sync before declaring success so the result matches disk.
+            (stream as? java.io.FileOutputStream)?.fd?.sync()
         } ?: throw IOException("Backup destination is unavailable")
     }
 
