@@ -40,10 +40,15 @@ object InsightsCsv {
         return builder.toString()
     }
 
+    // A cell beginning with one of these would run as a formula when the export
+    // is opened in Excel/WPS; the leading tick makes the spreadsheet treat it as text.
+    private val FORMULA_LEADS = charArrayOf('=', '+', '-', '@', '\t', '\r')
+
     private fun escape(value: String?): String {
         if (value.isNullOrBlank()) return ""
-        val needsQuotes = value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }
-        if (!needsQuotes) return value
-        return "\"" + value.replace("\"", "\"\"") + "\""
+        val safe = if (value[0] in FORMULA_LEADS) "'$value" else value
+        val needsQuotes = safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }
+        if (!needsQuotes) return safe
+        return "\"" + safe.replace("\"", "\"\"") + "\""
     }
 }
