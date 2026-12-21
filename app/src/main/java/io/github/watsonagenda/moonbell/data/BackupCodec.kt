@@ -27,6 +27,7 @@ object BackupCodec {
             .put("bedtimeMinutes", settings.bedtime.toSecondOfDay() / 60)
             .put("wakeMinutes", settings.wakeTime.toSecondOfDay() / 60)
             .put("morningAnchorEnabled", settings.morningAnchorEnabled)
+            .put("morningAnchorNoteDays", JSONArray(settings.morningAnchorNoteDays.sorted()))
             .put("windDownAudioEnabled", settings.windDownAudioEnabled)
             .put("disabledStepKeys", JSONArray(settings.disabledStepKeys.sorted()))
             .put("stepOffsets", JSONObject().apply {
@@ -116,6 +117,7 @@ object BackupCodec {
                 bedtime = localTime(data, "bedtimeMinutes"),
                 wakeTime = localTime(data, "wakeMinutes"),
                 morningAnchorEnabled = data.getBoolean("morningAnchorEnabled"),
+                morningAnchorNoteDays = stringLongSet(data, "morningAnchorNoteDays"),
                 windDownAudioEnabled = data.getBoolean("windDownAudioEnabled"),
                 disabledStepKeys = stringSet(data, "disabledStepKeys"),
                 stepOffsets = stringIntMap(data, "stepOffsets"),
@@ -172,6 +174,14 @@ object BackupCodec {
             val array = data.getJSONArray(key)
             for (index in 0 until array.length()) add(array.getString(index))
         }
+
+    /** Optional key: backups written before it existed decode as empty. */
+    private fun stringLongSet(data: JSONObject, key: String): Set<Long> {
+        val array = data.optJSONArray(key) ?: return emptySet()
+        return buildSet {
+            for (index in 0 until array.length()) add(array.getLong(index))
+        }
+    }
 
     private fun stringIntMap(data: JSONObject, key: String): Map<String, Int> =
         buildMap {

@@ -957,6 +957,9 @@ class SettingsRepository(private val context: Context) {
         prefs[KEY_BEDTIME_MINUTES] = settings.bedtime.toSecondOfDay() / 60
         prefs[KEY_WAKE_MINUTES] = settings.wakeTime.toSecondOfDay() / 60
         prefs[KEY_MORNING_ANCHOR] = settings.morningAnchorEnabled
+        prefs[KEY_MORNING_ANCHOR_NOTE_DAYS] = settings.morningAnchorNoteDays
+            .map(Long::toString)
+            .toSet()
         prefs[KEY_WIND_DOWN_AUDIO] = settings.windDownAudioEnabled
         prefs[KEY_DISABLED_STEPS] = settings.disabledStepKeys
         prefs[KEY_STEP_OFFSETS] = settings.stepOffsets.map { (key, value) -> "$key=$value" }.toSet()
