@@ -39,6 +39,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -79,6 +81,13 @@ import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 import java.time.LocalTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private data class AppList(
+    val apps: List<InstalledApp> = emptyList(),
+    val icons: Map<String, ImageBitmap?> = emptyMap(),
+)
 
 @Composable
 fun UsageScreen(
@@ -111,7 +120,19 @@ fun UsageScreen(
 
     val usageGranted = remember(refresh) { Permissions.usageAccessGranted(context) }
     val nightState = remember(refresh) { ScreenComfort.state(context) }
-    val apps = remember(refresh) { UsageMonitor.launchableApps(context) }
+    // The PackageManager scan + icon decode are too slow for composition; run both on IO.
+    val appList by produceState(AppList(), refresh) {
+        value = withContext(Dispatchers.IO) {
+            val loaded = UsageMonitor.launchableApps(context)
+            AppList(
+                apps = loaded,
+                icons = loaded.associate { app ->
+                    app.packageName to runCatching { app.icon.toBitmap(96, 96).asImageBitmap() }.getOrNull()
+                },
+            )
+        }
+    }
+    val apps = appList.apps
     var search by rememberSaveable { mutableStateOf("") }
     var showStartPicker by remember { mutableStateOf(false) }
     var showIntervalDialog by remember { mutableStateOf(false) }
@@ -482,6 +503,7 @@ fun UsageScreen(
             items(filteredApps, key = { it.packageName }) { app ->
                 AppRow(
                     app = app,
+                    iconBitmap = appList.icons[app.packageName],
                     watched = app.packageName in settings.watchedPackages,
                     onToggle = { onToggleWatched(app.packageName, it) },
                 )
@@ -547,13 +569,11 @@ fun UsageScreen(
 @Composable
 private fun AppRow(
     app: InstalledApp,
+    iconBitmap: ImageBitmap?,
     watched: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
-    val iconBitmap = remember(app.packageName) {
-        runCatching { app.icon.toBitmap(96, 96).asImageBitmap() }.getOrNull()
-    }
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
         Row(
             Modifier
