@@ -34,8 +34,8 @@ bed".
 - **Four one-tap replies:** 看视频 / 在聊天 / 在工作 / 马上放下. The last one ends
   usage nudges for the night; the others record your state and let the interval carry
   on.
-- **App-aware escalation:** at lights-out, the escalation copy names the watched app
-  you're still on ("…（仍在用抖音）").
+- **Escalation without naming:** at lights-out, the escalation nudges grow more
+  insistent but never name the watched app; usage nudges say "this app" instead.
 - **Language setting:** Follow system / 简体中文 / English. Default is 简体中文.
 
 **What you see:** Settings → 使用感知 opens a permission-first page: usage access

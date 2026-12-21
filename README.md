@@ -33,7 +33,7 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 - **Staged wind-down protocol** — 12 science-backed steps from an afternoon caffeine cutoff to lights-out, timed backwards from *your* bedtime.
 - **Escalating bedtime alarm** — at lights-out, reminders fire at +10, +20 and +30 minutes, then repeat every five minutes until +45 — with a tone that hardens from gentle to *actually go to bed*. Confirming stops the hard chain; with usage awareness on, two optional quiet late-night checkpoints can follow.
 - **Usage awareness (v0.2)** — with usage access, Moonbell sees which app is actually in front, checks in every 10–60 minutes during your evening window, and offers five one-tap replies: watching video / chatting / working / reading / putting it down.
-- **App-aware escalation** — at lights-out, the nudge names the watched app you're still on.
+- **Escalation without naming** — at lights-out, the nudges grow more insistent but never name the watched app; usage nudges say “this app” instead.
 - **Snooze ledger (v0.3)** — “borrow 5 minutes” draws from a nightly (15 min) and weekly (60 min) budget; when it's gone, the only option left is putting the phone down. Optional math check before borrowing.
 - **Weekly local recap (v0.3)** — reply counts, borrowed minutes, your most-nudged app and peak hour; clearable at any time.
 - **Editable ritual (v0.3)** — move any wind-down step in 15-minute increments (and reset to the evidence default); alarms follow.
