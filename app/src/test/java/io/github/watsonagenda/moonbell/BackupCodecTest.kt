@@ -21,6 +21,7 @@ class BackupCodecTest {
             bedtime = LocalTime.of(22, 15),
             wakeTime = LocalTime.of(6, 45),
             morningAnchorEnabled = false,
+            morningAnchorNoteDays = setOf(20001L, 20002L),
             windDownAudioEnabled = true,
             disabledStepKeys = setOf("phone_away"),
             stepOffsets = mapOf("phone_away" to -45),
