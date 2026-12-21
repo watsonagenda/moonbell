@@ -79,10 +79,12 @@ class CutoffReminderTimeTest {
         val caffeine = plan.steps.first { it.spec.key == "caffeine_cutoff" }
         val afterReminder = caffeine.at.minusMinutes(29)
         val afterCutoff = caffeine.at.plusMinutes(1)
+        val moment = step(RitualStepKind.MOMENT, -10)
 
+        assertNull(reminderMomentFor(caffeine, caffeine.at.minusMinutes(CUTOFF_REMINDER_LEAD_MINUTES)))
         assertNull(reminderMomentFor(caffeine, afterReminder))
         assertNull(reminderMomentFor(caffeine, afterCutoff))
-        assertNull(reminderMomentFor(step(RitualStepKind.MOMENT, -10), afterCutoff))
+        assertEquals(moment.at, reminderMomentFor(moment, afterCutoff))
     }
 
     @Test
