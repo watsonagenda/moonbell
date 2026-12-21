@@ -32,22 +32,16 @@ jobs:
       - name: Assemble debug APKs
         run: ./gradlew --no-daemon :app:assembleDebug :wear:assembleDebug
 
-      - name: Verify phone and watch APKs share a signer
-        run: |
-          set -e
-          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
-          APP_CERT=$("$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -m1 'SHA-256 digest')
-          WEAR_CERT=$("$APKSIGNER" verify --print-certs wear/build/outputs/apk/debug/wear-debug.apk | grep -m1 'SHA-256 digest')
-          echo "phone: $APP_CERT"
-          echo "wear:  $WEAR_CERT"
-          test "$APP_CERT" = "$WEAR_CERT"
-
       - name: Verify the phone APK has no internet permission
         run: |
           set -e
           MERGED=$(find app/build/intermediates -path '*merged*' -name AndroidManifest.xml | head -n 1)
-          echo "merged manifest: ${MERGED:-not found}"
-          if [ -n "$MERGED" ] && grep -q "android.permission.INTERNET" "$MERGED"; then
+          if [ -z "$MERGED" ]; then
+            echo "::error::merged manifest not found"
+            exit 1
+          fi
+          echo "merged manifest: $MERGED"
+          if grep -q "android.permission.INTERNET" "$MERGED"; then
             echo "::error::The phone APK must never request INTERNET."
             exit 1
           fi

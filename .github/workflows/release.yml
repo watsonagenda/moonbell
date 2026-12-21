@@ -64,6 +64,24 @@ jobs:
       - name: Assemble release APKs
         run: ./gradlew --no-daemon :app:assembleRelease :wear:assembleRelease
 
+      - name: Verify the versionName matches the tag
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          EXPECTED="${TAG#v}"
+          APP_VERSION="$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')"
+          WEAR_VERSION="$(grep -m1 'versionName' wear/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')"
+          echo "tag: $EXPECTED, app versionName: $APP_VERSION, wear versionName: $WEAR_VERSION"
+          if [ "$APP_VERSION" != "$EXPECTED" ]; then
+            echo "::error::app versionName ($APP_VERSION) does not match tag $TAG."
+            exit 1
+          fi
+          if [ "$WEAR_VERSION" != "$EXPECTED" ]; then
+            echo "::error::wear versionName ($WEAR_VERSION) does not match tag $TAG."
+            exit 1
+          fi
+
       - name: Verify APK signing key
         run: |
           set -euo pipefail
