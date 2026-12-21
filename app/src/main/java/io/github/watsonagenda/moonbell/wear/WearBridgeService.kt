@@ -4,7 +4,6 @@ import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.WearableListenerService
 import io.github.watsonagenda.moonbell.MoonbellApp
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 class WearBridgeService : WearableListenerService() {
     override fun onMessageReceived(event: MessageEvent) {
@@ -19,7 +18,7 @@ class WearBridgeService : WearableListenerService() {
 
             WearSync.PATH_CONFIRM_IN_BED -> {
                 if (!WearSync.isNearbyNode(this, event.sourceNodeId)) return
-                runBlocking { WearSync.acknowledgeFromWatch(this@WearBridgeService) }
+                app.appScope.launch { WearSync.acknowledgeFromWatch(this@WearBridgeService) }
             }
         }
     }
