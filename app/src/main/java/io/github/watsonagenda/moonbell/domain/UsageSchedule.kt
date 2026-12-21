@@ -17,6 +17,42 @@ object UsageSchedule {
     const val MAX_INTERVAL_MINUTES = 60
     const val WINDOW_AFTER_BEDTIME_MINUTES = 45L
 
+    private const val MINUTES_PER_DAY = 24 * 60
+
+    /**
+     * True when [usageStart] leaves at least one non-empty evening window with
+     * [bedtime]. A start at or after bedtime+45 collapses every window:
+     * [windowsAround] filters them all out, [nextCheck] returns null and the
+     * whole evening chain (nudges and the warm-screen reminder riding it)
+     * silently dies. A bedtime before noon, or one whose 45-minute tail
+     * crosses midnight, puts the window end on the next calendar day — any
+     * start precedes it, so both accept every start.
+     */
+    fun isValidStart(usageStart: LocalTime, bedtime: LocalTime): Boolean {
+        if (bedtime.isBefore(LocalTime.NOON)) return true
+        val endMinutes = bedtime.toSecondOfDay() / 60 + WINDOW_AFTER_BEDTIME_MINUTES.toInt()
+        if (endMinutes >= MINUTES_PER_DAY) return true
+        return usageStart.toSecondOfDay() / 60 < endMinutes
+    }
+
+    /**
+     * The latest legal start for [bedtime]: one minute before the window end.
+     * Only reachable with a non-crossing bedtime from [sanitizeStart] (an
+     * invalid start implies the end is inside the same day); when the 45-minute
+     * tail crosses midnight the latest legal evening start is 23:59 — clamping
+     * to bedtime+45-1min as a time of day would hand back a small-hours start
+     * that keeps the window open nearly 24 hours.
+     */
+    fun latestLegalStart(bedtime: LocalTime): LocalTime {
+        val endMinutes = bedtime.toSecondOfDay() / 60 + WINDOW_AFTER_BEDTIME_MINUTES.toInt()
+        if (endMinutes >= MINUTES_PER_DAY) return LocalTime.of(23, 59)
+        return LocalTime.of((endMinutes - 1) / 60, (endMinutes - 1) % 60)
+    }
+
+    /** The given start when legal, otherwise the latest legal start. */
+    fun sanitizeStart(usageStart: LocalTime, bedtime: LocalTime): LocalTime =
+        if (isValidStart(usageStart, bedtime)) usageStart else latestLegalStart(bedtime)
+
     fun usageStartInstant(nightOf: LocalDate, usageStart: LocalTime, zone: ZoneId): ZonedDateTime =
         ZonedDateTime.of(nightOf, usageStart, zone)
 
