@@ -109,8 +109,10 @@ class MoonbellApp : Application() {
      */
     private suspend fun applySettingsSideEffects(settings: MoonbellSettings) {
         // Sets and maps stringify in iteration order; sort them so two
-        // processes agree on identical settings. The eye-care bookkeeping
-        // fields change on every check and must not read as a change.
+        // processes agree on identical settings. Anything written by the
+        // nightly flow itself (bookkeeping, ledgers, ack pointers, logs)
+        // must not read as a change: a full reschedule cancels the armed
+        // escalation chain mid-night and never re-arms it.
         val signature = settings.copy(
             disabledStepKeys = settings.disabledStepKeys.toSortedSet(),
             watchedPackages = settings.watchedPackages.toSortedSet(),
@@ -128,6 +130,23 @@ class MoonbellApp : Application() {
             morningAnchorNoteDays = emptySet(),
             lateNight90DoneNight = 0L,
             lateNight180DoneNight = 0L,
+            // Everything else the evening and late-night flows write.
+            ackedNightEpochDay = null,
+            lastAckNightEpochDay = null,
+            streak = 0,
+            cumulativeNights = 0,
+            usageSnoozeUntilEpochMs = 0L,
+            pullBackShownNightEpochDay = 0L,
+            pullBackSnoozePackage = "",
+            warmScreenShownNightEpochDay = 0L,
+            lastUsageReply = null,
+            lastUsageReplyAtEpochMs = 0L,
+            ledgerNightEpochDay = 0L,
+            borrowedTonightMinutes = 0,
+            ledgerWeekStartEpochDay = 0L,
+            borrowedThisWeekMinutes = 0,
+            usageEvents = emptyList(),
+            nightLog = emptyList(),
         ).toString()
         if (RuntimePrefs.settingsSignature(this) != signature) {
             container.reminderScheduler.rescheduleAll(settings)
