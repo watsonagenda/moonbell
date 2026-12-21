@@ -9,7 +9,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import io.github.watsonagenda.moonbell.domain.ACK_EARLY_WINDOW_MINUTES
+import io.github.watsonagenda.moonbell.domain.AckWindow
 import io.github.watsonagenda.moonbell.domain.CumulativeNights
 import io.github.watsonagenda.moonbell.domain.ExperimentArchive
 import io.github.watsonagenda.moonbell.domain.InsightsEngine
@@ -487,8 +487,10 @@ class SettingsRepository(private val context: Context) {
         // The in-app button appears 15 minutes before lights-out; the tile and
         // shortcut are allowed to act earlier. Reject taps from the rest of the
         // day so a stray shortcut tap cannot mark a future night confirmed and
-        // suppress every reminder that evening.
-        if (ackedAtMs < bedtimeMs - ACK_EARLY_WINDOW_MINUTES * 60_000L) {
+        // suppress every reminder that evening. Late taps past the chain stop
+        // (+45 min) are rejected too: they belong to a morning-old notification,
+        // not to on-time confirmation, and would poison the delay statistics.
+        if (!AckWindow.accepts(ackedAtMs, bedtimeMs)) {
             return false
         }
         context.moonbellDataStore.edit { prefs ->
