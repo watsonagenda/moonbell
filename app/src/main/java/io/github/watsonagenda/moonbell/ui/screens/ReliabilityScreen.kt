@@ -26,7 +26,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +48,7 @@ import io.github.watsonagenda.moonbell.ui.components.DividerLine
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.components.GradientButton
 import io.github.watsonagenda.moonbell.ui.components.SectionLabel
+import io.github.watsonagenda.moonbell.data.AuditEntry
 import io.github.watsonagenda.moonbell.data.AuditLog
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
@@ -56,7 +59,10 @@ import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
 import io.github.watsonagenda.moonbell.ui.theme.Success
 import io.github.watsonagenda.moonbell.ui.theme.Warning
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun ReliabilityScreen(settings: MoonbellSettings, onBack: () -> Unit) {
@@ -127,7 +133,7 @@ fun ReliabilityScreen(settings: MoonbellSettings, onBack: () -> Unit) {
         }
 
         item { SectionLabel(stringResource(R.string.reliability_health), Modifier.padding(start = 4.dp, top = 4.dp)) }
-        item { AuditSection(settings) }
+        item { AuditSection(settings, parentRefresh = refresh) }
         item {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column {
@@ -332,18 +338,24 @@ private fun HealthRow(
 }
 
 @Composable
-private fun AuditSection(settings: MoonbellSettings) {
+private fun AuditSection(settings: MoonbellSettings, parentRefresh: Int) {
     val context = LocalContext.current
-    var refresh by remember { mutableIntStateOf(0) }
+    var localRefresh by remember { mutableIntStateOf(0) }
     var reportMessage by remember { mutableStateOf<String?>(null) }
     var exportMessage by remember { mutableStateOf<String?>(null) }
-    val lastLightsOut = remember(refresh) {
-        AuditLog.events(context).firstOrNull {
-            it.event == AuditLog.EVENT_STEP_FIRED && it.detail == "lights_out"
+    val scope = rememberCoroutineScope()
+    // AuditLog.events parses the whole ring buffer from SharedPreferences, so
+    // the load runs off the main thread and reruns whenever the screen
+    // resumes (parentRefresh) or the user files a report (localRefresh).
+    val lastLightsOut by produceState<AuditEntry?>(null, parentRefresh, localRefresh) {
+        value = withContext(Dispatchers.IO) {
+            AuditLog.events(context).firstOrNull {
+                it.event == AuditLog.EVENT_STEP_FIRED && it.detail == "lights_out"
+            }
         }
     }
-    val hoursAgo = lastLightsOut?.let {
-        java.time.Duration.between(it.at(), java.time.ZonedDateTime.now()).toHours()
+    val minutesAgo = lastLightsOut?.let {
+        java.time.Duration.between(it.at(), java.time.ZonedDateTime.now()).toMinutes()
     }
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
         Column(Modifier.padding(16.dp)) {
@@ -359,10 +371,10 @@ private fun AuditSection(settings: MoonbellSettings) {
                     style = MaterialTheme.typography.bodySmall,
                     color = TextTertiary,
                 )
-                hoursAgo != null && hoursAgo <= 24 -> Text(
+                minutesAgo != null && minutesAgo <= 24 * 60 -> Text(
                     text = stringResource(
                         R.string.audit_ok,
-                        MoonbellFormat.minutesText(context, hoursAgo * 60),
+                        MoonbellFormat.minutesText(context, minutesAgo),
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = Success,
@@ -370,7 +382,7 @@ private fun AuditSection(settings: MoonbellSettings) {
                 else -> Text(
                     text = stringResource(
                         R.string.audit_stale,
-                        MoonbellFormat.minutesText(context, (hoursAgo ?: 0) * 60),
+                        MoonbellFormat.minutesText(context, (minutesAgo ?: 0)),
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = Warning,
@@ -386,22 +398,26 @@ private fun AuditSection(settings: MoonbellSettings) {
             GradientButton(
                 text = stringResource(R.string.audit_report_missed),
                 onClick = {
-                    Diagnostics.setEnabled(context, true)
-                    Diagnostics.log(context, "Audit", "user reported last night did not ring")
-                    AuditLog.bundleText(context).lineSequence().forEach { line ->
-                        Diagnostics.log(context, "Audit", line)
+                    scope.launch {
+                        withContext(Dispatchers.IO) {
+                            Diagnostics.setEnabled(context, true)
+                            Diagnostics.log(context, "Audit", "user reported last night did not ring")
+                            AuditLog.bundleText(context).lineSequence().forEach { line ->
+                                Diagnostics.log(context, "Audit", line)
+                            }
+                        }
+                        val shared = Diagnostics.share(
+                            context = context,
+                            subject = context.getString(R.string.audit_report_subject),
+                            message = context.getString(R.string.audit_report_body),
+                        )
+                        reportMessage = if (shared) {
+                            null
+                        } else {
+                            context.getString(R.string.audit_report_failed)
+                        }
+                        localRefresh++
                     }
-                    val shared = Diagnostics.share(
-                        context = context,
-                        subject = context.getString(R.string.audit_report_subject),
-                        message = context.getString(R.string.audit_report_body),
-                    )
-                    reportMessage = if (shared) {
-                        null
-                    } else {
-                        context.getString(R.string.audit_report_failed)
-                    }
-                    refresh++
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -418,22 +434,26 @@ private fun AuditSection(settings: MoonbellSettings) {
                 title = stringResource(R.string.soak_export),
                 subtitle = stringResource(R.string.soak_export_desc),
                 onClick = {
-                    val nights = SoakReport.nights(
-                        auditEvents = AuditLog.events(context),
-                        settings = settings,
-                        now = java.time.ZonedDateTime.now(),
-                    )
-                    val shared = Diagnostics.shareText(
-                        context = context,
-                        text = SoakReport.renderCsv(nights),
-                        subject = context.getString(R.string.soak_export_subject),
-                        message = context.getString(R.string.soak_export_body),
-                        fileName = "moonbell-soak.csv",
-                    )
-                    exportMessage = if (shared) {
-                        null
-                    } else {
-                        context.getString(R.string.soak_export_failed)
+                    scope.launch {
+                        val nights = withContext(Dispatchers.IO) {
+                            SoakReport.nights(
+                                auditEvents = AuditLog.events(context),
+                                settings = settings,
+                                now = java.time.ZonedDateTime.now(),
+                            )
+                        }
+                        val shared = Diagnostics.shareText(
+                            context = context,
+                            text = SoakReport.renderCsv(nights),
+                            subject = context.getString(R.string.soak_export_subject),
+                            message = context.getString(R.string.soak_export_body),
+                            fileName = "moonbell-soak.csv",
+                        )
+                        exportMessage = if (shared) {
+                            null
+                        } else {
+                            context.getString(R.string.soak_export_failed)
+                        }
                     }
                 },
             )
