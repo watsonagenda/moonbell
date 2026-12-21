@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.ui.MoonbellRoot
 import io.github.watsonagenda.moonbell.ui.screens.BedtimePreviewScreen
+import io.github.watsonagenda.moonbell.ui.screens.DayCareRestScreen
 import io.github.watsonagenda.moonbell.ui.screens.PullBackScreen
 import io.github.watsonagenda.moonbell.ui.theme.MoonbellTheme
 
@@ -70,6 +71,8 @@ class MainActivity : ComponentActivity() {
                     )
                 } else if (debugScreen == "bedtime") {
                     BedtimePreviewScreen()
+                } else if (debugScreen == "day_rest") {
+                    DayCareRestScreen(onDone = { finish() })
                 } else {
                     MoonbellRoot(
                         initialTab = initialTab,

@@ -275,9 +275,9 @@
     <!-- v0.4: morning light anchor -->
     <string name="notification_channel_morning">Morning anchor</string>
     <string name="notification_channel_eye_care">Daytime eye care</string>
-    <string name="notification_channel_eye_care_desc">Gentle 20-20-20 reminders during long stretches of screen use</string>
+    <string name="notification_channel_eye_care_desc">Gentle 20-20-20 reminders after long stretches of continuous phone screen use</string>
     <string name="eye_care_title">Give your eyes a break</string>
-    <string name="eye_care_text">Look at something 6 m away for 20 seconds. Screens have been on for %1$s.</string>
+    <string name="eye_care_text">You\'ve been on your phone continuously for %1$s. Look at something 6 m away for 20 seconds.</string>
     <string name="ritual_title">Your wind-down ritual</string>
     <string name="ritual_subtitle">Every step is timed backwards from lights-out.</string>
     <string name="ritual_starts_before">Starts %1$s before lights-out</string>

@@ -20,7 +20,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.ui.components.DividerLine
@@ -43,6 +46,8 @@ fun DayScreen(
     onEnabledChange: (Boolean) -> Unit,
     onOpenUsageSettings: () -> Unit,
 ) {
+    val toggleTitle = stringResource(R.string.day_screen_toggle_title)
+    val toggleDescription = stringResource(R.string.day_screen_toggle_desc)
     Column(
         Modifier
             .fillMaxSize()
@@ -51,7 +56,6 @@ fun DayScreen(
             .padding(horizontal = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Spacer(Modifier.height(0.dp))
         SectionLabel(text = stringResource(R.string.tab_day))
         Text(
             text = stringResource(R.string.day_screen_title),
@@ -61,12 +65,17 @@ fun DayScreen(
         GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
             Column {
                 SettingRow(
-                    title = stringResource(R.string.day_screen_toggle_title),
-                    subtitle = stringResource(R.string.day_screen_toggle_desc),
+                    title = toggleTitle,
+                    subtitle = toggleDescription,
                     trailing = {
                         Switch(
                             checked = enabled,
                             onCheckedChange = onEnabledChange,
+                            modifier = Modifier
+                                .testTag("day-eye-care-switch")
+                                .semantics {
+                                    contentDescription = "$toggleTitle. $toggleDescription"
+                                },
                             colors = SwitchDefaults.colors(
                                 checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),
                                 checkedThumbColor = MoonCream,

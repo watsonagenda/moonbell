@@ -275,9 +275,9 @@
     <!-- v0.4：晨间光照锚点 -->
     <string name="notification_channel_morning">晨间锚点</string>
     <string name="notification_channel_eye_care">白天护眼</string>
-    <string name="notification_channel_eye_care_desc">长时间连续用机后的温和 20-20-20 提醒</string>
+    <string name="notification_channel_eye_care_desc">手机连续用屏较久后的温和 20-20-20 提醒</string>
     <string name="eye_care_title">让眼睛休息一下</string>
-    <string name="eye_care_text">看一眼 6 米外，20 秒。已连续用机 %1$s。</string>
+    <string name="eye_care_text">手机已连续用屏 %1$s。看向 6 米外，保持 20 秒。</string>
     <string name="ritual_title">你的睡前仪式</string>
     <string name="ritual_subtitle">每一步都从熄灯时间倒推而来。</string>
     <string name="ritual_starts_before">提前 %1$s 开始</string>
@@ -293,7 +293,7 @@
     <string name="day_screen_title">让眼睛休息</string>
     <string name="day_screen_toggle_title">手机用屏休息提醒</string>
     <string name="day_screen_toggle_desc">连续用手机 40 分钟后，温和提醒你看向 6 米外 20 秒。</string>
-    <string name="day_screen_usage_required">需要开启使用访问，Moonbell 才能看到连续用屏时长。数据只留在这台设备上。</string>
+    <string name="day_screen_usage_required">需要开启使用访问，Moonbell 才能看到连续手机用屏时长。数据只留在这台设备上。</string>
     <string name="day_screen_open_settings">打开设置</string>
     <string name="day_rest_title">抬头看一看</string>
     <string name="day_rest_instruction">看向 6 米外，保持 20 秒。</string>

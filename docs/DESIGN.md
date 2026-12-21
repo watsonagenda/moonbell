@@ -136,14 +136,15 @@ are ignored in release builds (`FLAG_DEBUGGABLE` gate in `MainActivity`).
 | `01b-tonight-experiment-zh` | `tonight` + `seed_active_experiment` | experiment lock banner |
 | `01c-tonight-experiment-done-zh` | `tonight` + `seed_experiment` | experiment finished banner |
 | `01d-tonight-experiment-later-zh` | `tonight` + `seed_later_experiment` | experiment moved later |
-| `02-ritual-zh` | `ritual` | protocol list against the fold |
+| `02-day-zh` | `day` | daytime eye-care tab, off by default with usage-access notice |
+| `02b-day-rest-zh` | `day_rest` | 20-second eye-rest countdown with optional breathing and done |
 | `03-settings-zh` | `settings` | settings top half |
 | `03b-settings-more-zh` | `settings` + scroll | settings bottom half |
 | `03d-reliability-audit-zh` | `reliability` + `seed_audit` | audit panel with a lights-out record inside 24h (not "no data") |
 | `03d1…03d3-insights-*` | `insights` + `seed_insights` | insights cards, weekday/regularity/history/experiment |
 | `03e-ambient-zh` | `ambient` | bedside screen |
 | `04-usage-zh` / `04b` / `04c` | `usage` + scrolls | usage budgets and comfort copy |
-| `04d-ritual-zh` | `ritual` | fold mid-protocol |
+| `04d-day-granted-zh` | `day` + `force_usage_granted` | daytime tab after usage access is available; feature remains off until chosen |
 | `04e-tonight-tools-closed-zh` | `tonight` | tools fold collapsed (default) |
 | `04f-tonight-tools-open-zh` | `tonight` + `open_tools` | tools fold expanded, rows visible |
 | `05-settings-advanced-closed-zh` | `settings` | Advanced fold collapsed |
@@ -152,6 +153,8 @@ are ignored in release builds (`FLAG_DEBUGGABLE` gate in `MainActivity`).
 | `05d-settings-restore-confirm-zh` | `settings` + `show_backup_restore` | restore confirmation dialog |
 | `05-bedtime-zh` | `bedtime` | strict bedtime screen |
 | `06-tonight-en` | `tonight` + `language en-US` | English parity |
+| `06b-day-en` | `day` + `language en-US` | daytime eye-care English parity |
+| `06c-day-rest-en` | `day_rest` after English Day | eye-rest countdown English parity |
 | `07-pullback-zh` / `07b` | `pullback` + `pullback_*` | late-night pull-back and its promise variant |
 
 When a surface's layout changes, keep its row honest: the seed parameters are the

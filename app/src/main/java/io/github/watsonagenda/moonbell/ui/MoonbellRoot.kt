@@ -63,6 +63,7 @@ import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.audio.WindDownAudioService
 import io.github.watsonagenda.moonbell.MoonbellApp
 import io.github.watsonagenda.moonbell.data.AuditLog
+import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.data.SettingsRepository
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
@@ -160,6 +161,8 @@ fun MoonbellRoot(
         }
     }
     val ui = remember(settings, now) { buildMainUiState(settings, now) }
+    val usageGranted = forceUsageGranted ||
+        remember(resumeTick, permissionTick) { Permissions.usageAccessGranted(context) }
     val audioPlaying by WindDownAudioService.playing.collectAsState()
     val scope = rememberCoroutineScope()
     // Haze refraction is opt-in (debug `--es hero haze`): its daylight material
@@ -170,11 +173,32 @@ fun MoonbellRoot(
     var showInsights by rememberSaveable { mutableStateOf(initialInsights) }
     var showAmbient by rememberSaveable { mutableStateOf(initialAmbient) }
     var showRitual by rememberSaveable { mutableStateOf(false) }
+    var awaitingUsageGrant by rememberSaveable { mutableStateOf(false) }
+    var enableOnUsageGrant by rememberSaveable { mutableStateOf(false) }
     val openUsageAccess: () -> Unit = {
         if (forceUsageGranted) {
             permissionTick++
         } else {
             Permissions.openUsageAccessSettings(context)
+        }
+    }
+    LaunchedEffect(resumeTick, permissionTick) {
+        if (awaitingUsageGrant) {
+            awaitingUsageGrant = false
+            val enableWhenGranted = enableOnUsageGrant
+            enableOnUsageGrant = false
+            if (usageGranted && (enableWhenGranted || settings.dayEyeCareEnabled)) {
+                if (enableWhenGranted && !settings.dayEyeCareEnabled) {
+                    repo.setDayEyeCareEnabled(true)
+                }
+                app.container.reminderScheduler.scheduleDayEyeCareCheck(repo.settingsSnapshot())
+            }
+        }
+        if (!usageGranted && settings.dayEyeCareEnabled) {
+            repo.setDayEyeCareEnabled(false)
+            app.container.reminderScheduler.cancelDayEyeCareCheck()
+            MoonbellNotifications.cancelEyeCare(context)
+            Diagnostics.log(context, "EyeCare", "disabled: usage access revoked")
         }
     }
     BackHandler(enabled = showUsage || showReliability || showInsights || showRitual) {
@@ -383,26 +407,32 @@ fun MoonbellRoot(
                         )
                         1 -> DayScreen(
                             enabled = ui.settings.dayEyeCareEnabled,
-                            usageGranted = forceUsageGranted || remember(resumeTick, permissionTick) {
-                                Permissions.usageAccessGranted(context)
-                            },
+                            usageGranted = usageGranted,
                             onEnabledChange = {
                                 scope.launch {
-                                    if (it && !Permissions.usageAccessGranted(context)) {
+                                    if (it && !usageGranted) {
+                                        enableOnUsageGrant = true
+                                        awaitingUsageGrant = true
                                         openUsageAccess()
+                                        return@launch
+                                    }
+                                    enableOnUsageGrant = false
+                                    awaitingUsageGrant = false
+                                    repo.setDayEyeCareEnabled(it)
+                                    if (it) {
+                                        app.container.reminderScheduler
+                                            .scheduleDayEyeCareCheck(repo.settingsSnapshot())
                                     } else {
-                                        repo.setDayEyeCareEnabled(it)
-                                        if (it) {
-                                            app.container.reminderScheduler
-                                                .scheduleDayEyeCareCheck(repo.settingsSnapshot())
-                                        } else {
-                                            app.container.reminderScheduler.cancelDayEyeCareCheck()
-                                            MoonbellNotifications.cancelEyeCare(context)
-                                        }
+                                        app.container.reminderScheduler.cancelDayEyeCareCheck()
+                                        MoonbellNotifications.cancelEyeCare(context)
                                     }
                                 }
                             },
-                            onOpenUsageSettings = openUsageAccess,
+                            onOpenUsageSettings = {
+                                enableOnUsageGrant = false
+                                awaitingUsageGrant = true
+                                openUsageAccess()
+                            },
                         )
                         else -> SettingsScreen(
                             ui = ui,
