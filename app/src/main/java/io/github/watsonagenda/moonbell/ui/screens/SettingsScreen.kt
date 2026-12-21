@@ -48,6 +48,7 @@ import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.Backup
 import io.github.watsonagenda.moonbell.data.BackupSnapshot
 import io.github.watsonagenda.moonbell.data.Diagnostics
+import io.github.watsonagenda.moonbell.domain.effectiveUsageEnabled
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.Permissions
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
@@ -131,6 +132,7 @@ fun SettingsScreen(
     val exactAlarmsOk = remember(refresh) { Permissions.canScheduleExactAlarms(context) }
     val batteryOk = remember(refresh) { Permissions.batteryOptimizationIgnored(context) }
     val fullScreenOk = remember(refresh) { Permissions.canUseFullScreenIntent(context) }
+    val usageOk = remember(refresh) { Permissions.usageAccessGranted(context) }
     val promotedOk = remember(refresh) { Permissions.canPostPromotedNotifications(context) }
     val version = remember { versionName(context) }
     val diagnosticsEnabled = remember(refresh) { Diagnostics.isEnabled(context) }
@@ -302,7 +304,7 @@ fun SettingsScreen(
                             subtitle = stringResource(R.string.settings_day_eye_care_desc),
                             trailing = {
                                 Switch(
-                                    checked = ui.settings.dayEyeCareEnabled,
+                                    checked = effectiveUsageEnabled(ui.settings.dayEyeCareEnabled, usageOk),
                                     onCheckedChange = onDayEyeCareChange,
                                     colors = SwitchDefaults.colors(
                                         checkedTrackColor = AuroraViolet.copy(alpha = 0.65f),

@@ -1,5 +1,6 @@
 package io.github.watsonagenda.moonbell.ui.screens
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,10 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -22,12 +23,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,37 +41,58 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
 import io.github.watsonagenda.moonbell.R
 import io.github.watsonagenda.moonbell.domain.PlannedStep
+import io.github.watsonagenda.moonbell.domain.ReminderPermission
+import io.github.watsonagenda.moonbell.domain.ReminderReadiness
 import io.github.watsonagenda.moonbell.domain.RitualStepKind
+import io.github.watsonagenda.moonbell.domain.RingMarker
+import io.github.watsonagenda.moonbell.domain.RitualFold
+import io.github.watsonagenda.moonbell.domain.activeCutoffs
+import io.github.watsonagenda.moonbell.domain.nextTonightStep
+import io.github.watsonagenda.moonbell.domain.ringMarkerAngles
+import io.github.watsonagenda.moonbell.domain.tonightRingMinute
+import io.github.watsonagenda.moonbell.domain.tonightRingProgress
 import io.github.watsonagenda.moonbell.domain.UsageLedger
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
-import io.github.watsonagenda.moonbell.ui.components.CrescentMoon
 import io.github.watsonagenda.moonbell.ui.components.DividerLine
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
 import io.github.watsonagenda.moonbell.ui.components.GradientButton
-import io.github.watsonagenda.moonbell.ui.components.IconCircle
-import io.github.watsonagenda.moonbell.ui.components.MoonOrbit
 import io.github.watsonagenda.moonbell.ui.components.RitualStepRow
 import io.github.watsonagenda.moonbell.ui.components.SectionLabel
 import io.github.watsonagenda.moonbell.ui.components.SettingRow
 import io.github.watsonagenda.moonbell.ui.theme.AuroraTeal
 import io.github.watsonagenda.moonbell.ui.theme.Danger
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
+import io.github.watsonagenda.moonbell.ui.theme.MoonWarm
 import io.github.watsonagenda.moonbell.ui.theme.Success
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
 import io.github.watsonagenda.moonbell.ui.theme.TextSecondary
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
+import io.github.watsonagenda.moonbell.ui.theme.Warning
+import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
 fun TonightScreen(
@@ -75,6 +101,9 @@ fun TonightScreen(
     onOpenAmbient: () -> Unit,
     onOpenInsights: () -> Unit,
     onOpenUsage: () -> Unit,
+    readiness: ReminderReadiness,
+    onOpenNotifications: () -> Unit,
+    onOpenExactAlarmSettings: () -> Unit,
     audioPlaying: Boolean = false,
     onToggleAudio: () -> Unit = {},
     hazeState: HazeState? = null,
@@ -83,12 +112,28 @@ fun TonightScreen(
 ) {
     val context = LocalContext.current
     var toolsOpen by rememberSaveable { mutableStateOf(toolsInitiallyOpen) }
+    var showAllSteps by rememberSaveable { mutableStateOf(false) }
+    val screenNow = tonightRingMinute(ui.now)
+    val pastBedtime = !screenNow.isBefore(ui.bedtime)
+    val nearBedtime = !screenNow.isBefore(ui.bedtime.minusMinutes(15))
     val weekStart = remember(ui.now) { UsageLedger.weekStart(ui.now.toLocalDate()) }
     val usedTonight = UsageLedger.usedTonight(ui.settings, ui.nightOf)
     val usedWeek = UsageLedger.usedThisWeek(ui.settings, weekStart)
     val recap = remember(ui.settings.usageEvents, ui.now, weekStart) {
         UsageLedger.recap(ui.settings.usageEvents, ui.now, weekStart)
     }
+    val enabledKeys = ui.plan.steps.mapTo(mutableSetOf()) { it.spec.key }
+    val (visibleSpecs, hiddenCount) = RitualFold.visibleAndHidden(
+        plan = ui.plan,
+        now = screenNow,
+        offsetOverrides = ui.settings.stepOffsets,
+        availableKeys = enabledKeys,
+    )
+    val visibleSteps = visibleSpecs.mapNotNull { spec ->
+        ui.plan.steps.firstOrNull { it.spec.key == spec.key }
+    }
+    val folded = !showAllSteps
+    val stepsToShow = if (folded) visibleSteps else ui.plan.steps
     Column(
         Modifier
             .fillMaxSize()
@@ -98,9 +143,23 @@ fun TonightScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Spacer(Modifier.height(0.dp))
+        if (!readiness.isReady) {
+            PermissionStatusLine(
+                readiness = readiness,
+                onOpenNotifications = onOpenNotifications,
+                onOpenExactAlarmSettings = onOpenExactAlarmSettings,
+            )
+        }
         HeaderRow(ui)
-        ui.nextStep?.let { NextUpCard(ui, it) }
-        HeroCard(ui, if (heroHaze) hazeState else null)
+        TonightRingHero(ui, if (heroHaze) hazeState else null, screenNow)
+        // The bedside actions (confirm / good night) belong to the hero: once
+        // the ring reaches lights-out the primary one-tap action must stay
+        // visible at the top of the screen instead of landing behind the
+        // floating bottom navigation, where the long list pushes it off.
+        when {
+            ui.acked -> GoodNightCard(ui)
+            pastBedtime || nearBedtime -> AckCard(ui, pastBedtime, onAck)
+        }
         if (ui.morningInsightsAvailable) {
             MorningInsightsLine(onOpenInsights)
         }
@@ -134,10 +193,10 @@ fun TonightScreen(
                 )
             }
         }
-        ui.plan.steps.forEach { step ->
+        stepsToShow.forEach { step ->
             RitualStepRow(
                 step = step,
-                state = ui.plan.stateOf(step, ui.now),
+                state = ui.plan.stateOf(step, screenNow),
                 timeText = MoonbellFormat.time(context, step.at.toLocalTime()),
                 caption = if (step.spec.kind == RitualStepKind.CUTOFF) {
                     stringResource(
@@ -147,14 +206,41 @@ fun TonightScreen(
                 } else {
                     null
                 },
-                cutoffInEffect = ui.plan.cutoffWindowOpen(step, ui.now),
+                cutoffInEffect = ui.plan.cutoffWindowOpen(step, screenNow),
             )
         }
-        when {
-            ui.acked -> GoodNightCard(ui)
-            ui.pastBedtime || ui.nearBedtime -> AckCard(ui, onAck)
+        if (hiddenCount > 0) {
+            GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                val settled = folded && visibleSteps.isEmpty()
+                SettingRow(
+                    title = stringResource(
+                        if (settled) {
+                            R.string.ritual_fold_title_settled
+                        } else {
+                            R.string.ritual_fold_title
+                        },
+                    ),
+                    subtitle = if (folded && !settled) {
+                        pluralStringResource(
+                            R.plurals.home_steps_fold_summary,
+                            hiddenCount,
+                            hiddenCount,
+                        )
+                    } else {
+                        null
+                    },
+                    valueText = stringResource(
+                        if (folded) {
+                            R.string.settings_advanced_show
+                        } else {
+                            R.string.settings_advanced_hide
+                        },
+                    ),
+                    onClick = { showAllSteps = !showAllSteps },
+                )
+            }
         }
-        Spacer(Modifier.height(120.dp))
+        Spacer(Modifier.height(132.dp))
     }
 }
 
@@ -238,7 +324,11 @@ private fun MorningInsightsLine(onOpenInsights: () -> Unit) {
 }
 
 @Composable
-private fun HeroCard(ui: MainUiState, hazeState: HazeState?) {
+private fun TonightRingHero(
+    ui: MainUiState,
+    hazeState: HazeState?,
+    ringNow: ZonedDateTime,
+) {
     val context = LocalContext.current
     GlassPanel(
         modifier = Modifier.fillMaxWidth(),
@@ -251,26 +341,10 @@ private fun HeroCard(ui: MainUiState, hazeState: HazeState?) {
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(56.dp)) {
-                MoonOrbit(size = 56.dp)
-                CrescentMoon(size = 36.dp)
-            }
-            Text(
-                text = MoonbellFormat.time(context, ui.settings.bedtime),
-                style = MaterialTheme.typography.headlineMedium,
-                color = TextPrimary,
-            )
-            Text(
-                text = stringResource(R.string.home_lights_out).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = TextSecondary,
-                letterSpacing = 2.2.sp,
-            )
+            TonightRing(ui, ringNow)
             Spacer(Modifier.height(14.dp))
-            CountdownChip(ui)
-            Spacer(Modifier.height(14.dp))
-            RitualProgress(ui)
-            Spacer(Modifier.height(10.dp))
+            nextTonightStep(ui.plan, ringNow)?.let { NextUpLine(it, ringNow) }
+            ActiveCutoffsLine(activeCutoffs(ui.plan, ringNow))
             Text(
                 text = stringResource(
                     R.string.home_sleep_window,
@@ -343,123 +417,219 @@ private fun ExperimentLine(ui: MainUiState, onOpenInsights: () -> Unit) {
     }
 }
 
-@Composable
-private fun CountdownChip(ui: MainUiState) {
-    val context = LocalContext.current
-    val text = when {
-        ui.acked -> stringResource(R.string.home_goodnight_title)
-        ui.pastBedtime -> stringResource(R.string.home_lights_out_passed)
-        else -> stringResource(R.string.home_in, MoonbellFormat.minutesText(context, ui.minutesToBedtime))
-    }
-    val tint = when {
-        ui.acked -> Success
-        ui.pastBedtime -> Danger
-        else -> MoonCream
-    }
-    Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.06f))
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-    ) {
-        Box(Modifier.size(6.dp).clip(CircleShape).background(tint))
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = tint)
-    }
-}
+@Immutable
+private data class TonightRingScene(
+    val progress: Float,
+    val markers: List<RingMarker>,
+)
 
 @Composable
-private fun RitualProgress(ui: MainUiState) {
-    val total = ui.plan.steps.size
-    if (total <= 0) return
-    val done = if (ui.acked) {
-        total
+private fun TonightRing(ui: MainUiState, ringNow: java.time.ZonedDateTime) {
+    val context = LocalContext.current
+    // The root clock refreshes on aligned twenty-second boundaries. Quantising
+    // to its minute bucket changes the Canvas input at most once a minute, and
+    // the :20/:40 recompositions skip the Canvas body.
+    val scene = remember(
+        ringNow,
+        ui.bedtime,
+        ui.settings.disabledStepKeys,
+        ui.settings.stepOffsets,
+    ) {
+        TonightRingScene(
+            progress = tonightRingProgress(ui.plan, ringNow),
+            markers = ringMarkerAngles(ui.plan, ringNow),
+        )
+    }
+    val remainingMinutes = ChronoUnit.MINUTES.between(ringNow, ui.bedtime).coerceAtLeast(0)
+    val countdown = "${remainingMinutes / 60}:${(remainingMinutes % 60).toString().padStart(2, '0')}"
+    val lightsOut = MoonbellFormat.time(context, ui.bedtime.toLocalTime())
+    val atOrPastBedtime = !ringNow.isBefore(ui.bedtime)
+    val ringDescription = if (atOrPastBedtime) {
+        stringResource(R.string.home_ring_description_full, lightsOut)
     } else {
-        ui.plan.steps.count { !it.at.isAfter(ui.now) }
+        stringResource(R.string.home_ring_description, countdown, lightsOut)
     }
-    val complete = done >= total
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 6.dp),
-    ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.home_ritual_progress),
-                style = MaterialTheme.typography.labelSmall,
-                color = TextTertiary,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.home_ritual_progress_count, done, total),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (complete) Success else TextSecondary,
-            )
-        }
-        Spacer(Modifier.height(6.dp))
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(3.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.08f)),
-        ) {
-            Box(
-                Modifier
-                    .fillMaxWidth(done.toFloat() / total)
-                    .fillMaxHeight()
-                    .clip(CircleShape)
-                    .background(if (complete) Success.copy(alpha = 0.8f) else MoonCream.copy(alpha = 0.7f)),
-            )
-        }
-    }
+    TonightRingCanvas(
+        scene = scene,
+        ringDescription = ringDescription,
+        centerText = if (atOrPastBedtime) {
+            stringResource(R.string.home_ring_lights_out_reached)
+        } else {
+            stringResource(R.string.home_tonight_countdown, countdown)
+        },
+        lightsOutText = stringResource(R.string.home_lights_out_at, lightsOut),
+    )
 }
 
 @Composable
-private fun NextUpCard(ui: MainUiState, step: PlannedStep) {
-    val context = LocalContext.current
-    val minutes = java.time.temporal.ChronoUnit.MINUTES.between(ui.now, step.at).coerceAtLeast(0)
-    GlassPanel(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+private fun TonightRingCanvas(
+    scene: TonightRingScene,
+    ringDescription: String,
+    centerText: String,
+    lightsOutText: String,
+) {
+    Box(
+        modifier = Modifier
+            .size(232.dp)
+            .clearAndSetSemantics { contentDescription = ringDescription },
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconCircle(icon = step.spec.icon, size = 52.dp, tint = MoonCream)
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.home_next_up).uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextTertiary,
-                    letterSpacing = 1.4.sp,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = stringResource(step.spec.titleRes),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimary,
+        Canvas(Modifier.fillMaxSize()) {
+            val stroke = 12.dp.toPx()
+            val inset = stroke / 2f
+            val arcSize = Size(size.width - stroke, size.height - stroke)
+            drawArc(
+                color = Color.White.copy(alpha = 0.12f),
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = stroke, cap = StrokeCap.Round),
+            )
+            if (scene.progress > 0f) {
+                drawArc(
+                    brush = Brush.sweepGradient(
+                        0f to MoonWarm,
+                        1f to MoonCream,
+                    ),
+                    startAngle = -90f,
+                    sweepAngle = 360f * scene.progress,
+                    useCenter = false,
+                    topLeft = Offset(inset, inset),
+                    size = arcSize,
+                    style = Stroke(width = stroke, cap = StrokeCap.Round),
                 )
             }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = MoonbellFormat.time(context, step.at.toLocalTime()),
-                    style = MaterialTheme.typography.titleMedium,
+            val trackRadius = size.minDimension / 2f - stroke / 2f
+            scene.markers.forEach { marker ->
+                val radians = Math.toRadians((marker.angle - 90f).toDouble())
+                val center = Offset(
+                    x = size.width / 2f + trackRadius * cos(radians).toFloat(),
+                    y = size.height / 2f + trackRadius * sin(radians).toFloat(),
+                )
+                drawCircle(
                     color = MoonCream,
+                    radius = if (marker.isNext) 6.dp.toPx() else 3.dp.toPx(),
+                    center = center,
                 )
-                Text(
-                    text = stringResource(R.string.home_in, MoonbellFormat.minutesText(context, minutes)),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextTertiary,
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = centerText,
+                style = MaterialTheme.typography.headlineMedium,
+                color = TextPrimary,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = lightsOutText,
+                style = MaterialTheme.typography.labelMedium,
+                color = TextSecondary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun NextUpLine(step: PlannedStep, ringNow: java.time.ZonedDateTime) {
+    val context = LocalContext.current
+    val minutes = ChronoUnit.MINUTES.between(ringNow, step.at).coerceAtLeast(0)
+    Text(
+        text = stringResource(
+            R.string.home_next_up_line,
+            MoonbellFormat.time(context, step.at.toLocalTime()),
+            stringResource(step.spec.titleRes),
+            MoonbellFormat.minutesText(context, minutes),
+        ),
+        style = MaterialTheme.typography.labelLarge,
+        color = TextPrimary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+    )
+}
+
+@Composable
+private fun ActiveCutoffsLine(cutoffs: List<PlannedStep>) {
+    if (cutoffs.isEmpty()) return
+    val context = LocalContext.current
+    var expanded by rememberSaveable(cutoffs.size) { mutableStateOf(false) }
+    val canExpand = cutoffs.size > 1
+    val status = stringResource(R.string.step_cutoff_in_effect)
+    val line = if (canExpand) {
+        stringResource(R.string.home_cutoffs_in_effect, status, cutoffs.size)
+    } else {
+        val cutoff = cutoffs.single()
+        stringResource(
+            R.string.home_cutoff_in_effect_detail,
+            stringResource(cutoff.spec.titleRes),
+            MoonbellFormat.time(context, cutoff.at.toLocalTime()),
+            status,
+        )
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (canExpand) {
+                        Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable(role = Role.Button) { expanded = !expanded }
+                    } else {
+                        Modifier
+                    },
                 )
+                .padding(horizontal = 4.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = line,
+                style = MaterialTheme.typography.labelMedium,
+                color = TextSecondary,
+                textAlign = if (canExpand) TextAlign.End else TextAlign.Center,
+                modifier = Modifier.weight(1f),
+            )
+            if (canExpand) {
+                Spacer(Modifier.width(4.dp))
+                Icon(
+                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    contentDescription = stringResource(
+                        if (expanded) {
+                            R.string.home_cutoffs_collapse
+                        } else {
+                            R.string.home_cutoffs_expand
+                        },
+                    ),
+                    tint = TextTertiary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+        if (canExpand && expanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                cutoffs.forEach { cutoff ->
+                    Text(
+                        text = stringResource(
+                            R.string.home_cutoff_detail,
+                            stringResource(cutoff.spec.titleRes),
+                            MoonbellFormat.time(context, cutoff.at.toLocalTime()),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
     }
@@ -596,8 +766,8 @@ private fun TonightToolsCard(
 }
 
 @Composable
-private fun AckCard(ui: MainUiState, onAck: () -> Unit) {
-    val prompt = if (ui.pastBedtime) {
+private fun AckCard(ui: MainUiState, pastBedtime: Boolean, onAck: () -> Unit) {
+    val prompt = if (pastBedtime) {
         stringResource(R.string.home_past_lights_out)
     } else {
         stringResource(R.string.home_ack_prompt)
@@ -672,5 +842,52 @@ private fun GoodNightCard(ui: MainUiState) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun PermissionStatusLine(
+    readiness: ReminderReadiness,
+    onOpenNotifications: () -> Unit,
+    onOpenExactAlarmSettings: () -> Unit,
+) {
+    val message = stringResource(
+        R.string.home_reminder_not_ready,
+        when (readiness.primaryMissing) {
+            ReminderPermission.EXACT_REMINDERS -> stringResource(R.string.home_missing_exact_reminders)
+            ReminderPermission.NOTIFICATIONS, null -> stringResource(R.string.home_missing_notifications)
+        },
+    )
+    val target: () -> Unit = when (readiness.primaryMissing) {
+        ReminderPermission.EXACT_REMINDERS -> onOpenExactAlarmSettings
+        ReminderPermission.NOTIFICATIONS, null -> onOpenNotifications
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Warning.copy(alpha = 0.14f))
+            .clickable(onClick = target)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Outlined.NotificationsActive,
+            contentDescription = message,
+            tint = Warning,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodySmall,
+            color = TextPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(R.string.action_fix),
+            style = MaterialTheme.typography.labelMedium,
+            color = AuroraTeal,
+        )
     }
 }

@@ -10,10 +10,14 @@ import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.data.UsageMonitor
 import io.github.watsonagenda.moonbell.data.Diagnostics
 import io.github.watsonagenda.moonbell.domain.Escalation
+import io.github.watsonagenda.moonbell.domain.RitualStepKind
 import io.github.watsonagenda.moonbell.domain.NightPlan
+import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
+import io.github.watsonagenda.moonbell.domain.cutoffReminderStillDeliverable
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
+import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
@@ -65,12 +69,18 @@ class ReminderReceiver : BroadcastReceiver() {
         } else {
             now.isAfter(bedtime.plusMinutes(STALE_MINUTES))
         }
+        // A cutoff reminder cannot be re-allowed by the late-delivery window: once
+        // the deadline has arrived the choice it is about is already gone.
+        val effectiveOffset = settings.stepOffsets[spec.key] ?: spec.offsetMinutes
+        val step = PlannedStep(spec, bedtime.plusMinutes(effectiveOffset.toLong()))
+        val cutoffPassed = !cutoffReminderStillDeliverable(step, now)
         Diagnostics.log(
             context,
             "Reminder",
-            "step ${spec.key} night=$nightOf stale=$stale acked=${settings.isAckedFor(nightOf)}",
+            "step ${spec.key} night=$nightOf stale=$stale cutoffPassed=$cutoffPassed " +
+                "acked=${settings.isAckedFor(nightOf)}",
         )
-        if (stale) return
+        if (stale || cutoffPassed) return
 
         val minutesToBedtime = ChronoUnit.MINUTES.between(now, bedtime).coerceAtLeast(0)
 
@@ -85,7 +95,12 @@ class ReminderReceiver : BroadcastReceiver() {
                 triggerAtMillis = firstEscalation.toInstant().toEpochMilli(),
             )
         } else {
-            MoonbellNotifications.showStep(context, spec)
+            if (spec.kind == RitualStepKind.CUTOFF) {
+                val cutoffTime = MoonbellFormat.time(context, step.at.toLocalTime())
+                MoonbellNotifications.showStep(context, spec, cutoffTime)
+            } else {
+                MoonbellNotifications.showStep(context, spec)
+            }
             AuditLog.record(context, AuditLog.EVENT_STEP_FIRED, spec.key, nightOf.toEpochDay())
             if (minutesToBedtime in 0..120) {
                 val plan = SleepPlanEngine.planFor(

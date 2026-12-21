@@ -27,6 +27,7 @@ import io.github.watsonagenda.moonbell.domain.Escalation
 import io.github.watsonagenda.moonbell.domain.PullBackGate
 import io.github.watsonagenda.moonbell.domain.RitualStepSpec
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -51,7 +52,7 @@ object MoonbellNotifications {
     const val CHANNEL_MORNING = "morning"
     const val CHANNEL_WHITE_SPACE = "white_space"
     const val CHANNEL_WIND_DOWN_LIVE = "wind_down_live"
-    const val ID_STEP = 400
+    private const val ID_STEP_BASE = 400
     const val ID_USAGE = 450
     const val ID_EYE_CARE = 470
     const val ID_WHITE_SPACE = 580
@@ -351,17 +352,21 @@ object MoonbellNotifications {
         }
     }
 
-    fun showStep(context: Context, spec: RitualStepSpec) {
+    fun showStep(context: Context, spec: RitualStepSpec, cutoffTime: String? = null) {
         if (!canPost(context)) return
         val strings = AppLanguage.wrap(context)
         val title = strings.getString(spec.titleRes)
-        val body = strings.getString(spec.bodyRes)
+        val body = if (cutoffTime != null) {
+            strings.getString(R.string.notif_cutoff_reminder_text, cutoffTime)
+        } else {
+            strings.getString(spec.bodyRes)
+        }
         val builder = base(context, CHANNEL_WIND_DOWN)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
-        notifyCompat(context, ID_STEP, builder.build())
+        notifyCompat(context, stepNotificationId(spec), builder.build())
     }
 
     fun showBedtime(context: Context, settings: MoonbellSettings, nightOf: LocalDate) {
@@ -735,13 +740,20 @@ object MoonbellNotifications {
 
     fun cancelAll(context: Context) {
         val manager = NotificationManagerCompat.from(context)
-        manager.cancel(ID_STEP)
+        WindDownProtocol.steps.forEach { spec -> manager.cancel(stepNotificationId(spec)) }
         manager.cancel(ID_USAGE)
         manager.cancel(ID_BEDTIME)
         manager.cancel(ID_CAPSULE)
         manager.cancel(ID_WARM)
         manager.cancel(ID_EYE_CARE)
     }
+
+    /**
+     * A stable, protocol-wide ID keeps repeated reminders for the same step
+     * replaceable while preventing simultaneous steps from replacing each other.
+     */
+    fun stepNotificationId(spec: RitualStepSpec): Int =
+        ID_STEP_BASE + WindDownProtocol.steps.indexOfFirst { it.key == spec.key }
 
     private fun base(context: Context, channel: String): NotificationCompat.Builder =
         NotificationCompat.Builder(context, channel)

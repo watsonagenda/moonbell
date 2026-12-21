@@ -31,6 +31,7 @@ The open-source corner of this space is nearly vacant: the closest prior art, [G
 ## Features
 
 - **Staged wind-down protocol** — 12 science-backed steps from an afternoon caffeine cutoff to lights-out, timed backwards from *your* bedtime.
+- **Cutoff reminders while you can still choose (v2.15)** — caffeine, alcohol and hard-workout cutoffs now remind you 30 minutes before the deadline (for example, "finish by 13:30"), not at the moment the choice is already gone. Tonight keeps the open window visible with a neutral "Cutoff passed · in effect" state.
 - **Escalating bedtime alarm** — at lights-out, reminders fire at +10, +20 and +30 minutes, then repeat every five minutes until +45 — with a tone that hardens from gentle to *actually go to bed*. Confirming stops the hard chain; with usage awareness on, two optional quiet late-night checkpoints can follow.
 - **Usage awareness (v0.2)** — with usage access, Moonbell sees which app is actually in front, checks in every 10–60 minutes during your evening window, and offers five one-tap replies: watching video / chatting / working / reading / putting it down.
 - **Escalation without naming** — at lights-out, the nudges grow more insistent but never name the watched app; usage nudges say “this app” instead.

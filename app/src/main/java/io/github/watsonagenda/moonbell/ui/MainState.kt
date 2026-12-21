@@ -4,7 +4,6 @@ import android.content.Context
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.domain.CleanNight
 import io.github.watsonagenda.moonbell.domain.NightPlan
-import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import java.time.LocalDate
@@ -23,7 +22,6 @@ data class MainUiState(
     val bedtime: ZonedDateTime,
     val wake: ZonedDateTime,
     val acked: Boolean,
-    val nextStep: PlannedStep?,
     val minutesToBedtime: Long,
     val sleepWindowMinutes: Long,
 ) {
@@ -36,7 +34,6 @@ data class MainUiState(
         }
 
     val pastBedtime: Boolean get() = now.isAfter(bedtime)
-    val nearBedtime: Boolean get() = now.isAfter(bedtime.minusMinutes(15))
     /** Minutes actually borrowed for the displayed night; 0 when the ledger is stale. */
     val borrowedTonight: Int
         get() = CleanNight.borrowedFor(settings, nightOf)
@@ -90,7 +87,6 @@ fun buildMainUiState(settings: MoonbellSettings, now: ZonedDateTime): MainUiStat
         bedtime = bedtime,
         wake = wake,
         acked = settings.isAckedFor(nightOf),
-        nextStep = plan.nextStep(now),
         minutesToBedtime = java.time.temporal.ChronoUnit.MINUTES.between(now, bedtime).coerceAtLeast(0),
         sleepWindowMinutes = windowMinutes,
     )
