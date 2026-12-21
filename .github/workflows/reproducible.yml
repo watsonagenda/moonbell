@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "app/**"
+      - "wear/**"
       - "gradle/**"
       - "build.gradle.kts"
       - "settings.gradle.kts"
@@ -45,4 +46,16 @@ jobs:
           test -n "$SECOND"
           sha256sum "$SECOND"
           cmp /tmp/moonbell-first.apk "$SECOND"
-          echo "Reproducible: both builds are byte-identical."
+          echo "Reproducible: phone builds are byte-identical."
+          ./gradlew --no-daemon :wear:assembleRelease --no-build-cache
+          WEAR_FIRST=$(find wear/build/outputs/apk/release -type f -name '*.apk' | head -n 1)
+          test -n "$WEAR_FIRST"
+          cp "$WEAR_FIRST" /tmp/moonbell-wear-first.apk
+          sha256sum /tmp/moonbell-wear-first.apk
+          rm -rf wear/build
+          ./gradlew --no-daemon :wear:assembleRelease --no-build-cache
+          WEAR_SECOND=$(find wear/build/outputs/apk/release -type f -name '*.apk' | head -n 1)
+          test -n "$WEAR_SECOND"
+          sha256sum "$WEAR_SECOND"
+          cmp /tmp/moonbell-wear-first.apk "$WEAR_SECOND"
+          echo "Reproducible: watch builds are byte-identical."
