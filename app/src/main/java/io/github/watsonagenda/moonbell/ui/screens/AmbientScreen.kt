@@ -53,6 +53,7 @@ import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.ui.MainUiState
 import io.github.watsonagenda.moonbell.ui.MoonbellFormat
 import io.github.watsonagenda.moonbell.ui.components.GradientButton
+import io.github.watsonagenda.moonbell.ui.components.rememberLifecycleStarted
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
 import io.github.watsonagenda.moonbell.ui.theme.Success
 import io.github.watsonagenda.moonbell.ui.theme.TextPrimary
@@ -79,11 +80,14 @@ fun AmbientScreen(
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
     var battery by remember { mutableStateOf(readBattery(context)) }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(5_000)
+    // Bedside mode refresh only while the app is at least STARTED; update first
+    // so the clock is fresh the moment the screen comes back.
+    val lifecycleStarted = rememberLifecycleStarted()
+    LaunchedEffect(lifecycleStarted) {
+        while (lifecycleStarted) {
             now = ZonedDateTime.now()
             battery = readBattery(context)
+            delay(5_000)
         }
     }
 

@@ -66,6 +66,7 @@ import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
 import io.github.watsonagenda.moonbell.ui.components.AuroraBackground
 import io.github.watsonagenda.moonbell.ui.components.GlassPanel
+import io.github.watsonagenda.moonbell.ui.components.rememberLifecycleStarted
 import io.github.watsonagenda.moonbell.ui.screens.OnboardingScreen
 import io.github.watsonagenda.moonbell.ui.screens.ReliabilityScreen
 import io.github.watsonagenda.moonbell.ui.screens.InsightsScreen
@@ -75,7 +76,6 @@ import io.github.watsonagenda.moonbell.ui.screens.TonightScreen
 import io.github.watsonagenda.moonbell.ui.screens.UsageScreen
 import io.github.watsonagenda.moonbell.ui.theme.MoonCream
 import io.github.watsonagenda.moonbell.ui.theme.TextTertiary
-import java.time.LocalTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -107,8 +107,11 @@ fun MoonbellRoot(
     var resumeTick by remember { mutableIntStateOf(0) }
     var permissionTick by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(Unit) {
-        while (true) {
+    // Clock refresh only while the app is at least STARTED; ON_RESUME below
+    // already re-syncs `now` when coming back, so no stale time is shown.
+    val lifecycleStarted = rememberLifecycleStarted()
+    LaunchedEffect(lifecycleStarted) {
+        while (lifecycleStarted) {
             delay(20_000)
             now = ZonedDateTime.now()
         }
@@ -185,20 +188,6 @@ fun MoonbellRoot(
         }
     }
 
-    // Both onboarding exits share one finishing path so the reliability-first
-    // exit also applies the lite defaults (idempotent: skipped when the user
-    // already has step choices). Same order as the plain onDone exit.
-    val finishOnboarding: (LocalTime, LocalTime, Boolean) -> Unit = { bedtime, wake, openReliability ->
-        scope.launch {
-            repo.setBedtime(bedtime)
-            repo.setWakeTime(wake)
-            repo.setLiteProtocolDefaults()
-            repo.setOnboardingDone(true)
-        }
-        requestNotifications()
-        if (openReliability) showReliability = true
-    }
-
     val onAck: () -> Unit = {
         scope.launch {
             io.github.watsonagenda.moonbell.notify.BedtimeActions.acknowledge(context, "app")
@@ -230,8 +219,24 @@ fun MoonbellRoot(
                     onOpenUsageSettings = {
                         Permissions.openUsageAccessSettings(context)
                     },
-                    onDone = { bedtime, wake -> finishOnboarding(bedtime, wake, false) },
-                    onOpenReliability = { bedtime, wake -> finishOnboarding(bedtime, wake, true) },
+                    onDone = { bedtime, wake ->
+                        scope.launch {
+                            repo.setBedtime(bedtime)
+                            repo.setWakeTime(wake)
+                            repo.setLiteProtocolDefaults()
+                            repo.setOnboardingDone(true)
+                        }
+                        requestNotifications()
+                    },
+                    onOpenReliability = { bedtime, wake ->
+                        scope.launch {
+                            repo.setBedtime(bedtime)
+                            repo.setWakeTime(wake)
+                            repo.setOnboardingDone(true)
+                        }
+                        requestNotifications()
+                        showReliability = true
+                    },
                 )
             }
 
