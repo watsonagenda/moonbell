@@ -4,6 +4,7 @@ import { bedtimeForDisplay, dateKey, formatDuration, minutesBetween, nextStep, p
 
 /** Flat, string-only payload consumed by the ArkTS service card. */
 export class CardFields {
+  title: string = '';
   bedtime: string = '21:30';
   countdown: string = '';
   nextTitle: string = '';
@@ -16,6 +17,7 @@ export class CardFields {
 export function cardFields(settings: MoonbellSettings, now: Date): CardFields {
   const fields = new CardFields();
   const bedtime = bedtimeForDisplay(now, settings);
+  fields.title = tr('晚钟', 'Moonbell');
   fields.bedtime = `${pad2(settings.bedtimeHour)}:${pad2(settings.bedtimeMinute)}`;
   fields.acked = settings.ackedDate === dateKey(bedtime);
   const minutes = minutesBetween(now, bedtime);

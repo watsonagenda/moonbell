@@ -3,6 +3,7 @@ let storage = new LocalStorage();
 @Entry(storage)
 @Component
 struct WidgetCard {
+  @LocalStorageProp('title') title: string = '晚钟';
   @LocalStorageProp('bedtime') bedtime: string = '21:30';
   @LocalStorageProp('countdown') countdown: string = '';
   @LocalStorageProp('nextTitle') nextTitle: string = '';
@@ -14,7 +15,7 @@ struct WidgetCard {
   build() {
     Column({ space: 4 }) {
       Row() {
-        Text('晚钟')
+        Text(this.title)
           .fontSize(10)
           .fontColor('#A9A5CC')
         Text(this.streak)

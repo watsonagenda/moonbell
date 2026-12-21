@@ -61,7 +61,9 @@ export function experimentStartNight(now: Date, displayedBedtime: Date): string 
 }
 
 /**
- * The tested offset for a step, clamped to the ritual editor's ±60 range.
+ * The tested offset for a step, clamped to the ritual editor's ±60 range and
+ * to the phone's absolute floor (SettingsRepository.startExperiment refuses
+ * any target past -5): a tested step never lands at or after lights-out.
  * [baseOffset] is the step's current effective offset, so a step the user
  * already customized moves from where it stands, not from the default.
  */
@@ -72,7 +74,10 @@ export function experimentOffset(
   amountMinutes: number
 ): number {
   const moved = baseOffset + (direction === 'later' ? amountMinutes : -amountMinutes);
-  return Math.max(defaultOffset - EXPERIMENT_SPAN_MINUTES, Math.min(defaultOffset + EXPERIMENT_SPAN_MINUTES, moved));
+  return Math.min(
+    -5,
+    Math.max(defaultOffset - EXPERIMENT_SPAN_MINUTES, Math.min(defaultOffset + EXPERIMENT_SPAN_MINUTES, moved))
+  );
 }
 
 function parseDay(key: string): Date {
