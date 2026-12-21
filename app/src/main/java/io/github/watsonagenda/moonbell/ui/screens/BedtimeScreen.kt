@@ -1,8 +1,5 @@
 package io.github.watsonagenda.moonbell.ui.screens
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +13,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -73,19 +71,33 @@ fun BedtimeScreen(
     val doneLabel = stringResource(R.string.bedtime_screen_done)
     var pressing by remember { mutableStateOf(false) }
     var fired by remember { mutableStateOf(false) }
+    var progress by remember { mutableStateOf(0f) }
     val haptics = LocalHapticFeedback.current
-    val progress by animateFloatAsState(
-        targetValue = if (pressing) 1f else 0f,
-        animationSpec = tween(durationMillis = 1100, easing = LinearEasing),
-        label = "hold-progress",
-    )
 
-    LaunchedEffect(progress) {
-        if (progress >= 0.999f && !fired) {
-            fired = true
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            onConfirm()
+    // Count the hold with real time, not an animator: with the system animator
+    // duration scale at 0 (accessibility "remove animations"), animateFloatAsState
+    // would snap to 1f on a single tap and fire the confirmation immediately.
+    LaunchedEffect(pressing) {
+        if (!pressing) {
+            progress = 0f
+            return@LaunchedEffect
         }
+        val start = System.nanoTime()
+        val holdNanos = 1100_000_000L
+        while (pressing) {
+            val elapsed = System.nanoTime() - start
+            progress = (elapsed.toFloat() / holdNanos).coerceIn(0f, 1f)
+            if (elapsed >= holdNanos) {
+                if (!fired) {
+                    fired = true
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onConfirm()
+                }
+                break
+            }
+            withFrameNanos { }
+        }
+        if (!pressing) progress = 0f
     }
 
     AuroraBackground(Modifier.fillMaxSize()) {
