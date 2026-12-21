@@ -2,6 +2,7 @@ package io.github.watsonagenda.moonbell.ui
 
 import android.content.Context
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
+import io.github.watsonagenda.moonbell.domain.CleanNight
 import io.github.watsonagenda.moonbell.domain.NightPlan
 import io.github.watsonagenda.moonbell.domain.PlannedStep
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
@@ -38,11 +39,15 @@ data class MainUiState(
     val nearBedtime: Boolean get() = now.isAfter(bedtime.minusMinutes(15))
     /** Minutes actually borrowed for the displayed night; 0 when the ledger is stale. */
     val borrowedTonight: Int
-        get() = if (settings.ledgerNightEpochDay == nightOf.toEpochDay()) settings.borrowedTonightMinutes else 0
+        get() = CleanNight.borrowedFor(settings, nightOf)
     /** Confirmed bed with no escape hatch used — the quiet "you did this yourself" night. */
     val cleanTonight: Boolean
-        get() = acked && borrowedTonight == 0 &&
-            settings.usageSnoozeUntilEpochMs <= now.toInstant().toEpochMilli()
+        get() = CleanNight.isClean(
+            settings = settings,
+            nightOf = nightOf,
+            acked = acked,
+            nowMs = now.toInstant().toEpochMilli(),
+        )
     /** Whether Tonight has an experiment line, so the morning entry can avoid duplicating it. */
     val experimentLineVisible: Boolean
         get() {

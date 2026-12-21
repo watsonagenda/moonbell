@@ -43,6 +43,7 @@ import io.github.watsonagenda.moonbell.audio.WindDownAudioService
 import io.github.watsonagenda.moonbell.data.AppLanguage
 import io.github.watsonagenda.moonbell.data.MoonbellSettings
 import io.github.watsonagenda.moonbell.domain.ACK_EARLY_WINDOW_MINUTES
+import io.github.watsonagenda.moonbell.domain.CleanNight
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.notify.MoonbellNotifications
@@ -85,11 +86,15 @@ class MoonbellWidget : GlanceAppWidget() {
         val next = plan.nextStep(now)
         val acked = settings.isAckedFor(night)
         val minutes = Duration.between(now, plan.bedtime).toMinutes()
-        // Same clean-night rule as the Tonight screen: confirmed, and no
-        // minutes borrowed for this night.
-        val cleanTonight = acked &&
-            settings.ledgerNightEpochDay == night.toEpochDay() &&
-            settings.borrowedTonightMinutes == 0
+        // Same clean-night rule as the Tonight screen, from the single
+        // domain definition: confirmed, nothing borrowed for this night
+        // (stale ledger counts as none), and no active usage snooze.
+        val cleanTonight = CleanNight.isClean(
+            settings = settings,
+            nightOf = night,
+            acked = acked,
+            nowMs = now.toInstant().toEpochMilli(),
+        )
         // The button shares the repository's ack window; outside it a tap would
         // be rejected, so don't offer one that cannot do anything.
         val canAck = !acked && minutes <= ACK_EARLY_WINDOW_MINUTES
