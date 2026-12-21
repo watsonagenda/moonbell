@@ -14,6 +14,14 @@ import java.time.temporal.ChronoUnit
  */
 const val ACK_EARLY_WINDOW_MINUTES: Long = 180
 
+/**
+ * How late an "I'm in bed" confirmation still counts. The reminder chain
+ * stops 45 minutes after lights-out; past that the evening is over, so a tap
+ * on yesterday's leftover notification is recorded, not treated as tonight
+ * being confirmed on time.
+ */
+const val ACK_LATE_WINDOW_MINUTES: Long = 45
+
 /** Which glyph the UI should show for a ritual step. */
 enum class StepIcon { COFFEE, WINE, DINNER, DUMBBELL, LIGHT, LAPTOP, BATH, PHONE, BED, BRAIN, BOOK, MOON, SUN }
 
