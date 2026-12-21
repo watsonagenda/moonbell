@@ -16,6 +16,7 @@ import io.github.watsonagenda.moonbell.domain.InsightsEngine
 import io.github.watsonagenda.moonbell.domain.NightLogEntry
 import io.github.watsonagenda.moonbell.domain.RitualExperiment
 import io.github.watsonagenda.moonbell.domain.SleepPlanEngine
+import io.github.watsonagenda.moonbell.domain.UsageSchedule
 import io.github.watsonagenda.moonbell.domain.WindDownProtocol
 import io.github.watsonagenda.moonbell.domain.canKeepExperimentResult
 import java.time.LocalDate
@@ -136,8 +137,9 @@ internal fun decideBorrow(
 class SettingsRepository(private val context: Context) {
 
     val settings: Flow<MoonbellSettings> = context.moonbellDataStore.data.map { prefs ->
+        val bedtime = LocalTime.ofSecondOfDay(((prefs[KEY_BEDTIME_MINUTES] ?: DEFAULT_BEDTIME_MINUTES) * 60).toLong())
         MoonbellSettings(
-            bedtime = LocalTime.ofSecondOfDay(((prefs[KEY_BEDTIME_MINUTES] ?: DEFAULT_BEDTIME_MINUTES) * 60).toLong()),
+            bedtime = bedtime,
             wakeTime = LocalTime.ofSecondOfDay(((prefs[KEY_WAKE_MINUTES] ?: DEFAULT_WAKE_MINUTES) * 60).toLong()),
             morningAnchorEnabled = prefs[KEY_MORNING_ANCHOR] ?: true,
             morningAnchorNoteDays = (prefs[KEY_MORNING_ANCHOR_NOTE_DAYS] ?: emptySet())
@@ -154,7 +156,14 @@ class SettingsRepository(private val context: Context) {
             streak = prefs[KEY_STREAK] ?: 0,
             cumulativeNights = prefs[KEY_CUMULATIVE_NIGHTS] ?: 0,
             usageNudgesEnabled = prefs[KEY_USAGE_ENABLED] ?: false,
-            usageStart = LocalTime.ofSecondOfDay(((prefs[KEY_USAGE_START_MINUTES] ?: DEFAULT_USAGE_START_MINUTES) * 60).toLong()),
+            // Heal starts stored before the window-collapse guard existed (or
+            // brought back by a backup restore): a start at or after the
+            // window end empties every evening window and silently kills the
+            // usage chain and the warm-screen reminder riding it.
+            usageStart = UsageSchedule.sanitizeStart(
+                LocalTime.ofSecondOfDay(((prefs[KEY_USAGE_START_MINUTES] ?: DEFAULT_USAGE_START_MINUTES) * 60).toLong()),
+                bedtime,
+            ),
             usageIntervalMinutes = prefs[KEY_USAGE_INTERVAL] ?: DEFAULT_USAGE_INTERVAL,
             watchedPackages = prefs[KEY_WATCHED_PACKAGES] ?: emptySet(),
             usageSnoozeUntilEpochMs = prefs[KEY_USAGE_SNOOZE_UNTIL] ?: 0L,
@@ -191,7 +200,18 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setBedtime(value: LocalTime) {
-        context.moonbellDataStore.edit { it[KEY_BEDTIME_MINUTES] = value.toSecondOfDay() / 60 }
+        // An earlier bedtime can strand a late usage start past the window
+        // end; pull the start back inside instead of leaving a dead chain.
+        val previous = settingsSnapshot()
+        val start = if (UsageSchedule.isValidStart(previous.usageStart, value)) {
+            previous.usageStart
+        } else {
+            UsageSchedule.latestLegalStart(value)
+        }
+        context.moonbellDataStore.edit { prefs ->
+            prefs[KEY_BEDTIME_MINUTES] = value.toSecondOfDay() / 60
+            prefs[KEY_USAGE_START_MINUTES] = start.toSecondOfDay() / 60
+        }
     }
 
     suspend fun setWakeTime(value: LocalTime) {
@@ -318,7 +338,18 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setUsageStart(value: LocalTime) {
-        context.moonbellDataStore.edit { it[KEY_USAGE_START_MINUTES] = value.toSecondOfDay() / 60 }
+        // Refusing would strand the user with no feedback; clamp to the
+        // latest legal start instead — the picker row shows the stored value,
+        // so the change is visible. Bedtime comes from settingsSnapshot():
+        // the same source the scheduler reads, so the gate can never pass on
+        // a stale bedtime.
+        val current = settingsSnapshot()
+        val start = if (UsageSchedule.isValidStart(value, current.bedtime)) {
+            value
+        } else {
+            UsageSchedule.latestLegalStart(current.bedtime)
+        }
+        context.moonbellDataStore.edit { it[KEY_USAGE_START_MINUTES] = start.toSecondOfDay() / 60 }
     }
 
     suspend fun setUsageIntervalMinutes(minutes: Int) {
