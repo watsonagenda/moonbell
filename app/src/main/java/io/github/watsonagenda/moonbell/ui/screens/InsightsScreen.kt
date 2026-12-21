@@ -160,7 +160,19 @@ fun InsightsScreen(
             )
         }
         item {
-            SummaryCard(report, ui.settings.morningAnchorEnabled, onStartExperiment)
+            SummaryCard(report, ui.settings.morningAnchorEnabled, onChooseExperiment = { key ->
+                // Route the one-tap suggestion through the same confirm
+                // dialog as the experiment card, defaulting to 30 min
+                // earlier (the direction the suggestion's copy promises).
+                val spec = WindDownProtocol.steps.firstOrNull { it.key == key }
+                if (spec != null) {
+                    val base = ui.settings.stepOffsets[key] ?: spec.offsetMinutes
+                    val earlier = deltaOptions(base, earlier = true)
+                    experimentLater = false
+                    experimentDelta = if (30 in earlier) 30 else earlier.firstOrNull() ?: 30
+                }
+                pendingExperiment = key
+            })
         }
         item {
             SectionLabel(stringResource(R.string.insights_chart_title), Modifier.padding(start = 4.dp))
@@ -379,7 +391,7 @@ private fun PeriodSelector(periodDays: Int, onSelect: (Int) -> Unit) {
 private fun SummaryCard(
     report: InsightsReport,
     morningAnchorEnabled: Boolean,
-    onTryExperiment: (String, Int) -> Unit,
+    onChooseExperiment: (String) -> Unit,
 ) {
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
         Column(Modifier.padding(18.dp)) {
@@ -492,7 +504,7 @@ private fun SummaryCard(
                 Spacer(Modifier.height(8.dp))
                 TryOneThingButton(
                     suggestion = stringResource(R.string.insights_try_phone_away),
-                    onClick = { onTryExperiment("phone_away", 30) },
+                    onClick = { onChooseExperiment("phone_away") },
                 )
             }
         }
